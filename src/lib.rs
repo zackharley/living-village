@@ -1,4 +1,6 @@
+mod situation;
 use serde::{Deserialize, Serialize};
+pub use situation::*;
 use std::collections::{BTreeSet, VecDeque};
 pub type Id = usize;
 pub const DAY: u64 = 1440;
@@ -133,6 +135,12 @@ pub struct Event {
     pub site: Id,
     pub kind: String,
     pub parents: Vec<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub response: Option<Box<Response>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub blocked: Option<String>,
+    #[serde(default)]
+    pub intimidation: i32,
     pub scores: Option<[i32; 6]>,
 }
 #[derive(Clone, Serialize, Deserialize)]
@@ -141,6 +149,9 @@ pub struct Body {
     pub site: Id,
     pub cause: u64,
     pub hidden: bool,
+    pub blood: bool,
+    pub cleared: bool,
+    pub found_at: Option<u64>,
     pub evidence: Option<Id>,
     pub heir: Option<Id>,
 }
@@ -162,6 +173,7 @@ pub struct World {
     pub bodies: Vec<Body>,
     pub reports: Vec<(Id, Id, Option<Id>, u64)>,
     pub steps: u64,
+    pub situations: std::collections::BTreeMap<Id, Situation>,
 }
 impl World {
     pub fn new(seed: u64, n: usize) -> Self {
@@ -200,6 +212,7 @@ impl World {
             bodies: vec![],
             reports: vec![],
             steps: 0,
+            situations: Default::default(),
         };
         for i in 0..n {
             let r = |k| draw(seed, 0, i, k);
@@ -308,6 +321,9 @@ impl World {
             kind: kind.into(),
             parents: parents.iter().copied().filter(|&x| x != 0).collect(),
             scores: None,
+            response: None,
+            blocked: None,
+            intimidation: 0,
         });
         self.serial
     }
@@ -357,11 +373,12 @@ impl World {
         if self.people[i].health == 0 {
             return;
         }
-        if self.people[i]
-            .beliefs
-            .iter()
-            .any(|m| m.victim == v && m.suspect == s && m.confidence >= confidence)
-        {
+        if self.people[i].beliefs.iter().any(|m| {
+            m.victim == v
+                && m.suspect == s
+                && m.confidence >= confidence
+                && (via != "body" || m.via == "body")
+        }) {
             return;
         }
         let cause = self.record(
@@ -526,15 +543,65 @@ impl World {
         if let Some(s) = arrived {
             self.place(i, s)
         }
+        let escaped = self
+            .situations
+            .get_mut(&i)
+            .is_some_and(|s| std::mem::take(&mut s.escape));
         self.observe(i);
+        if arrived.is_some()
+            && !self.situations.get(&i).is_some_and(|s| s.pending.is_some())
+            && self
+                .situations
+                .get(&i)
+                .is_some_and(|s| s.listener.is_some())
+        {
+            if let Some(listener) = self.situations.get_mut(&i).and_then(|s| s.listener.take()) {
+                if self.local(i, listener) {
+                    let m = self.people[i].beliefs.back().unwrap().clone();
+                    let confidence = (m.confidence + self.people[listener].trust(i)) / 2 - 10;
+                    self.learn(
+                        listener,
+                        m.victim,
+                        m.suspect,
+                        "testimony",
+                        i,
+                        confidence,
+                        m.cause,
+                    );
+                }
+            }
+            self.people[i].activity = "visit".into();
+            self.clock.add(t + delay, i);
+            return true;
+        }
+        if self.react(i) || self.regroup(i) {
+            return true;
+        }
+        let blocked = self.work_block(i);
+        let mut changed = false;
+        if let Some(state) = self.situations.get_mut(&i) {
+            changed = state.work_reason.as_deref() != blocked;
+            if changed {
+                state.work_reason = blocked.map(str::to_owned);
+            }
+        }
+        let intimidation = self
+            .situations
+            .get(&i)
+            .and_then(|state| state.threat)
+            .filter(|&(_, end)| end > t)
+            .map(|(_, end)| ((end - t) as i32 * (100 - self.people[i].traits[8]) / DAY as i32))
+            .unwrap_or(0);
         let p = &mut self.people[i];
-        if arrived.is_none() {
+        if arrived.is_none() || escaped || (p.plan == 2 && blocked.is_some()) {
             p.beliefs
                 .retain(|m| t - m.at < DAY * (7 + m.confidence as u64));
-            p.hunger = (p.hunger + 18).min(150);
-            p.fatigue = (p.fatigue + 14).min(150);
-            for x in &mut p.emotions {
-                *x = (*x - 2).max(0)
+            if !escaped && arrived.is_none() {
+                p.hunger = (p.hunger + 18).min(150);
+                p.fatigue = (p.fatigue + 14).min(150);
+                for x in &mut p.emotions {
+                    *x = (*x - 2).max(0)
+                }
             }
             let m = p.beliefs.iter().max_by_key(|x| x.confidence);
             let reported = m.is_some_and(|m| {
@@ -543,7 +610,11 @@ impl World {
                     .any(|x| x.0 == i && x.1 == m.victim && x.2 == m.suspect)
             });
             p.goals = p.evaluate(t % DAY / 60, reported, noise);
-            let a = (0..6).max_by_key(|&k| p.goals[k]).unwrap();
+            p.goals[4] -= intimidation;
+            let a = (0..6)
+                .filter(|&a| a != 2 || blocked.is_none())
+                .max_by_key(|&k| p.goals[k])
+                .unwrap();
             p.streak = if p.plan == a { p.streak + 1 } else { 1 };
             p.longest = p.longest.max(p.streak);
             p.plan = a;
@@ -575,9 +646,17 @@ impl World {
                 }
             };
             let cause = m.map_or(0, |x| x.cause);
-            if a >= 4 || (cause != 0 && p.last == 0) {
-                let e = self.record(i, None, ACTIONS[a], &[cause]);
+            if changed || intimidation > 0 || a >= 4 || (cause != 0 && p.last == 0) {
+                let last = p.last;
+                let e = self.record(
+                    i,
+                    None,
+                    ACTIONS[a],
+                    &[cause, if changed || intimidation > 0 { last } else { 0 }],
+                );
                 self.events.back_mut().unwrap().scores = Some(self.people[i].goals);
+                self.events.back_mut().unwrap().intimidation = intimidation;
+                self.events.back_mut().unwrap().blocked = blocked.map(str::to_owned);
                 self.people[i].last = e;
             }
             if self.people[i].site != s {
@@ -682,6 +761,9 @@ impl World {
         true
     }
     pub fn work(&mut self, i: Id) -> bool {
+        if self.work_block(i).is_some() {
+            return false;
+        }
         let limit = self.people.len() as i64 * 10;
         let employer = self.people[i]
             .employer
@@ -742,7 +824,9 @@ impl World {
             p.emotions[0] = 90;
             if let Some(i) = a {
                 p.tie(i).resentment = 100;
-                self.record(i, Some(v), "attack", &[self.people[i].last]);
+                let event = self.record(i, Some(v), "attack", &[self.people[i].last]);
+                self.situations.entry(v).or_default().threat = Some((i, self.clock.now + DAY));
+                self.interrupt(v, event);
             }
             return true;
         }
@@ -767,6 +851,9 @@ impl World {
             cause,
             evidence,
             hidden: false,
+            blood: a.is_some(),
+            cleared: false,
+            found_at: None,
             heir: None,
         });
         for i in self.present[site].clone() {
@@ -786,10 +873,11 @@ impl World {
             } else {
                 self.learn(i, v, s, "sight", i, 95, cause);
             }
-            if i != 0 {
-                self.clock.cancel(i);
-                self.clock.add(self.clock.now + 1, i);
+            let observation = self.people[i].beliefs.back().unwrap().cause;
+            if self.people[i].activity != "sleep" || a == Some(i) {
+                self.imprint(i, self.bodies.len() - 1, observation);
             }
+            self.interrupt(i, observation);
         }
         true
     }
@@ -800,7 +888,8 @@ impl World {
         }
         for k in 0..self.bodies.len() {
             let b = &self.bodies[k];
-            if b.site != site
+            if b.cleared
+                || b.site != site
                 || (b.hidden
                     && (i == 0
                         || draw(self.seed, self.clock.now, i, 88) % 10000
@@ -814,7 +903,7 @@ impl World {
             if !self.people[i]
                 .beliefs
                 .iter()
-                .any(|m| m.victim == v && m.confidence >= 80)
+                .any(|m| m.victim == v && matches!(m.via.as_str(), "body" | "sight"))
             {
                 self.learn(i, v, evidence, "body", i, 80, cause);
                 if evidence.is_none() && self.people[i].traits[4] > 75 {
@@ -827,6 +916,20 @@ impl World {
                         let parent = self.people[i].beliefs.back().unwrap().cause;
                         self.learn(i, v, Some(j), "inference", i, 45, parent);
                     }
+                }
+            }
+            let observation = self.people[i]
+                .beliefs
+                .iter()
+                .rev()
+                .find(|m| m.victim == v && matches!(m.via.as_str(), "body" | "sight"))
+                .map(|m| m.cause)
+                .unwrap_or_else(|| self.record(i, Some(v), "body confirmed", &[cause]));
+            self.imprint(i, k, observation);
+            if i != 0 {
+                let when = *self.bodies[k].found_at.get_or_insert(self.clock.now);
+                if self.clock.now >= when + DAY && self.reports.iter().any(|r| r.1 == v) {
+                    self.clear_scene(v);
                 }
             }
             if i != 0 && self.bodies[k].heir.is_none() {
@@ -872,11 +975,20 @@ impl World {
         }
         for i in 0..if witness { 3 } else { 2 } {
             self.place(i, 1);
-            self.people[i].activity = "present".into();
+            self.people[i].activity = if self.people[i].job == 1 {
+                "work"
+            } else {
+                "present"
+            }
+            .into();
         }
     }
     pub fn scenario(&mut self, case: &str) {
-        self.stage(case == "witness");
+        if STUDY.contains(&case) {
+            self.study_case(case);
+            return;
+        }
+        self.stage(false);
         match case {
             "alive" => {}
             "natural" => {
@@ -895,7 +1007,7 @@ impl World {
         let Some(b) = self
             .bodies
             .iter_mut()
-            .find(|b| b.site == self.people[i].site && !b.hidden)
+            .find(|b| b.site == self.people[i].site && !b.hidden && !b.cleared)
         else {
             return false;
         };
@@ -950,6 +1062,7 @@ impl World {
                 }
             }
             _ if n > 0 && n < self.people.len() && self.local(0, n) => match cmd {
+                "threaten" => self.threaten(0, n),
                 "gift" | "steal" => self.transfer(0, n, cmd == "steal"),
                 "attack" | "kill" => {
                     self.damage(Some(0), n, if cmd == "attack" { 25 } else { 100 })

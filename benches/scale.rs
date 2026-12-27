@@ -10,6 +10,9 @@ fn bench(c: &mut Criterion) {
     let mut w = World::new(7, 50);
     w.advance(180 * DAY);
     w.scenario("witness");
+    c.bench_function("workshop-response", |b| {
+        b.iter_batched_ref(|| w.clone(), |x| x.advance(1), BatchSize::SmallInput)
+    });
     w.advance(7 * DAY);
     c.bench_function("evaluate", |b| {
         b.iter(|| black_box(&w.people[2]).evaluate(10, false, 7))

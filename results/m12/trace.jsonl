@@ -1,0 +1,5 @@
+{"id": 11, "at": 259861, "actor": 2, "target": 0, "site": 10, "kind": "report", "parents": [3, 9], "intimidation": 0, "scores": null}
+{"id": 9, "at": 259836, "actor": 2, "target": null, "site": 16, "kind": "report", "parents": [3, 6], "blocked": "Still in shock", "intimidation": 0, "scores": [14, 0, 144, 55, 103, -51]}
+{"id": 6, "at": 259800, "actor": 2, "target": null, "site": 1, "kind": "flee", "parents": [3], "response": {"at": 259800, "choice": "flee", "danger": 108, "suspect_present": true, "threatened": false, "allies": 0, "escape_minutes": 36, "candidates": [120, 82, 68, 71], "interrupted": "work", "reason": "Recognised suspect nearby"}, "intimidation": 0, "scores": null}
+{"id": 3, "at": 259800, "actor": 2, "target": 2, "site": 1, "kind": "sight about #1, suspect Some(0), confidence 95", "parents": [1], "intimidation": 0, "scores": null}
+{"id": 1, "at": 259800, "actor": 0, "target": 1, "site": 1, "kind": "killing", "parents": [], "intimidation": 0, "scores": null}

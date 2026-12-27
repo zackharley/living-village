@@ -14,6 +14,10 @@ fn main() {
     };
     let seed = arg(2, 7);
     let cmd = a.get(1).map(String::as_str).unwrap_or("help");
+    if cmd == "study" {
+        study(seed, arg(3, 1));
+        return;
+    }
     if cmd == "sweep" {
         sweep(seed, arg(3, 1000), arg(4, 7));
         return;
@@ -28,7 +32,20 @@ fn main() {
         "serve" => serve(w),
         "chronicle" => {
             let mut stories = vec![];
-            for case in ["witness", "alone", "hide", "natural", "alive"] {
+            for case in [
+                "witness",
+                "depart",
+                "intimidate",
+                "discover",
+                "illness",
+                "group",
+                "rumour",
+                "control",
+                "alone",
+                "hide",
+                "natural",
+                "alive",
+            ] {
                 let mut branch = w.clone();
                 branch.scenario(case);
                 branch.advance(arg(3, 7) * DAY);
@@ -67,7 +84,7 @@ fn main() {
             println!("{}", serde_json::to_string(&w).unwrap())
         }
         _ => println!(
-            "village chronicle [seed days] • play|serve|replay [seed] • compare [seed days] • dump [seed case days] • sweep [first count days] • profile"
+            "village study [seed count] • chronicle [seed days] • play|serve|replay [seed] • compare [seed days] • dump [seed case days] • sweep [first count days] • profile"
         ),
     }
 }
@@ -125,13 +142,16 @@ fn serve(mut w: World) {
                     w = saves[&slot].clone();
                     w.advance(DAY)
                 }
-                "alive" | "witness" | "alone" | "natural" | "hide" if w.people[1].health > 0 => {
+                "control" | "depart" | "intimidate" | "discover" | "illness" | "group"
+                | "rumour" | "alive" | "witness" | "alone" | "natural" | "hide"
+                    if w.people[1].health > 0 =>
+                {
                     w.scenario(action)
                 }
                 _ => {}
             }
             let ms = start.elapsed().as_micros();
-            ("application/json",json!({"w":w,"slot":slot,"slots":saves.len(),"us":ms,"hash":w.hash(),"jobs":JOBS,"goods":GOODS,"actions":ACTIONS}).to_string())
+            ("application/json",json!({"w":w,"slot":slot,"slots":saves.len(),"us":ms,"hash":w.hash(),"jobs":JOBS,"goods":GOODS,"actions":ACTIONS,"responses":RESPONSES,"blocked":(0..w.people.len()).map(|i|w.work_block(i)).collect::<Vec<_>>()}).to_string())
         } else {
             continue;
         };

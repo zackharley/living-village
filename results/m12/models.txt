@@ -1,0 +1,30 @@
+ActionResolution.tla
+Model checking completed. No error has been found.
+4 states generated, 3 distinct states found, 0 states left on queue.
+Identity.tla
+Model checking completed. No error has been found.
+14 states generated, 10 distinct states found, 0 states left on queue.
+Inheritance.tla
+Model checking completed. No error has been found.
+6 states generated, 4 distinct states found, 0 states left on queue.
+Knowledge.tla
+Model checking completed. No error has been found.
+19 states generated, 13 distinct states found, 0 states left on queue.
+Location.tla
+Model checking completed. No error has been found.
+10 states generated, 7 distinct states found, 0 states left on queue.
+Mortality.tla
+Model checking completed. No error has been found.
+6 states generated, 4 distinct states found, 0 states left on queue.
+Ownership.tla
+Model checking completed. No error has been found.
+7 states generated, 4 distinct states found, 0 states left on queue.
+Situation.tla
+Model checking completed. No error has been found.
+46 states generated, 32 distinct states found, 0 states left on queue.
+Time.tla
+Model checking completed. No error has been found.
+39 states generated, 20 distinct states found, 0 states left on queue.
+WorldKernel.tla
+Model checking completed. No error has been found.
+47 states generated, 31 distinct states found, 0 states left on queue.

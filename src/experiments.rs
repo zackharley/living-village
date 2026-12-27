@@ -55,3 +55,47 @@ pub(super) fn profile() {
         );
     }
 }
+
+pub(super) fn study(first: u64, count: u64) {
+    for seed in first..first + count {
+        let mut base = World::new(seed, 50);
+        base.advance(180 * DAY + 600);
+        let start = base.clock.now;
+        for case in STUDY {
+            let mut w = base.clone();
+            w.scenario(case);
+            let mut snapshots = vec![];
+            let mut first_response = None;
+            let mut filed = None;
+            for elapsed in [1, 60, DAY, 7 * DAY, 30 * DAY] {
+                w.advance(start + elapsed - w.clock.now);
+                w.check();
+                let p = &w.people[2];
+                let state = w.situations.get(&2);
+                if first_response.is_none() {
+                    first_response = state.and_then(|s| s.response.clone())
+                }
+                if filed.is_none() {
+                    filed = w
+                        .events
+                        .iter()
+                        .find(|e| e.actor == 2 && e.kind == "report" && e.scores.is_none())
+                        .map(|e| e.at - start)
+                }
+                snapshots.push(json!({
+                    "minutes":elapsed,"activity":p.activity,"place":w.places[p.site],
+                    "heading_to":p.destination.map(|s|&w.places[s]),"fear":p.emotions[0],
+                    "work_block":w.work_block(2),"reports":w.reports.len(),
+                    "informed":w.people[1..].iter().filter(|p|!p.beliefs.is_empty()).count(),
+                    "boards":w.output[1]-base.output[1],"coins":p.coins,"job":JOBS[p.job],
+                    "player_named":w.reports.iter().any(|r|r.2==Some(0)),
+                    "first_source":p.beliefs.front().map(|m|&m.via)
+                }));
+            }
+            println!(
+                "{}",
+                json!({"case":case,"seed":seed,"william":snapshots,"response":first_response,"report_minute":filed})
+            );
+        }
+    }
+}

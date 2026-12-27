@@ -1,0 +1,6 @@
+    Finished `bench` profile [optimized] target(s) in 0.04s
+     Running benches/scale.rs (target/release/deps/scale-5b0167d86eca9bdb)
+Gnuplot not found, using plotters backend
+Benchmarking workshop-response
+Benchmarking workshop-response: Analyzing
+workshop-response       time:   [1.5842 µs 1.8664 µs 1.9370 µs]

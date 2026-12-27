@@ -1,5 +1,5 @@
 # The Living Village
-A local Rust research prototype. Start with the [experiment report](docs/results.md), [design record](docs/design.md), [milestones](docs/backlog.md) or original [brief](VISION.md).
+A local Rust research prototype. Start with the [M12 study](docs/m12.md), [original experiment report](docs/results.md), [design record](docs/design.md), [milestones](docs/backlog.md) or original [brief](VISION.md).
 
 ## First session
 The download includes a Linux x86-64 build. From the extracted village directory run `./bin/village serve 7` or `./bin/village play 7`. If needed, run `chmod +x bin/village`. For a source build follow the steps below.
@@ -18,7 +18,7 @@ Run from the project root after building. The default seed is 7.
 target/release/village play 7
 target/release/village compare 7 7 > branches.jsonl
 target/release/village dump 7 witness 7 > world.json
-python3 scripts/trace.py 38 < world.json
+python3 scripts/trace.py 11 < world.json
 python3 scripts/trace.py 1 down < world.json
 target/release/village replay 7
 target/release/village sweep 0 1000 7 | python3 scripts/analyze.py
@@ -45,7 +45,7 @@ The Cloud session has a local build in target/release. To rebuild here with the 
 
 ## Read a simulation as a story
 
-Open Village-Chronicle.html in a browser for the seven days after the intervention in seed 7. Switch timelines to compare outcomes. Select William under Follow, then expand his report on day 181 at 22:01 to see the earlier decisions and observations. The chronicle is an observer view, with spoilers. Following someone includes mentions by other people.
+Open Village-Chronicle.html in a browser for the seven days after the intervention in seed 7. Switch timelines to compare outcomes. Select William under Follow, then expand his report on day 180 at 11:01 to see the earlier decisions and observations. The chronicle is an observer view, with spoilers. Following someone includes mentions by other people.
 
 Generate an offline edition with another seed and duration, for example 42 and 14 days.
 
@@ -54,3 +54,16 @@ bin/village chronicle 42 14 > chronicle.html
 ```
 
 In the local inspector, choose **Read chronicle** to open the current snapshot in another tab. Refresh that tab to read the updated history. To reproduce the layout test, run `python3 scripts/chronicle.py Village-Chronicle.html` using the bundled seed 7 edition and the same browser dependencies as the inspector smoke test.
+
+## M12 • Situational awareness
+
+Run `bin/village serve 7`, select William and apply the witnessed attack. Advance one minute to inspect his response, or open [the included chronicle](Village-Chronicle.html) in a local browser. Use **threaten ID** in play when the target is nearby. The study uses one pre-incident world per seed and eight treatments. The earlier five-case comparison and sweep are still available.
+
+```sh
+bin/village study 7 1
+bin/village study 0 1000 | python3 scripts/study.py
+bin/village dump 7 intimidate 1
+bin/village dump 7 witness 7 | python3 scripts/trace.py 11
+```
+
+See [the study](docs/m12.md) for case names, assumptions, commands and results. The files directly in results and docs/results.md describe the pre-M12 baseline. New figures are in results/m12.

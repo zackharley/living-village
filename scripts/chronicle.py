@@ -12,12 +12,13 @@ with sync_playwright() as p:
     print(page.inner_text('main')[:1150])
     assert 'William witnessed' in page.inner_text('main')
     page.select_option('#person','2')
-    page.locator('[data-id="65"] summary').click()
-    page.wait_for_selector('[data-id="65"] div p')
-    assert 'William witnessed' in page.inner_text('[data-id="65"] div')
+    report=page.locator('details').filter(has_text='William filed a report')
+    report.locator('summary').click()
+    assert 'William witnessed' in report.locator('div').inner_text()
+    assert 'William fled' in page.inner_text('main')
     for width in (1200,375):
         page.set_viewport_size({'width':width,'height':840})
-        for i in range(5):
+        for i in range(12):
             page.select_option('#branch',str(i))
             for mode in range(3):
                 page.select_option('#mode',index=mode)

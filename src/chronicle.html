@@ -66,7 +66,7 @@ details div p+p{margin-top:8px}footer{padding:18px 0;border-top:1px solid #bfae8
 <script>
 const stories=__STORIES__
 const $=id=>document.getElementById(id)
-const labels={witness:'William at the workshop',alone:'No other witness',hide:'The body concealed',natural:'A natural death',alive:'Thomas lives',current:'Current snapshot'}
+const labels={control:'Everyone survives',depart:'The player leaves',intimidate:'A threat to William',discover:'William discovers the body',illness:'William sees a natural death',group:'Three more witnesses',rumour:'News from the forge',witness:'William at the workshop',alone:'No other witness',hide:'The body concealed',natural:'A natural death',alive:'Thomas lives',current:'Current snapshot'}
 const tasks=['sleep','eat','work','socialise','file a report','seek information']
 const pad=n=>String(n).padStart(2,'0')
 const day=t=>Math.floor(t/1440)
@@ -78,10 +78,19 @@ function name(i){return i===0?'the player':s.names[i]}
 const upper=t=>t[0].toUpperCase()+t.slice(1)
 function describe(e){
  const a=upper(name(e.actor)), b=name(e.target), k=e.kind
+ if(e.response){
+   const r=e.response
+   const act={'flee':'fled toward shelter','freeze':'froze in place','call for help':'called out for help','report immediately':'decided to report the death at once'}
+   return a+' '+act[k]+'. '+r.reason+'.'
+ }
+ if(k==='scene cleared')return 'The body of '+name(e.actor)+' was removed and the site cleared.'
+ if(k==='threat')return a+' threatened '+b+'.'
+ if(k==='take shelter')return a+' set out for shelter.'
+ if(k==='body confirmed')return a+' confirmed the death of '+b+'.'
  if(e.scores){
-   const ranks=e.scores.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v||b.i-a.i)
+   const ranks=e.scores.map((v,i)=>({v,i})).filter(x=>!(e.blocked&&x.i===2)).sort((a,b)=>b.v-a.v||b.i-a.i)
    const [best,next]=ranks
-   return a+' decided to '+tasks[best.i]+'. '+(best.v===next.v?'An equally strong urge was':'The next strongest urge was')+' to '+tasks[next.i]+'.'
+   return a+' decided to '+tasks[best.i]+'. '+(best.v===next.v?'An equally strong urge was':'The next strongest urge was')+' to '+tasks[next.i]+'.'+(e.blocked?' Work was ruled out. '+e.blocked+'.':'')+(e.intimidation?' The earlier threat weighed against reporting.':'')
  }
  if(k==='report') return a+' filed a report'+(b?', naming '+b+' as a suspect.':' without naming a suspect.')
  if(k.startsWith('estate '))return upper(b)+' inherited '+k.split(' ')[1]+' coins from '+name(e.actor)+'.'
@@ -149,18 +158,19 @@ function show(){
  }
  $('entries').innerHTML=html?html+'</article>':'<h2>No matching entries</h2><p>'+(records.length?'Try another villager or show every entry.':'The village routine continued. The simulation keeps no diary of ordinary shifts or meals.')+'</p>'
  document.querySelectorAll('details').forEach(d=>d.ontoggle=()=>{
-   if(d.open){const e=byId.get(+d.dataset.id);d.querySelector('div').innerHTML='<small>Record '+e.id+' · Earlier events</small>'+trail(e)}
+   if(d.open){const e=byId.get(+d.dataset.id);const r=e.response
+   d.querySelector('div').innerHTML=(r?'<p>Interrupted '+r.interrupted+'. '+r.allies+' potential helpers nearby. Shelter was '+r.escape_minutes+' minutes away.</p><p>'+r.candidates.map((v,i)=>['Flight','Freezing','Calling for help','Reporting'][i]+' '+(v===-500?'unavailable':v)).join(' · ')+'</p><p>Routine work was unavailable during the emergency.</p>':'')+'<small>Record '+e.id+' · Earlier events</small>'+trail(e)}
  })
  const named=new Set(records.filter(e=>e.kind==='report'&&!e.scores&&e.target!==null).map(e=>name(e.target)))
- const delta=s.boards-stories.find(x=>x.case==='alive')?.boards
- const production=Number.isFinite(delta)&&s.case!=='alive'?'<small>At the workshop</small><p>The village produced '+(delta?Math.abs(delta)+(delta<0?' fewer':' more')+' boards':'as many boards')+' compared with the timeline where Thomas lived.</p>':''
+ const delta=s.boards-stories.find(x=>x.case===(['alone','natural','hide','alive'].includes(s.case)?'alive':'control'))?.boards
+ const production=Number.isFinite(delta)&&!['control','alive'].includes(s.case)?'<small>At the workshop</small><p>The village produced '+(delta?Math.abs(delta)+(delta<0?' fewer':' more')+' boards':'as many boards')+' compared with the timeline where Thomas lived.</p>':''
  $('notes').innerHTML='<small>At the close</small><h2>'+s.living+' living</h2><p>'+s.reports+' reports filed. '+(named.size?'Suspects named in retained reports include '+[...named].join(', ')+'.':'No suspect named in the retained reports.')+'</p>'+production+'<small>Follow a thread</small>'+[['-1','Whole village'],[2,'William'],[1,'Thomas'],[0,'The player']].map(([i,n])=>'<button data-person="'+i+'" class="'+(i==id?'active':'')+'">'+n+'</button>').join('')+'<p class="meta">Following a villager includes what others said about them. Suspicions can be wrong.</p>'
  document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>{$('person').value=b.dataset.person;$('mode').selectedIndex=1;show();window.scrollTo(0,0)})
  $('foot').textContent='Seed '+s.seed+'　·　'+list.length+' of '+records.length+' retained entries'+(records[0]?.id>1?'　·　Earlier history has expired.':'')+'　·　Illustrative village scene'
 }
 function load(){
  s=stories[+$('branch').value];records=s.events;byId=new Map(records.map(e=>[e.id,e]))
- $('title').textContent=s.case==='current'?'The village ledger':s.case==='alive'?'Thomas the carpenter':'The fate of Thomas'
+ $('title').textContent=s.case==='current'?'The village ledger':['alive','control'].includes(s.case)?'Thomas the carpenter':'The fate of Thomas'
  $('subtitle').textContent=labels[s.case]+'　·　Through day '+day(s.now)+', '+clock(s.now)
  $('person').replaceChildren(option(-1,'Whole village'),...s.names.map((n,i)=>option(i,n)))
  $('mode').selectedIndex=0;show()
