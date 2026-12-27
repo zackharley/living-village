@@ -29,3 +29,7 @@ The physical scene includes the site, a body, visible blood for lethal attacks, 
 Situation.tla projects a single perception, interruption, choice, cleanup and recovery. It checks that unseen hazards alone leave work available, recognised danger preempts it, and clearing a hazard preserves shock until recovery. Weak fairness assumes those phases progress. It abstracts the Rust timing, scores, role exemptions, multiple people and asynchronous travel. The bounded model and Rust regression tests establish separate claims.
 
 Open questions include response timing after reaching safety, bystander credibility, authority response, help that travels beyond a room, and calibration of recovery periods. Older snapshots lack new state. Keep them with the matching executable.
+
+## Seed 7 visual replay
+
+The [Godot slice](visual.md) consumes a bounded read-only export. There are 76 samples and no changes to simulation transitions. The film integration test compares the entire bundled fixture to the CLI and checks the workshop, home and hall milestones. The ten finite TLC models cover existing simulation contracts. Camera paths, animation and macOS launch behavior are outside those checks.

@@ -16,3 +16,7 @@ Each row depends on its predecessor. Retain tests, a repeatable demo and cost ev
 |M10|Compare four branches, run 1000 seeds and report sensitivity|
 |M11|Record 50 through 10000 costs, ten year stability and outstanding targets|
 |M12|Check local danger, interrupt work, explain rejections, retain distress through cleanup and replay eight paired interventions. See [evidence](m12.md).|
+
+## Visual replay follow-up
+
+Measure launch time and frame rate on real Apple Silicon and Intel hardware. Can a viewer identify the witness and his destination with captions hidden? Before supporting other seeds, decide how to stage incidents with different responses and how to keep actors clear of scenery.
