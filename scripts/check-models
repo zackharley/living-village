@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/../spec"
+for model in *.tla; do
+ echo "$model"
+ java -Xmx384m -XX:+UseParallelGC -cp "${TLA_JAR:?set TLA_JAR to absolute jar path}" tlc2.TLC -workers 1 -cleanup "$model"
+done

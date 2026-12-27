@@ -1,0 +1,7 @@
+day/50                  time:   [40.131 µs 41.958 µs 42.415 µs]
+day/100                 time:   [89.307 µs 89.413 µs 89.835 µs]
+day/1000                time:   [1.4194 ms 1.4395 ms 1.4445 ms]
+day/10000               time:   [22.127 ms 22.172 ms 22.354 ms]
+evaluate                time:   [12.432 ns 12.494 ns 12.744 ns]
+snapshot                time:   [184.94 µs 187.77 µs 188.48 µs]
+history                 time:   [11.726 ms 11.801 ms 11.820 ms]

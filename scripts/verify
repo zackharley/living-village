@@ -1,0 +1,7 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+cargo fmt --check
+cargo test --release --locked
+scripts/check-models
+cargo bench --bench scale -- --test

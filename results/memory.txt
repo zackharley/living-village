@@ -1,0 +1,4 @@
+n=50 initial=38936 routine=68621 routine_allocations=13099 routine_steps=105474 after_case=135165 heap_per_person=2703 event_json=29800
+n=100 initial=76506 routine=137921 routine_allocations=37847 routine_steps=213059 after_case=265467 heap_per_person=2654 event_json=52138
+n=1000 initial=669606 routine=870617 routine_allocations=6323 routine_steps=32031 after_case=2113326 heap_per_person=2113 event_json=298930
+n=10000 initial=9081246 routine=11152209 routine_allocations=70230 routine_steps=320617 after_case=18715725 heap_per_person=1871 event_json=303398

@@ -1,0 +1,14 @@
+rustc 1.85.1 (4eb161250 2025-03-15)
+binary: rustc
+commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181
+commit-date: 2025-03-15
+host: x86_64-unknown-linux-gnu
+release: 1.85.1
+LLVM version: 19.1.7
+Model name:                              AMD EPYC 9V74 80-Core Processor
+200000 100000
+["002ea36a00f9f9dd","002ea36a00f9f9dd"]
+{"beliefs_json":151,"days":3650,"days_s":15120.82765461675,"events_json":2,"index_json":1281,"json_bytes":102485,"n":50,"person_inline":376,"seconds":0.241388903,"serialize_MB_s":496.47812269891097,"steps":2141627,"steps_s":8872102.128075043,"ties_json":80399,"treasury":422681}
+{"beliefs_json":301,"days":180,"days_s":6462.31881139001,"events_json":2,"index_json":2315,"json_bytes":205295,"n":100,"person_inline":376,"seconds":0.027853779,"serialize_MB_s":668.1627193225128,"steps":213059,"steps_s":7649195.464644133,"ties_json":162106,"treasury":47464}
+{"beliefs_json":3001,"days":30,"days_s":461.2616761474392,"events_json":2,"index_json":23475,"json_bytes":2071081,"n":1000,"person_inline":376,"seconds":0.065039004,"serialize_MB_s":658.0550927214517,"steps":354356,"steps_s":5448361.417096732,"ties_json":1641848,"treasury":87105}
+{"beliefs_json":30001,"days":3,"days_s":20.73453672161098,"events_json":2,"index_json":244068,"json_bytes":11516815,"n":10000,"person_inline":376,"seconds":0.144686136,"serialize_MB_s":584.8046651476159,"steps":320617,"steps_s":2215948.320024249,"ties_json":7204495,"treasury":811528}

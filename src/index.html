@@ -1,0 +1,43 @@
+<!doctype html><meta charset=utf-8><title>The Living Village · Inspector</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f2e8;color:#203a34;font:14px system-ui}header{background:#153d34;color:#fff9e5;padding:20px 3%;display:flex;align-items:center;gap:22px}h1,h2{font:normal 30px Georgia;margin:0}h2{font-size:24px;margin-bottom:12px}small,label{font:bold 11px system-ui;text-transform:uppercase;letter-spacing:1.4px;color:#947047}header small{color:#efc780}nav,section{padding:16px 3%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #c9c6b6}button,select,input{background:#fffdf7;color:#204639;border:1px solid #babdac;border-radius:5px;padding:8px;font:inherit;cursor:pointer}button:hover,.on{background:#296451;color:white}main{display:grid;grid-template-columns:58% 42%;padding:18px 3%;gap:0}article,aside{padding:18px;border:1px solid #d5cdbb;background:#fffdf7;min-width:0}aside{height:630px;overflow:auto}svg{width:100%;background:#eef0da;border-radius:6px}g{cursor:pointer}g:hover text{fill:#b44421}text{font:14px Georgia;fill:#254b3c}b{color:#99613d}p{line-height:1.6}#log{margin:0 3% 30px;max-height:450px;overflow:auto}summary{cursor:pointer}details{padding:8px;border-top:1px solid #e9e6db}pre{white-space:pre-wrap}#stats{margin-left:auto}meter{width:45%;accent-color:#267260}#cause{background:#f7eedc;padding:10px}#court{margin-left:auto;color:#a13e21}button:disabled{opacity:.5} @media(max-width:900px){main{display:block}header{flex-wrap:wrap}aside{height:auto}}
+</style>
+<header><div><small>Simulation inspector</small><h1>The Living Village</h1></div><span id=date></span><a style="color:#ffe8ac" href="/chronicle" target="_blank" rel="noopener">Read chronicle ↗</a><span id=stats></span></header>
+<nav><button id=play class=on onclick="toggle()">▶ Resume</button><button onclick="send('step')">Step</button><button onclick="send('run/60')">+1 hour</button><button onclick="send('run/1440')">+1 day</button><button onclick="send('run/10080')">+7 days</button> │ <button onclick="send('save')">Save branch</button><select id=slots></select><button onclick="send('load/'+slots.value)">Restore</button><button onclick="send('replay')">Replay 1 day</button></nav>
+<section><label>Workshop intervention</label><select id=scene><option value=witness>Attack with William present</option><option value=alone>Attack alone</option><option value=hide>Attack and conceal</option><option value=natural>Natural death</option><option value=alive>Stage only</option></select><button id=apply onclick="send(scene.value)">Apply</button><span id=court></span></section>
+<main><article><small>Roads · minutes from market</small><h2 id=site></h2><svg viewBox="0 0 680 470" id=map></svg><p id=here></p><details><summary>Market & production</summary><div id=market></div></details></article>
+<aside><select id=person onchange="who=+this.value;render()"></select><div id=profile></div></aside></main>
+<article id=log><small>Recorded dependencies</small><h2>Village chronicle</h2><input placeholder="Search events or #ID" oninput="query=this.value;historyList()"><p id=cause>Select an event to trace its parents and children.</p><div id=events></div></article>
+<script>
+let data,w,who=1,loc=1,timer,busy=false,query='',focusId=0
+const el=id=>document.getElementById(id),put=(id,v)=>el(id).innerHTML=v
+function toggle(){if(timer){clearInterval(timer);timer=null}else timer=setInterval(()=>send('run/60'),700);play.textContent=timer?'Ⅱ Pause':'▶ Resume'}
+async function send(path){if(busy)return;busy=true;try{data=await(await fetch('/'+path,{method:'POST',headers:{'X-Village':'local'}})).json();w=data.w;render()}finally{busy=false}}
+function link(i){return '<button onclick="who='+i+';render()">'+w.people[i].name+'</button> '}
+function render(){
+let t=w.clock.now,p=w.people[who],r=w.people
+put('date','Day '+Math.floor(t/1440)+' · '+Math.floor(t%1440/60)+':'+String(t%60).padStart(2,'0')+'<br>Seed '+w.seed)
+put('stats',r.filter(x=>x.health).length+' living　 '+w.steps+' steps　 '+data.us+' µs<br>State '+data.hash)
+put('court',w.reports.length+' reports　 '+r.filter(x=>x.beliefs.length).length+' informed')
+apply.disabled=!r[1].health
+if(slots.length!==data.slots)put('slots',Array.from({length:data.slots},(_,i)=>'<option value='+i+'>Snapshot '+i+'</option>').join(''))
+slots.value=data.slot
+put('person',r.map((x,i)=>'<option value='+i+'>#'+i+' · '+x.name+'</option>').join(''));person.value=who
+put('site',w.places[loc]+' · '+w.roads[loc]+' min')
+let roads='',nodes=''
+w.places.forEach((name,i)=>{
+let a=(i<15?(i-1)/14:(i-15)/15)*Math.PI*2,rad=i===0?0:i<15?0.54:1,x=340+rad*282*Math.cos(a),y=226+rad*196*Math.sin(a)
+roads+='<path d="M340 226 L'+x+' '+y+'" stroke="#c9b898" stroke-width="2" stroke-dasharray="4 3"/>'
+nodes+='<g transform="translate('+x+' '+y+')" onclick="loc='+i+';render()"><circle r="16" fill="'+(i===loc?'#b9562a':i===p.site?'#c38b29':'#2d594b')+'"/><text text-anchor="middle" y="5" style="fill:white">'+w.present[i].filter(j=>r[j].health&&!r[j].destination&&r[j].destination===null).length+'</text><text text-anchor="middle" y="31">'+name+'</text></g>'
+})
+put('map',roads+nodes);put('here',w.present[loc].filter(i=>r[i].destination===null&&r[i].health).map(link).join('')||'No one present')
+put('market',data.goods.map((x,i)=>x+' · '+w.stock[i]+' left / '+w.output[i]+' produced').join('<br>'))
+let family=r.flatMap((x,i)=>x.home===p.home?[i]:[])
+put('profile','<p><b>'+data.jobs[p.job]+'</b> · '+p.age+' years · '+p.activity+' · '+w.places[p.site]+(p.destination===null?'':' → '+w.places[p.destination])+'<br>Health '+p.health+' · Hunger '+p.hunger+' · Fatigue '+p.fatigue+'<br>'+p.coins+' coins · '+p.debt+' debt</p><small>Household · '+w.places[p.home]+'</small><p>'+family.map(link).join('')+'<br>Title held by '+r[w.owners[p.home-15]].name+'</p><small>Last evaluation</small><p>'+data.actions.map((x,i)=>'<meter min="-100" max="300" value="'+p.goals[i]+'"></meter> '+x+' '+p.goals[i]+(i===p.plan?' ✓':'')).join('<br>')+'</p><small>Beliefs</small><p>'+(p.beliefs.map(m=>eventLink(m.cause)+' '+m.via+' via '+r[m.source].name+' · victim '+r[m.victim].name+' · suspect '+(r[m.suspect]?.name||'unknown')+' ('+m.confidence+'%)').join('<br>')||'No testimony or observations')+'</p><details open><summary>Directed relationships</summary>'+p.ties.map(x=>'→ '+link(x.other)+' trust '+x.trust+' · affection '+x.affection+'<br>').join('')+'</details><details><summary>Inventory & full record</summary><pre>'+JSON.stringify(p,null,2)+'</pre></details>')
+historyList()
+}
+function eventLink(i){return '<button onclick="trace('+i+')">#'+i+'</button>'}
+function trace(i){focusId=i;let e=w.events.find(x=>x.id===i);put('cause',e?e.parents.map(eventLink).join(' ')+' → '+eventLink(i)+' '+e.kind+' → '+w.events.filter(x=>x.parents.includes(i)).map(x=>eventLink(x.id)).join(' ')+'<pre>'+JSON.stringify(e,null,2)+'</pre>':'Event outside retained history');el('cause').scrollIntoView({block:'nearest'})}
+function historyList(){if(focusId&&!timer)trace(focusId);put('events',w.events.slice().reverse().filter(e=>('#'+e.id+' '+e.kind+' '+w.people[e.actor].name).toLowerCase().includes(query.toLowerCase())).map(e=>eventLink(e.id)+' '+e.at+' · '+w.people[e.actor].name+' · '+e.kind+'<br>').join('')||'No matching events')}
+send('state')
+</script>

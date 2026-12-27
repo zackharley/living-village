@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Living Village · The workshop chronicles</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4eedf;color:#322c22;font:18px/1.5 Georgia,serif}
+header{background:#163c36;color:#fcf1d4;border-bottom:4px double #c39a56;overflow:hidden}
+.wrap{width:min(94%,1000px);margin:auto;position:relative}
+header .wrap{padding:38px 0 42px}
+h1,h2,p{margin:0;font-weight:400}h1{font-size:clamp(33px,5vw,56px);line-height:1.15;margin:12px 0}
+small,label,time,footer,button,select,.meta{font:600 12px/1.5 system-ui,sans-serif;letter-spacing:.07em}
+small,label,time{text-transform:uppercase;color:#80532e}header small{color:#ebc080;letter-spacing:.18em}
+header svg{position:absolute;right:-20px;bottom:-2px;width:44%;max-height:100%}
+header p{color:#d3ddc5;font-style:italic}
+nav{display:flex;gap:14px;padding:20px 0;border-bottom:1px solid #bfae8d;flex-wrap:wrap}
+label{flex:1}select,button{display:block;width:100%;color:#234439;background:#fffaf0;padding:9px 11px;border:1px solid #c6b79e;border-radius:5px;font-size:14px;letter-spacing:0;cursor:pointer}
+select{margin-top:5px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 255px;gap:52px;padding:28px 0}
+aside{align-self:start;border:1px solid #caba9b;background:#fbf6e9;padding:20px;border-radius:6px}
+aside h2{font-size:24px}aside p{font-size:16px;margin:10px 0 20px}
+aside button{margin:6px 0;text-align:left}
+button:hover,button.active{background:#224c42;color:#fff}
+h2{font-size:28px;color:#21463e}
+article{border-left:1px solid #bcaa88;margin:18px 0 28px 7px}
+details{padding:0 0 22px 24px;position:relative}
+details:last-child{padding-bottom:0}
+summary{list-style:none;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary:before{content:'';position:absolute;left:-5px;top:10px;width:9px;height:9px;background:#94643c;transform:rotate(45deg)}
+summary:hover p{color:#975034}
+time{font-size:11px;letter-spacing:.12em}
+summary p{margin-top:2px;font-size:20px}
+.meta{color:#765b40;font-weight:500;letter-spacing:0;font-size:13px}
+details div{padding:12px 14px;margin-top:9px;background:#ebe2cd;font-size:16px;border-radius:4px}
+details div p+p{margin-top:8px}footer{padding:18px 0;border-top:1px solid #bfae8d;color:#715d43}
+@media(max-width:780px){header svg{opacity:.18}header .wrap>*:not(svg){position:relative}main{grid-template-columns:1fr;gap:20px}label:first-child{flex-basis:100%}header .wrap{padding:24px 0}label{min-width:130px}summary p{font-size:18px}}
+</style>
+<header><div class="wrap">
+<svg viewBox="0 0 460 195" aria-hidden="true">
+<defs>
+<g id="pine" fill="#173d37" stroke="#a3ac80"><path d="M0 0l-9 21h4l-10 16h7l-11 18h38L8 37h7L5 21h4Z"/><path d="M0 17v49"/></g>
+<g id="hut" stroke="#ebc58d" stroke-width="1.4" fill="#193f39">
+<path d="M0 36L26 0H91L117 36V77H0Z"/><path fill="#88603e" d="M26 0H91L117 36H52Z"/>
+<path d="M52 36V77M0 36H52L26 0M26 1V36M1 42H116M62 42V77M106 42V77M62 42L106 77M106 42L62 77M16 77V55Q26 42 36 55V77"/>
+<path stroke="#f8d687" stroke-dasharray="4 3" d="M38 10H92M44 18H97M50 26H104"/>
+<path fill="#f6c476" d="M6 51h5v9H6zM41 51h5v9h-5zM76 50h16v17H76z"/>
+</g></defs>
+<circle cx="295" cy="95" r="66" fill="#edc984"/>
+<path fill="#4e6a54" d="M0 188Q120 39 251 114Q381 42 460 64V195H0"/>
+<path fill="#315348" d="M0 192Q190 136 355 100L460 106V195H0"/>
+<g fill="none" stroke="#9bb08a"><path d="M90 130Q181 75 254 121M300 96Q403 57 460 73M310 102Q419 67 460 81"/></g>
+<use href="#pine" x="51" y="93"/><use href="#pine" x="81" y="80"/><use href="#pine" x="380" y="63"/><use href="#pine" x="407" y="81"/>
+<path fill="#183832" stroke="#f1cc8f" stroke-width="1.6" d="M210 150V62L228 8L246 62V150ZM206 62H250M223 85V72Q228 61 233 72V85Z"/>
+<use href="#hut" x="160" y="92"/><use href="#hut" x="266" y="78"/>
+<use href="#hut" transform="translate(74 122) scale(.86)"/><use href="#hut" x="192" y="117"/><use href="#hut" transform="translate(329 133) scale(.77)"/>
+<use href="#pine" x="147" y="132"/><use href="#pine" x="313" y="126"/>
+<path fill="none" stroke="#ebc58d" d="M130 42q7 -2 12 5q4 -9 13 -9M166 25q5 0 8 5q4 -7 10 -6"/>
+</svg>
+<small>The Living Village　✦　Chronicles</small><h1 id="title"></h1><p id="subtitle"></p></div></header>
+<div class="wrap">
+<nav><label>Timeline<select id="branch"></select></label>
+<label>Follow<select id="person"></select></label>
+<label>Show<select id="mode"><option>Highlights</option><option>Every entry</option><option>Rumours & reports</option></select></label></nav>
+<main><section id="entries"></section><aside id="notes"></aside></main>
+<footer id="foot"></footer></div>
+<script>
+const stories=__STORIES__
+const $=id=>document.getElementById(id)
+const labels={witness:'William at the workshop',alone:'No other witness',hide:'The body concealed',natural:'A natural death',alive:'Thomas lives',current:'Current snapshot'}
+const tasks=['sleep','eat','work','socialise','file a report','seek information']
+const pad=n=>String(n).padStart(2,'0')
+const day=t=>Math.floor(t/1440)
+const clock=t=>pad(Math.floor(t/60)%24)+':'+pad(t%60)
+const option=(v,t)=>new Option(t,v)
+stories.forEach((s,i)=>$('branch').add(option(i,labels[s.case])))
+let s,records,byId
+function name(i){return i===0?'the player':s.names[i]}
+const upper=t=>t[0].toUpperCase()+t.slice(1)
+function describe(e){
+ const a=upper(name(e.actor)), b=name(e.target), k=e.kind
+ if(e.scores){
+   const ranks=e.scores.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v||b.i-a.i)
+   const [best,next]=ranks
+   return a+' decided to '+tasks[best.i]+'. '+(best.v===next.v?'An equally strong urge was':'The next strongest urge was')+' to '+tasks[next.i]+'.'
+ }
+ if(k==='report') return a+' filed a report'+(b?', naming '+b+' as a suspect.':' without naming a suspect.')
+ if(k.startsWith('estate '))return upper(b)+' inherited '+k.split(' ')[1]+' coins from '+name(e.actor)+'.'
+ const m=k.match(/^(\w+) about #(\d+), suspect (?:Some\((\d+)\)|None), confidence (\d+)/)
+ if(m){
+   const [,via,victim,suspect,confidence]=m,v=name(+victim),accused=name(+suspect)
+   const claim=accused?' '+a+(+confidence<50?' had a faint suspicion about ':' suspected ')+accused+'.':''
+   if(via==='sight'&&e.actor===0&&suspect==='0')return 'The player knew who had killed '+v+'.'
+   const lines={
+     sight:a+' witnessed the death of '+v+'.',
+     sound:a+' heard a disturbance and believed '+v+' had died.',
+     body:a+' found the body of '+v+'.',
+     testimony:upper(b)+' told '+name(e.actor)+' of the death of '+v+'.',
+     deception:upper(b)+' misled '+name(e.actor)+' about the death of '+v+'.',
+     investigation:a+' read a report about the death of '+v+'.',
+     inference:a+' drew a conclusion about the death of '+v+'.'
+   }
+   return (lines[via]||a+' heard news of '+v+'.')+claim
+ }
+ return ({killing:a+' killed '+b+'.','natural death':a+' died of natural causes.',
+ 'left service':a+' left the service of '+b+'.',conceal:a+' concealed the body of '+b+'.',
+ attack:a+' attacked '+b+'.',gift:a+' gave '+b+' a coin.',theft:a+' stole a coin from '+b+'.',
+ accusation:a+' accused '+b+'.'})[k]||a+' · '+k
+}
+function related(e,id){
+ return e.actor===id||e.target===id||e.kind.includes('about #'+id+',')||e.kind.includes('Some('+id+')')
+}
+function highlights(list){
+ const seen=new Set()
+ return list.filter(e=>{
+   if(e.scores)return e.actor===2
+   if(e.kind.startsWith('sight')&&e.actor===0)return false
+   if(['testimony','body','investigation','deception','report','inference'].includes(e.kind.split(' ')[0])){
+     const key=e.kind==='report'?'report'+e.target:e.kind.split(' ')[0]+(e.kind.match(/Some\(\d+\)/)?.[0]||'')
+     if(seen.has(key))return false
+     seen.add(key)
+   }
+   return true
+ })
+}
+function trail(e){
+ const seen=new Set(),result=[]
+ function visit(id){
+  if(seen.has(id))return
+  seen.add(id)
+  const x=byId.get(id)
+  if(x){result.push(x);x.parents.forEach(visit)}
+ }
+ e.parents.forEach(visit)
+ return result.sort((a,b)=>a.id-b.id).map(x=>'<p>Day '+day(x.at)+' · '+clock(x.at)+' — '+describe(x)+'</p>').join('')||
+ (e.parents.length?'The earlier record has expired.':'No earlier cause was recorded.')
+}
+function show(){
+ const id=+$('person').value, mode=$('mode').selectedIndex
+ let list=records.filter(e=>id<0||related(e,id))
+ if(mode===0)list=highlights(list)
+ if(mode===2)list=list.filter(e=>/^(testimony|report|accusation|investigation|deception|inference)/.test(e.kind)&&!e.scores)
+ let last,html=''
+ for(const e of list){
+   if(day(e.at)!==last){
+    last=day(e.at)
+    html+=(html?'</article>':'')+'<h2>Day '+last+'</h2><article>'
+   }
+   html+='<details data-id="'+e.id+'"><summary><time>'+clock(e.at)+'　·　'+s.places[e.site]+'</time><p>'+describe(e)+'</p><span class="meta">'+(e.parents.length?'Trace the story':'View record')+'　＋</span></summary><div></div></details>'
+ }
+ $('entries').innerHTML=html?html+'</article>':'<h2>No matching entries</h2><p>'+(records.length?'Try another villager or show every entry.':'The village routine continued. The simulation keeps no diary of ordinary shifts or meals.')+'</p>'
+ document.querySelectorAll('details').forEach(d=>d.ontoggle=()=>{
+   if(d.open){const e=byId.get(+d.dataset.id);d.querySelector('div').innerHTML='<small>Record '+e.id+' · Earlier events</small>'+trail(e)}
+ })
+ const named=new Set(records.filter(e=>e.kind==='report'&&!e.scores&&e.target!==null).map(e=>name(e.target)))
+ const delta=s.boards-stories.find(x=>x.case==='alive')?.boards
+ const production=Number.isFinite(delta)&&s.case!=='alive'?'<small>At the workshop</small><p>The village produced '+(delta?Math.abs(delta)+(delta<0?' fewer':' more')+' boards':'as many boards')+' compared with the timeline where Thomas lived.</p>':''
+ $('notes').innerHTML='<small>At the close</small><h2>'+s.living+' living</h2><p>'+s.reports+' reports filed. '+(named.size?'Suspects named in retained reports include '+[...named].join(', ')+'.':'No suspect named in the retained reports.')+'</p>'+production+'<small>Follow a thread</small>'+[['-1','Whole village'],[2,'William'],[1,'Thomas'],[0,'The player']].map(([i,n])=>'<button data-person="'+i+'" class="'+(i==id?'active':'')+'">'+n+'</button>').join('')+'<p class="meta">Following a villager includes what others said about them. Suspicions can be wrong.</p>'
+ document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>{$('person').value=b.dataset.person;$('mode').selectedIndex=1;show();window.scrollTo(0,0)})
+ $('foot').textContent='Seed '+s.seed+'　·　'+list.length+' of '+records.length+' retained entries'+(records[0]?.id>1?'　·　Earlier history has expired.':'')+'　·　Illustrative village scene'
+}
+function load(){
+ s=stories[+$('branch').value];records=s.events;byId=new Map(records.map(e=>[e.id,e]))
+ $('title').textContent=s.case==='current'?'The village ledger':s.case==='alive'?'Thomas the carpenter':'The fate of Thomas'
+ $('subtitle').textContent=labels[s.case]+'　·　Through day '+day(s.now)+', '+clock(s.now)
+ $('person').replaceChildren(option(-1,'Whole village'),...s.names.map((n,i)=>option(i,n)))
+ $('mode').selectedIndex=0;show()
+}
+$('branch').onchange=load
+$('person').onchange=()=>{$('mode').selectedIndex=1;show()}
+$('mode').onchange=show
+load()
+</script></html>

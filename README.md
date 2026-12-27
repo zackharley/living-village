@@ -1,0 +1,56 @@
+# The Living Village
+A local Rust research prototype. Start with the [experiment report](docs/results.md), [design record](docs/design.md), [milestones](docs/backlog.md) or original [brief](VISION.md).
+
+## First session
+The download includes a Linux x86-64 build. From the extracted village directory run `./bin/village serve 7` or `./bin/village play 7`. If needed, run `chmod +x bin/village`. For a source build follow the steps below.
+Use Rust 1.85.1 or newer. Cargo needs the locked dependencies once. The release executable includes the inspector and needs no network service.
+
+```sh
+cargo build --locked --release
+target/release/village serve 7
+```
+
+Open http://127.0.0.1:7878 locally. The world pauses on day 180 at 10 AM. Apply the witnessed attack, advance seven days and select a report in the chronicle. Follow its numbered links and inspect William (#2). Save this branch, select snapshot 0, restore and try concealment. Save and restore operate in memory with 32 slots including the initial state. Replay restores the **last saved or loaded** slot and runs one day. All tabs share one process. Run locally only. The server accepts loopback host names and has no authentication.
+
+## Commands
+Run from the project root after building. The default seed is 7.
+```sh
+target/release/village play 7
+target/release/village compare 7 7 > branches.jsonl
+target/release/village dump 7 witness 7 > world.json
+python3 scripts/trace.py 38 < world.json
+python3 scripts/trace.py 1 down < world.json
+target/release/village replay 7
+target/release/village sweep 0 1000 7 | python3 scripts/analyze.py
+cargo run --release --example paired
+target/release/village profile
+cargo run --release --example memory
+cargo bench --bench scale -- --quick
+```
+
+Play reads one command per line. IDs and array offsets start at zero. Try **go 1**, **look**, **wait 60**, **kill 1** when Thomas is nearby, then **hide** or **talk 2** if William is there. Also available are **attack ID**, **gift ID**, **steal ID**, **lie LISTENER SUSPECT**, **hire** at a work site, **work**, **buy GOOD** in the market, **accuse ID** and **report** at the hall. Talk exchanges the strongest available testimony. Lying changes a suspect in a known incident. The player controls their own movement and testimony. End with EOF. Use the inspector or dump for unrestricted access.
+
+Compare prints one record per treatment. Dump takes seed, treatment and elapsed days. Both use a staged workshop intervention. Sweep takes first seed, count and elapsed days. Run **alive**, **alone**, **witness**, **natural** or **hide** in dump. The Rust library exposes World::new, advance, step, player and scenario. JSON snapshots include the queue. Load only trusted snapshots from the same build. The state fingerprint is FNV-1a over serialized bytes for replay checks.
+
+## Checks
+Use Java 21 and [TLC 1.7.4](https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar), SHA-256 936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88. Install rustfmt.
+
+```sh
+TLA_JAR=/absolute/path/to/tla2tools.jar scripts/verify
+# Optional, with a fresh inspector running, Chromium and Python Playwright
+python3 scripts/ui.py
+```
+
+The Cloud session has a local build in target/release. To rebuild here with the temporary session toolchain, export RUSTUP_HOME=/tmp/rustup, CARGO_HOME=/tmp/cargo and prepend /tmp/cargo/bin to PATH. TLC is in /tmp/tla.jar. Use the normal toolchain instructions on a fresh machine.
+
+## Read a simulation as a story
+
+Open Village-Chronicle.html in a browser for the seven days after the intervention in seed 7. Switch timelines to compare outcomes. Select William under Follow, then expand his report on day 181 at 22:01 to see the earlier decisions and observations. The chronicle is an observer view, with spoilers. Following someone includes mentions by other people.
+
+Generate an offline edition with another seed and duration, for example 42 and 14 days.
+
+```sh
+bin/village chronicle 42 14 > chronicle.html
+```
+
+In the local inspector, choose **Read chronicle** to open the current snapshot in another tab. Refresh that tab to read the updated history. To reproduce the layout test, run `python3 scripts/chronicle.py Village-Chronicle.html` using the bundled seed 7 edition and the same browser dependencies as the inspector smoke test.

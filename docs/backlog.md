@@ -1,0 +1,17 @@
+# Acceptance gates
+Each row depends on its predecessor. Retain tests, a repeatable demo and cost evidence before closing a gate. Reopen when the limitations register conflicts with a criterion.
+
+|Gate|Acceptance|
+|---|---|
+|M0|Nine finite models check, Rust builds, review and verification instructions available|
+|M1|Generated schedules match sorted oracle and cloned states replay identically|
+|M2|Check travel, conflict ordering, cancellation and permanent IDs|
+|M3|50 generated residents, connected places, asymmetric ties and households|
+|M4|Local observations and reports preserve provenance, remote ignorance and conflicting stories|
+|M5|180 days of explained, interruptible choices without stranded agents|
+|M6|Test production, consumption, transfer rejection, finances and exclusive title|
+|M7|Test death cancellation, evidence, investigation and one estate transfer|
+|M8|Exercise player commands with private output and a workshop scenario|
+|M9|Inspect graph, traces and profiles, step, save, branch and replay locally|
+|M10|Compare four branches, run 1000 seeds and report sensitivity|
+|M11|Record 50 through 10000 costs, ten year stability and outstanding targets|
