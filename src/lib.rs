@@ -1,4 +1,5 @@
 mod situation;
+mod space;
 use serde::{Deserialize, Serialize};
 pub use situation::*;
 use std::collections::{BTreeSet, VecDeque};
@@ -157,6 +158,8 @@ pub struct Body {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct World {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub door_closed: bool,
     pub seed: u64,
     pub clock: Calendar,
     pub people: Vec<Person>,
@@ -213,6 +216,7 @@ impl World {
             reports: vec![],
             steps: 0,
             situations: Default::default(),
+            door_closed: false,
         };
         for i in 0..n {
             let r = |k| draw(seed, 0, i, k);
@@ -302,6 +306,7 @@ impl World {
         let a = &self.people[i];
         let b = &self.people[j];
         a.site == b.site
+            && self.sight_line(i, j)
             && a.destination.is_none()
             && b.destination.is_none()
             && a.health > 0
@@ -328,8 +333,8 @@ impl World {
         self.serial
     }
     pub fn travel(&mut self, i: Id, s: Id) -> u64 {
+        let cost = self.trip_minutes(i, s);
         let p = &mut self.people[i];
-        let cost = self.roads[p.site] + self.roads[s];
         p.destination = Some(s);
         "travel".clone_into(&mut p.activity);
         cost
@@ -860,9 +865,18 @@ impl World {
             if self.people[i].health == 0 || self.people[i].destination.is_some() {
                 continue;
             }
+            if site == 1
+                && Some(i) != a
+                && (!self.sight_line(i, v) || self.people[i].activity == "sleep")
+            {
+                self.hear_impact(i, v, cause);
+                continue;
+            }
             let s = if a == Some(i) {
                 self.people[i].emotions[5] = 80;
                 a
+            } else if a.is_some_and(|j| !self.sight_line(i, j)) {
+                None
             } else if a.is_some() && draw(self.seed, self.clock.now, i, 72) % 100 < 12 {
                 Some((i + 1) % self.people.len())
             } else {
@@ -890,6 +904,7 @@ impl World {
             let b = &self.bodies[k];
             if b.cleared
                 || b.site != site
+                || !self.sight_line(i, b.victim)
                 || (b.hidden
                     && (i == 0
                         || draw(self.seed, self.clock.now, i, 88) % 10000

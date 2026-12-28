@@ -45,11 +45,13 @@ func _ready():
     hud()
     animate(0)
 
-func terrain():
+var terrain_material: ShaderMaterial
+func terrain(skip=0):
     var f=FileAccess.open("res://valley.bin",FileAccess.READ)
     var size=f.get_32()
     var data=f.get_buffer(f.get_length()-4).decompress(size,FileAccess.COMPRESSION_DEFLATE)
     var mat=ShaderMaterial.new()
+    terrain_material=mat
     mat.shader=preload("res://grain.gdshader")
     var noise=FastNoiseLite.new()
     noise.frequency=.028
@@ -71,6 +73,10 @@ func terrain():
             colors[j]=Color(data.decode_float(cursor),data.decode_float(cursor+4),data.decode_float(cursor+8))
             cursor+=12
         arrays[Mesh.ARRAY_COLOR]=colors
+        if skip>0:
+            for attr in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_COLOR]:
+                arrays[attr]=arrays[attr].slice(skip)
+            skip=0
         var batch=MeshInstance3D.new()
         batch.mesh=ArrayMesh.new()
         batch.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
@@ -162,8 +168,9 @@ func sample(route,minute):
             return prev[1].lerp(route[j][1],float(minute-prev[0])/(route[j][0]-prev[0]))
     return route[-1][1]
 
-func atmosphere():
+func atmosphere(skip_shop=false):
     var stacks=JSON.parse_string(FileAccess.get_file_as_string("res://hearths.json"))
+    if skip_shop:stacks.pop_front()
     for point in stacks:
         var plume=CPUParticles3D.new()
         add_child(plume)

@@ -6,7 +6,10 @@ use village::*;
 fn start(seed: u64, case: &str) -> World {
     let mut w = World::new(seed, 50);
     w.advance(180 * DAY + 600);
-    if case != "free" {
+    if case == "shut" {
+        w.stage_shut_workshop();
+        w.damage(Some(0), 1, 100);
+    } else if case != "free" {
         w.scenario(case)
     }
     w
@@ -63,7 +66,9 @@ impl Session {
         let n = arg.unwrap_or(u64::MAX);
         match cmd {
             "view" => return Ok(""),
-            "new" if arg.is_some() && (case == "free" || STUDY.contains(&case)) => {
+            "new"
+                if arg.is_some() && (case == "free" || case == "shut" || STUDY.contains(&case)) =>
+            {
                 *w = start(n, case);
                 return Ok("Village ready");
             }
@@ -78,6 +83,16 @@ impl Session {
             "step" | "tick" if (1..=43200).contains(&n) => {
                 w.advance(n);
                 return Ok("");
+            }
+            "door" => {
+                if !w.toggle_door() {
+                    return Err("Stockroom route in use • wait until arrival");
+                }
+                return Ok(if w.door_closed {
+                    "Door shut • use the yard"
+                } else {
+                    "Workshop passage open"
+                });
             }
             "shortage" => {
                 if w.stock[0] == 0 {
@@ -137,7 +152,8 @@ impl Session {
                     due[i],
                     p.health,
                     visible,
-                    p.activity
+                    p.activity,
+                    w.waypoints(i)
                 ])
             })
             .collect();
@@ -155,7 +171,12 @@ impl Session {
             .filter(|e| e.actor == id || e.target == Some(id))
             .take(12)
             .collect::<Vec<_>>();
-        json!({"undo":self.undo.len(),"ok":result.is_ok(),"message":result.unwrap_or_else(|msg|msg),"seed":w.seed.to_string(),
+        let home = if p.site == 1 && p.destination.is_none() && p.health > 0 {
+            Some(w.path_to(id, Some(p.home)))
+        } else {
+            None
+        };
+        json!({"home_path":home,"room":w.room(id),"closed":w.door_closed,"undo":self.undo.len(),"ok":result.is_ok(),"message":result.unwrap_or_else(|msg|msg),"seed":w.seed.to_string(),
  "time":w.clock.now,"cast":cast,"roads":w.roads,"places":w.places,"person":p,"job":JOBS[p.job],
  "situation":w.situations.get(&id),"slots":slots,"events":events,"history":personal,"serial":w.serial,
  "dropped":w.serial-w.events.len() as u64,"stock":w.stock[0],"price":w.price(0),"reports":w.reports.len(),"local":id!=0&&w.local(0,id)})
@@ -198,6 +219,15 @@ pub fn run() {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn closed_setup_with_inbound_worker() {
+        let mut w = start(4, "shut");
+        w.advance(0);
+        assert!(w.door_closed && w.situations[&2].noise.is_some());
+        assert!(!w.toggle_door());
+        w.advance(DAY);
+        w.check();
+    }
     #[test]
     fn branch_and_restore() {
         let mut s = Session {

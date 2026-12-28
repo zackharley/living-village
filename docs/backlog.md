@@ -24,3 +24,7 @@ Measure launch time and frame rate on real Apple Silicon and Intel hardware. Can
 ## M13 • Observer
 
 The [observer experiment](observer.md) covers seed selection, live observation, interventions and bounded branching. Next checks include physical Mac launch and performance, occlusion during tracking, shared navigation geometry and whether persistent cross-session saves would improve comparison. A separate dismissal action remains open. Killing Thomas currently exercises employer loss.
+
+## M14 and M15 • Workshop slice
+
+Shared outdoor routes, an indoor partition and workshop perception are available in the [paired experiment](workshop.md). Extend geometry and perception to other interiors, test crowd clearance and attention on roads, and replace fixed stations with usable work objects. M16 can start with a carpenter using a bench, putting down a tool and leaving it behind after interruption.

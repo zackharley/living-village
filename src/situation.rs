@@ -3,6 +3,8 @@ use super::*;
 
 #[derive(Clone, Serialize, Deserialize, Default)]
 pub struct Situation {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub noise: Option<(u64, u64)>,
     pub memories: VecDeque<Imprint>,
     pub interrupted: Option<String>,
     pub listener: Option<Id>,
@@ -209,7 +211,7 @@ impl World {
         } else {
             p.home
         };
-        let cost = self.roads[site] + self.roads[refuge];
+        let cost = self.trip_minutes(i, refuge);
         let candidates = [
             danger + 45 - risk / 3 - cost as i32 / 3,
             fear + 100 - courage + danger / 4,
@@ -222,7 +224,9 @@ impl World {
         ];
         let winner = (0..4).max_by_key(|&a| candidates[a]).unwrap();
         let choice = RESPONSES[winner];
-        let reason = if threat.is_some() {
+        let reason = if state.noise == Some((t, cause)) {
+            "A crash without a clear view"
+        } else if threat.is_some() {
             "Direct threat nearby"
         } else if nearby {
             "Recognised suspect nearby"

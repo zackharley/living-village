@@ -34,21 +34,60 @@ var dialog=ConfirmationDialog.new()
 var pointer=Label.new()
 var agents=[]
 var scene_time=0.
-var options=["control","witness","free","depart","discover","group","illness","intimidate","rumour"]
+var options=["control","witness","free","depart","discover","group","illness","intimidate","rumour","shut"]
 const GOLD=Color("f6c27e")
 const IVORY=Color("fff0d5")
 const DIM=Color("a6bcb6")
-const SITES=[
- [0,0],[-9.35,-.79],[-6.8,-7.8],[-8,23],[6,20],[6.4,8],[-5.6,7],
- [-19,5],[7.25,-8.65],[-5.8,16],[0,-9.1],[15,15],[-15,-4],[15,-6.5],[5.7,17],
- [-34,-19],[10.35,-.32],[-29,-19],[-24,-19],[-18,-19],[-13,-19],[-8,-19],[-2,-19],
- [3,-19],[9,-19],[14,-19],[20,-19],[25,-19],[31,-19],[36,-19]]
+var shop=preload("res://workshop.gd").new()
+var door_button
+var door_text
+var preview
+var route_marks=MultiMeshInstance3D.new()
+var last_path=[]
+func draw_path():
+    var path=world.home_path
+    var label_text="Home"
+    if path==null and world.person.destination!=null:
+        path=world.cast[selected][7]
+        label_text="Trip"
+    preview.disabled=path==null
+    preview.text="Route" if path==null else label_text+" · %d min"%path[0][2]
+    route_marks.visible=preview.button_pressed and path!=null
+    highlight(preview,route_marks.visible)
+    if not route_marks.visible or last_path==path:return
+    last_path=path
+    var markers=[]
+    for k in range(1,path.size()):
+        var a=Vector2(path[k-1][0],path[k-1][1])
+        var b=Vector2(path[k][0],path[k][1])
+        var count=maxi(1,ceili(a.distance_to(b)/.38))
+        for j in count:
+            var pos=ground(a.lerp(b,float(j)/count))+Vector3.UP*.075
+            markers.append(Transform3D(Basis.IDENTITY,pos))
+    var mm=MultiMesh.new()
+    mm.transform_format=MultiMesh.TRANSFORM_3D
+    var dot=CylinderMesh.new()
+    dot.top_radius=.082
+    dot.bottom_radius=.082
+    dot.height=.046
+    var gold=StandardMaterial3D.new()
+    gold.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    gold.albedo_color=Color("ffcf59")
+    dot.material=gold
+    mm.mesh=dot
+    mm.instance_count=markers.size()
+    for j in markers.size():mm.set_instance_transform(j,markers[j])
+    route_marks.multimesh=mm
+
 func _ready():
     Engine.max_fps=60
 
     lighting()
     sun_light=get_child(0)
-    terrain()
+    var plan=JSON.parse_string(FileAccess.get_file_as_string("res://streets.json"))
+    terrain(int(plan.skip))
+    add_child(shop)
+    shop.build(plan)
     # Warm light under the eaves keeps faces readable in the workshop shade.
     var lamp=OmniLight3D.new()
     add_child(lamp)
@@ -56,7 +95,7 @@ func _ready():
     lamp.light_color=Color("ffcd92")
     lamp.light_energy=3.4
     lamp.omni_range=5.8
-    atmosphere()
+    atmosphere(true)
     add_child(camera)
     camera.near=.07
     camera.far=250
@@ -76,6 +115,7 @@ func _ready():
         return
     highlight(rates[0],true)
     status.text="Paused   •   Select a villager or run the clock"
+    locate()
     update_scene(0)
 func _exit_tree():
     if child.has("stdio"):
@@ -174,15 +214,24 @@ func interface_setup():
     add_child(layer)
     var top=panel(layer,18,16,882,66)
     label(top,"The Living Village",18,7,225,32,26,IVORY,true)
-    label(top,"O B S E R V E R     /     M 1 3",19,38,210,18,11,GOLD)
+    label(top,"O B S E R V E R     /     M 1 5",19,38,210,18,11,GOLD)
     label(top,"Seed",250,15,48,34,14,DIM)
     seed_field=put(top,LineEdit.new(),294,15,108,35)
     seed_field.text="7"
     seed_field.max_length=18
     seed_field.text_submitted.connect(func(_x):seed_field.release_focus(); generate())
-    scenario=menu(top,["Workshop • calm","Witnessed killing","Daily life","Killer leaves","Discovery","Group witnesses","Illness","Intimidation","Rumour"],412,15,215)
+    scenario=menu(top,["Workshop • calm","Witnessed killing","Daily life","Killer leaves","Discovery","Group witnesses","Illness","Intimidation","Rumour","Closed door"],412,15,215)
     button(top,"New village",638,15,125,generate)
     button(top,"Overview",773,15,94,overview)
+    var controls=panel(layer,18,94,500,52)
+    door_text=label(controls,"",14,8,174,36,14,GOLD)
+    door_button=button(controls,"Shut",188,9,78,act.bind("door"))
+    door_button.tooltip_text="Change the workshop partition before an incident"
+    button(controls,"View",274,9,72,view_shop)
+    add_child(route_marks)
+    preview=button(controls,"Route",354,9,134,draw_path)
+    preview.toggle_mode=true
+    preview.tooltip_text="Preview the route home or the full trip in progress"
     sidebar=panel(layer,916,16,346,688)
     label(sidebar,"V I L L A G E R",18,11,160,26,12,GOLD)
     roster=menu(sidebar,[],17,44,212)
@@ -272,11 +321,21 @@ func select_person(id):
     request("view")
     info.scroll_to_line(0)
     locate()
+func view_shop():
+    tracking=false
+    target=V(-9.875,0,-1.5)
+    distance=9.4
+    yaw=.24
+    tilt=.97
 func locate():
     tracking=true
     distance=6.1
     tilt=.25
     yaw=.8
+    if world.person.site==1:
+        distance=8.8
+        yaw=.22
+        tilt=.93
 func overview():
     tracking=false
     target=V(0,0,0)
@@ -315,7 +374,9 @@ func details():
         text+="Home   "+world.places[p.home]+"\nEmployer   "+("None" if p.employer==null else who(p.employer))+"\n"
         if s and s.shock_until>world.time:text+="In shock until "+stamp(s.shock_until)+"\n"
         text+="\n"+heading("KNOWLEDGE")
-        if p.beliefs.is_empty():text+="No incident memories.\n"
+        if s and s.get("noise"):
+            text+="Heard a crash   ·   "+stamp(s.noise[0])+"\n"
+        if p.beliefs.is_empty():text+="No known victim or suspect.\n"
         for m in p.beliefs:
             text+="%s  ·  %d%% confidence\n%s via %s • suspect %s\n"%[stamp(m.at),m.confidence,who(m.victim),m.via,who(m.suspect)]
         text+="\n"+heading("RELATIONSHIPS   /   TRUST   /   DUTY")
@@ -349,6 +410,10 @@ func details():
 func refresh():
     if world.is_empty():return
     back_button.disabled=world.undo==0
+    draw_path()
+    shop.set_shut(world.closed)
+    door_button.text="Open" if world.closed else "Shut"
+    door_text.text="Workshop   /   "+("Door shut" if world.closed else "Door open")
     timer.text=stamp(world.time)
     if roster.item_count==0:
         for c in world.cast:roster.add_item(c[0])
@@ -359,7 +424,10 @@ func refresh():
     var p=world.person
     banner.text="%s   ·   %d   ·   %s"%[p.name,p.age,world.job.capitalize() if selected else "Player"]
     stats.text=p.activity.capitalize()+"   ·   "+world.places[p.site]
-    if p.destination!=null:stats.text+=" → "+world.places[p.destination]
+    if p.destination!=null:
+        stats.text=p.activity.capitalize()+" → "+world.places[p.destination]+"   ·   %d min"%world.cast[selected][3]
+    else:
+        stats.text=p.activity.capitalize()+"   ·   "+world.room
     for i in 3:highlight(tabs[i],i==tab)
     var txt=details()
     if txt!=info.text:
@@ -383,31 +451,24 @@ func refresh():
     env.background_energy_multiplier=.08+.92*daylight
     env.fog_light_color=Color("26394f").lerp(Color("a7bbc5"),daylight)
 
-func point(site,i):
-    var q=SITES[site]
-    var spot=V(q[0],0,q[1])
-    if site==0:
-        var side=-1 if i%2 else 1
-        var row=i/6
-        return V(side*(1.0+.77*(i/2%3)),0,-1.45-row*.96 if row<6 else 1.55+(row-6)*.95)
-    if site==10:
-        return HALL+V(0,0,.5) if i==2 else HALL+V((-1 if i%2 else 1)*(.95+.85*(i/2%3)),0,.4+(i%4)*.56)
-    if site==1 and i<3:
-        return SHOP+[V(1.55,0,-.14),V(-.87,0,1.24),V(.35,0,.92)][i]
-    var a=i*2.4
-    return spot+V(cos(a),0,.64+sin(a)*.7)
 func position_at(i):
     var c=world.cast[i]
-    var a=point(c[1],i)
-    if c[2]==null:return a
-    var b=point(c[2],i)
+    var path=c[7]
     var left=maxf(0,c[3]-fraction)
-    var final=world.roads[c[2]]
-    var hub=V((i%5-2)*.24,0,.34)
-    if c[1]==0:hub=a
-    if c[2]==0:hub=b
-    if left>final:return hub.lerp(a,clampf((left-final)/maxf(world.roads[c[1]],1),0,1))
-    return b.lerp(hub,left/maxf(final,1))
+    var pos=Vector2(path[-1][0],path[-1][1])
+    for j in range(1,path.size()):
+        var a=path[j-1]
+        var b=path[j]
+        if left>=b[2]:
+            var u=clampf((a[2]-left)/maxf(.0001,a[2]-b[2]),0,1)
+            pos=Vector2(a[0],a[1]).lerp(Vector2(b[0],b[1]),u)
+            break
+    return ground(pos)
+func ground(pos):
+    var r=pos.length()
+    var y=clampf((r-18)*.07,0,1)*(1.4*sin(pos.x*.22)+.85*cos(pos.y*.29)+.092*(r-15))
+    if Rect2(-13,-4,6.25,5).has_point(pos):y=.095
+    return V(pos.x,y,pos.y)
 func update_scene(dt):
     if world.is_empty():return
     if speed:scene_time+=dt
@@ -417,18 +478,21 @@ func update_scene(dt):
         a.visible=c[5]
         if not a.visible:continue
         var pos=position_at(i)
-        if c[2]==null and c[1]==1 and i<3:a.face=[-1.3,1.45,.64][i]
+        if c[2]==null and c[1]==1 and i<3:a.face=[-1.8,.6,1.25][i]
         a.rotation.z=0
         a.pose(pos,scene_time,dt if a.last.distance_to(pos)<.85 else 0)
         if c[4]==0:
             a.rotation.z=PI/2
-            a.position.y=.23
+            a.position.y+=.23
     if tracking:target=position_at(selected)
     var right=V(cos(yaw),0,-sin(yaw))
     var forward=V(sin(yaw),0,cos(yaw))
     var center=target+V(0,1.12,0)+right*distance*.216
     camera.position=center+(forward*cos(tilt)+Vector3.UP*sin(tilt))*distance
     camera.look_at(center)
+    terrain_material.set_shader_parameter("eye",camera.position)
+    terrain_material.set_shader_parameter("toward",-camera.global_basis.z)
+    terrain_material.set_shader_parameter("clip_depth",maxf(0,distance-2.55))
 
     var head=agents[selected].position+V(0,2.16 if world.person.health>0 else .7,0)
     var screen=camera.unproject_position(head)

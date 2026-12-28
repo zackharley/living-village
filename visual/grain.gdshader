@@ -1,9 +1,14 @@
 shader_type spatial;
 render_mode cull_disabled;
 uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
+uniform vec3 eye;
+uniform vec3 toward;
+uniform float clip_depth = 0.0;
 varying vec3 loc;
 void vertex(){loc=(MODEL_MATRIX*vec4(VERTEX,1.)).xyz;}
 void fragment(){
+ if(clip_depth>0.0 && loc.x > -13.0 && loc.x < -6.75 && loc.z > -4.0 && loc.z < 1.0 && loc.y<1.0){ discard; }
+ if(clip_depth>0.0 && loc.y>0.18 && dot(loc-eye,toward)<clip_depth){ discard; }
  vec2 p=loc.xz+vec2(.4,.71)*loc.y;
  float fine=texture(grain,p*.67).r;
  float broad=texture(grain,p*.137).r;

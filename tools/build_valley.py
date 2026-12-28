@@ -89,6 +89,7 @@ def flag(x,y,z,c):
     box(x,y-.55,z+.035,.09,.65,.035,'f4c881')
     box(x,y-.48,z+.035,.44,.09,.045,'f4c881')
 def home(x,z,ang=0,w=5,h=3.5,d=5,hero=False,kind=''):
+    houses.append((x,z,ang,w,d))
     origin(x,z,ang)
     plaster=pick(['dbc495','d4c6ad','c7ac83','dfc896'])
     roof=pick(['7a4330','955537','634032','465258','864c31'])
@@ -175,7 +176,9 @@ def home(x,z,ang=0,w=5,h=3.5,d=5,hero=False,kind=''):
             rod((1.09,.16+.31*(j//2),1+(j%2)*.45),(1.07,.16+.31*(j//2),1+(j%2)*.45),.135,'d8a467',9)
     origin()
 chimneys=[]
+houses=[]
 home(-10,-1.8,.55,6.5,4.28,6,True,'shop')
+skip=len(tris)*3
 home(11,-1,-.76,5,3.7,5,True)
 home(0,-10,0,8.4,5.7,7,True,'hall')
 for a in [(-7,-9,.14),(7.7,-10,-.25),(-16,-6,.56),(16,-8,-.4),(-7,7,1.46),(7.8,8,-1.53),(-7,16,1.68),(7,17,-1.48)]:
@@ -303,3 +306,6 @@ target=Path(__file__).resolve().parents[1]/'visual'
 (target/'valley.bin').write_bytes(struct.pack('<i',len(out))+zlib.compress(out,4))
 import json
 (target/'hearths.json').write_text(json.dumps(chimneys))
+
+from roads import bake
+bake(target,houses,skip)

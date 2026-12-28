@@ -1,3 +1,4 @@
 /target
 /spec/states
 /bin
+tools/__pycache__/
