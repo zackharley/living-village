@@ -42,6 +42,28 @@ digest = hashlib.sha256(json.dumps(evidence).encode()).hexdigest()
 if digest != (out / "reviewed.sha256").read_text().strip():
     sys.exit(f"Review the market stories against the new logs before updating reviewed.sha256 to {digest}")
 
+cases = json.loads(run("cargo", "run", "--locked", "--release", "--example", "investigate"))
+assert len(cases) == 100
+review = [cases[6]["people"], cases[69]["people"]]
+signature = hashlib.sha256(json.dumps(review, sort_keys=True).encode()).hexdigest()
+if signature != (out / "investigation.sha256").read_text().strip():
+    sys.exit(f"Review the replay stories for Peter, Hugh, Thomas and Edith before accepting {signature}")
+resources = ["Normal market", "Extra tools", "Extra bread", "Both", "Small bread reserve", "Small tool reserve"]
+study = []
+csv_rows = ["seed,supply,routines,outsiders_who_bought_tools,outsiders_who_bought_bread"]
+for v in cases:
+    assert len(v["people"]) == 46
+    observed = sum(bool(p["checks"]) for p in v["people"])
+    assert observed == v["studies"][0][1] == int(next(r["ever_activity"] for r in rows
+        if r["case"] == "trust" and int(r["seed"]) == v["seed"] and r["hour"] == "720"))
+    for condition in v["studies"]:
+        csv_rows.append(",".join(map(str, [v["seed"], *condition])))
+for k, label in enumerate(resources):
+    study.append([label, *[statistics.mean(v["studies"][k][i] for v in cases) for i in (1, 2, 3)]])
+derived = {results / "runs.csv": runs,
+           results / "resources.csv": ("\n".join(csv_rows)+"\n").encode(),
+           results / "evidence.json": json.dumps(cases, separators=(",", ":")).encode()}
+
 summary = []
 for case, title in [("trust", "Normal market"), ("buffer", "Bread reserve"), ("murder", "Witnessed murder")]:
     group = [int(r["ever_activity"]) for r in rows if r["case"] == case and r["hour"] == "720"]
@@ -72,6 +94,14 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
+## Why did Peter miss dinner?
+
+[Investigate the loan](https://zackharley.github.io/living-village/#investigate). Peter arrived with 220 coins and found no bread. Replaying that moment with one loaf let him eat. Removing the loaf from the other version left him hungry. Select any of the other villagers to check whether the same explanation fits.
+
+{table(["Supply after the queue", "Different routines", "Tool buyers", "Bread buyers"], study)}
+
+Each figure is an average across 100 pairs of villages. Buyers count once if they purchased in either version. [Study design and limitations](../docs/investigation.md) · [Resource comparisons](../{results}/resources.csv) · [Individual evidence](../{results}/evidence.json)
+
 ## When the stall runs out · Seed 6
 
 Margaret’s trust in the smith changes from 59 to 60. At 60 she lends one coin. Follow the last change in bread stock before the first matched sale and failed purchase, then compare the same villager’s next three turns. Times use village days and a 24-hour clock.
@@ -94,17 +124,17 @@ for p in docs:
     report += f"- [{p.read_text().splitlines()[0].lstrip('# ')}](../{p})\n"
 report += "\n## Data by milestone\n\n"
 
-files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | {results / "runs.csv"})
+files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | set(derived))
 for p in files:
     report += f"- [{p.parent.name} · {p.name}](../{p})\n"
 art = "<svg " + book.decode().split("<svg ",1)[1].split("</svg>",1)[0] + "</svg>"
-payload = dict(art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
+payload = dict(cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
-               files={str(p):base64.b64encode(runs if p==results/"runs.csv" else p.read_bytes()).decode() for p in files})
+               files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})
 html = (out / "template.html").read_text().replace("/*DATA*/",json.dumps(payload, ensure_ascii=False, separators=(",",":")).replace("<",r"\u003c"))
 outputs = {
     Path("Village-Chronicle.html"): book,
-    results / "runs.csv": runs,
+    **derived,
     out / "README.md": report.encode(),
     Path("Observatory.html"): html.encode(),
 }

@@ -1,6 +1,21 @@
-# Village Observatory · M18.5
+# Village Observatory · M19
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Why did Peter miss dinner?
+
+[Investigate the loan](https://zackharley.github.io/living-village/#investigate). Peter arrived with 220 coins and found no bread. Replaying that moment with one loaf let him eat. Removing the loaf from the other version left him hungry. Select any of the other villagers to check whether the same explanation fits.
+
+| Supply after the queue | Different routines | Tool buyers | Bread buyers |
+| --- | --- | --- | --- |
+| Normal market | 7.9 | 6.52 | 46 |
+| Extra tools | 8.03 | 6.8 | 46 |
+| Extra bread | 3.99 | 6.27 | 46 |
+| Both | 4.1 | 6.62 | 46 |
+| Small bread reserve | 6.03 | 6.51 | 46 |
+| Small tool reserve | 7.78 | 6.5 | 46 |
+
+Each figure is an average across 100 pairs of villages. Buyers count once if they purchased in either version. [Study design and limitations](../docs/investigation.md) · [Resource comparisons](../results/m19/resources.csv) · [Individual evidence](../results/m19/evidence.json)
 
 ## When the stall runs out · Seed 6
 
@@ -29,12 +44,13 @@ Margaret’s trust in the smith changes from 59 to 60. At 60 she lends one coin.
 
 Each count covers distinct bystanders whose activity, destination or location differed at least once across 720 hourly samples. The trust comparisons exclude the player, lender and both applicants (46 bystanders). The murder comparison excludes the player and victim (48). The reserve raises market stock to at least 150 before each hour, changing both availability and prices. These are controlled scenarios. Timing differences count and do not establish lasting hardship.
 
-[All samples at 1 hour and 1, 7 and 30 days](../results/m18.5/runs.csv) · [How to reproduce](guide.md)
+[All samples at 1 hour and 1, 7 and 30 days](../results/m19/runs.csv) · [How to reproduce](guide.md)
 
 ## Research library
 
 - [Acceptance gates](../docs/backlog.md)
 - [M0 review and decision record](../docs/design.md)
+- [M19 • What changed for Peter, Hugh and Edith?](../docs/investigation.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
 - [Village Observer • M18](../docs/observer.md)
@@ -65,3 +81,6 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m18 · planning.json](../results/m18/planning.json)
 - [m18 · workshop.json](../results/m18/workshop.json)
 - [m18.5 · runs.csv](../results/m18.5/runs.csv)
+- [m19 · evidence.json](../results/m19/evidence.json)
+- [m19 · resources.csv](../results/m19/resources.csv)
+- [m19 · runs.csv](../results/m19/runs.csv)

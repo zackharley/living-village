@@ -11,7 +11,7 @@ with sync_playwright() as p:
     page.set_content(Path("Observatory.html").read_text())
     for width in [1280, 375]:
         page.set_viewport_size({"width": width, "height": 850})
-        for i in range(5):
+        for i in range(6):
             page.locator("nav button").nth(i).click()
             if i == 0:
                 page.locator(".tale").first.click()
@@ -40,6 +40,23 @@ with sync_playwright() as p:
                 frame.get_by_role("button", name="The killer leaves").click()
                 assert "10:25" in frame.locator("#intro").inner_text()
                 page.frame_locator("iframe").locator("#person").select_option("2")
+            if i == 5:
+                assert page.locator("#resident option").count() == 46
+                assert "Peter had 220 coins" in page.inner_text("#finding")
+                assert "43 of those" in page.inner_text("#reach")
+                page.click("#edith")
+                assert "together reversed both" in page.inner_text("#finding")
+                page.click("#peter")
+                page.click("#another")
+                page.select_option("#resident", "1")
+                assert "Unexplained" in page.locator("#finding").text_content()
+                page.select_option("#village", "7")
+                page.select_option("#resident", "22")
+                assert "month" in page.inner_text("#finding")
+                page.select_option("#village", "6")
+                page.click("#loglink")
+                assert page.input_value("#day") == "181"
+                page.locator("nav button").nth(5).click()
             if i == 4:
                 assert page.locator("a[download]").count() > 10
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), (width,i)

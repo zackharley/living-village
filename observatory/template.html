@@ -28,6 +28,7 @@ a{color:#166457}main{padding-top:34px}summary{cursor:pointer;font-weight:bold}
 .key{font-size:15px;color:#53665d}.reading{max-width:700px;margin:auto}.reading article{padding:22px 0;border-top:1px solid #cfccbf;background:none}
 .reading article p{font:21px/1.6 Georgia;margin:8px 0}.reading details{background:#ede9de;padding:14px;margin-top:16px}.reading details p{font:16px/1.5 system-ui}.reading hr{margin:30px 0}
 @media(max-width:820px){.cover,.shelf{grid-template-columns:1fr}.cover svg{max-width:300px;margin:auto}.cover{gap:10px;padding:24px}.tale{padding:20px}nav strong{width:100%}nav{gap:3px}nav button{padding:7px}main{padding-top:16px}}
+.go,nav button:last-child:not(.active){background:#f2cd92;color:#173d37;font-weight:600}.verdict{margin:14px 0;background:#e3eee2;border:0}#finding hr,#reach hr{border:0;border-top:1px solid #c9cabe;margin:28px 0}#finding h2,#reach h2{margin-top:20px}#finding article h2{margin:10px 0}label{min-width:0;max-width:100%}#resident{max-width:min(88vw,440px)}
 </style>
 <header><nav><strong>The Living Village</strong></nav></header><main></main>
 <script>
@@ -44,7 +45,7 @@ const tales=[
 function story(){
  main.innerHTML='<div class="cover"><div><small>Stories from a simulated village</small><h1>One village, two ways a day can unfold</h1><p>What does a loan to a smith have to do with a fisherman’s supper? We replayed the same day in a village of 50 people to see how one decision affected the neighbours.</p></div>'+D.art+'</div>'+
  '<div class="shelf">'+tales.map(([tag,title,desc],i)=>'<button class="tale" onclick="readTale('+i+')"><small>0'+(i+1)+' &nbsp; / &nbsp; '+tag+'</small><span>'+title+'</span>'+desc+'<b>Read the story →</b></button>').join('')+'</div>'+
- '<p class="key">The first two stories follow the same market day. The third takes place in a separate village. Each is a retelling of recorded actions. Open the evidence under a story to check what happened.</p>'
+ '<button class="go" onclick="show(5)">Investigate the last loaf · Follow Peter and 45 neighbours →</button><p class="key">The first two stories follow the same market day. The third takes place in a separate village. Each is a retelling of recorded actions. Open the evidence under a story to check what happened.</p>'
 }
 function readTale(i){
  if(i===2){show(3);return}
@@ -55,7 +56,7 @@ function readTale(i){
  ['That evening · Who could afford bread?','With the loan, John was back at the forge by 10:26. When he went to buy bread at 19:44, he had five coins and spent three on a loaf. Without the loan, John took a job at the market and bought tools later. At 17:22, John had just two coins left. There were 36 loaves for sale, but he couldn’t afford one.'],
  ['23:52 · One loaf makes the difference','The bakers made the same amount of bread both times. Up to midnight, every customer except John bought the same number of loaves. So when another smith bought bread at 23:52, the stall sold out in the version where Margaret had lent John the coin. In the replay, one loaf remained.'],
  ['Twenty minutes later · Peter arrives','That was the loaf Peter bought in the replay. On the night the stall sold out, Peter went home hungry. The next morning he visited the tavern and went fishing. Peter finally ate at 13:37, more than thirteen hours after finding the stall empty.'],
- ['How many other routines changed?','We compared the two villages every hour for a month. All 46 villagers we tracked followed a different routine or went somewhere different at least once. When we kept the market well stocked with bread, that number fell to three. The extra bread also made it cheaper, so we can’t tell how much the price mattered.']
+ ['Did anyone else miss a meal?','Peter was one of 43 neighbours whose first change in routine came down to bread. We replayed each person’s turn with the other market’s bread supply. In all 43 cases, the villager who went hungry ate instead, and the villager who ate went hungry. Hugh’s day changed for another reason. A paid job was available in only one version. We still don’t know why Thomas and Alan acted differently.']
 
  ]:[
  ['10:00 · The market','William needs a plane to smooth boards. His is missing. John, a smith, needs a new hammer. One tool kit remains at the market, and either worker could use it. John is first in line, but the kit costs three coins and John has only two.'],
@@ -64,7 +65,7 @@ function readTale(i){
  ['That afternoon · Another chance to buy tools','The market restocks. When John gets the loan, William buys tools at 16:24 and makes boards at 16:43. When Margaret refuses, John buys a hammer at 13:23 and makes iron at 13:44. By late afternoon, both men have worked at their trades in both versions. Margaret’s decision changed who got to start in the morning.']
  ]
  main.innerHTML='<div class="reading"><button onclick="show(0)">← All stories</button><h1>'+tales[i][1]+'</h1>'+parts.map(([when,what],n)=>'<article><small>'+when+'</small><p>'+what+'</p>'+(n===1||peter&&n===4?evidence(n===1?[5,2]:[38,22],n===1?600:1432,n===1?629:1452):'')+'</article>').join('')+
- '<h2>Check the record</h2><p>The log uses numbers to tell villagers with the same name apart. John 5 borrowed the coin. John 38 made the late purchase. Day 180 is the morning we started watching.</p>'+
+ '<button class="go" onclick="show(5)">Replay Peter’s visit with one extra loaf →</button><h2>Check the record</h2><p>The log uses numbers to tell villagers with the same name apart. John 5 borrowed the coin. John 38 made the late purchase. Day 180 is the morning we started watching.</p>'+
  '<div class=row><button onclick="follow(5,180)">Follow John the borrower</button><button onclick="follow('+(peter?'22,181':'2,180')+')">Follow '+(peter?'Peter':'William')+'</button></div><hr><button onclick="readTale('+(1-i)+')">Next story · '+tales[1-i][0]+' →</button></div>'
  scrollTo(0,0)
 }
@@ -72,8 +73,8 @@ function evidence(ids,start,end){
  const d=D.data[6]
  return '<details><summary>See the recorded turns</summary>'+d.trust.map((turns,k)=>'<h3>'+(k?'Margaret refused':'Margaret lent a coin')+'</h3>'+turns.filter(([t,i])=>t>=start&&t<=end&&ids.includes(i)).map(([t,i,a,x,y,c,e])=>'<p>'+String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')+' · '+esc(d.cast[i])+'<br>'+esc(a)+'<br>Loaves '+x+' → '+y+' &nbsp; Coins '+c+' → '+e+'</p>').join('')).join('')+'</details>'
 }
-function follow(id,day){
- show(1);$('#who').value=id;$('#day').value=day;$('#day').dispatchEvent(new Event('input',{bubbles:true}))
+function follow(id,day,seed=6){
+ show(1);$('#seed').value=seed;$('#seed').dispatchEvent(new Event('input',{bubbles:true}));$('#who').value=id;$('#day').value=day;$('#day').dispatchEvent(new Event('input',{bubbles:true}))
 }
 function ledger(){
  main.innerHTML=head('30 days · Two supply conditions','Village actions')+
@@ -98,11 +99,69 @@ function compare(){
 function library(){
  main.innerHTML=head('Archive','Research library')+'<h2>Read the notes</h2>'+Object.entries(D.docs).map(([path,s])=>'<details><summary>'+esc(path)+'</summary><pre>'+esc(s)+'</pre></details>').join('')+'<h2>Download the data</h2>'+Object.entries(D.files).map(([path,s])=>'<a download="'+esc(path.split('/').pop())+'" href="data:application/octet-stream;base64,'+s+'">'+esc(path)+'</a><br>').join('')
 }
+function investigate(){
+ main.innerHTML=head('Investigation · The last loaf','Who felt the effects of John’s loan?')+
+ '<p>John needs one more coin to buy tools. We replayed the month twice. Margaret lends John the coin in one version and refuses in the other. Here you can follow the 46 people outside that decision. The number after a name tells people with the same name apart.</p>'+
+ '<div class="row"><button id="peter">Peter’s missed meal</button><button id="edith">Edith’s choice of work</button><button id="thomas">An unresolved case</button></div><br><div class="row"><label>Village<select id="village">'+options(D.cases.map(v=>'Seed '+v.seed+' · '+v.studies[0][1]+' changed'))+'</select></label><label>Villager<select id="resident"></select></label><button id="another">Next villager →</button></div><div id="finding" aria-live="polite"></div><div id="reach"></div>'
+ const select=$('#resident'), village=$('#village')
+ const stamp=m=>'Day '+(180+Math.floor((600+m)/1440))+' · '+String(Math.floor((600+m)/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
+ const label=p=>!p.first?'Same routine':p.bread_swaps.every(Boolean)?'Bread':p.tool_swaps.every(Boolean)?'Tools':p.job_swaps.every(Boolean)?'Job opening':p.joint_swaps.every(Boolean)?'Tools and job':p.tool_swaps.some(Boolean)||p.job_swaps.some(Boolean)||p.bread_swaps.some(Boolean)?'Partial match':'Unexplained'
+ function draw(){
+   const v=D.cases[village.value], p=v.people.find(p=>p.id===+select.value)
+   const name=esc(p.name.split(' ')[0])
+   let text='<hr><small>'+esc(p.name)+' · '+esc(p.job)+'</small>'
+   if(p.first){
+     const [a,b]=p.first, when=Math.max(a.minute,b.minute)
+     text+='<h2>What changed for '+name+'?</h2><p>We first saw a difference on '+stamp(when)+'. The two versions of '+name+'’s routine differed at '+p.checks+' of the 720 hourly checks.</p><div class="grid">'+p.first.map((r,k)=>{
+       const action=({'eat':'Ate a meal','no food':'Couldn’t get food','work':'Started work','rest':'Rested','waiting for bench':'Waited for the workbench','market labour':'Took a market job','searching workshop':'Searched the workshop','asking around':'Asked about the plane','looking for plane':'Went looking for the plane','bringing tools back':'Brought tools back'})[r.action]||r.action
+       return '<article><small>Margaret '+(k?'refused the loan':'lent John a coin')+'</small><h2>'+esc(action)+'</h2>'+esc(v.places[r.site])+(r.to===null?'':' → '+esc(v.places[r.to]))+'<p>Before this turn, the market had '+r.bread+' '+(r.bread===1?'loaf':'loaves')+' and '+r.tools+(r.tools===1?' tool kit. ':' tool kits. ')+(r.job_open?'The market was hiring.':'No paid market job was available.')+'</p>Afterwards · '+r.coins+' coins · Hunger '+r.hunger+'/150</article>'
+     }).join('')+'</div>'
+     const test=(field,stock,word)=>{
+       if(a.minute!==b.minute)return 'The turns happened at different times, so we could not test '+word+'.'
+       if(a[stock]===b[stock])return 'Both versions had the same supply of '+word+'.'
+       if(p[field].every(Boolean))return 'Swapping only the '+word+' supply reversed the outcome in both replays.'
+       if(p[field].some(Boolean))return 'Swapping '+word+' reproduced the other outcome only when Margaret '+(p[field][0]?'lent the coin.':'refused the loan.')
+       return 'Swapping '+word+' alone failed to reproduce the other outcome in either replay.'
+     }
+     text+='<article class="verdict"><small>Replay test · '+label(p)+'</small><p>'+test('bread_swaps','bread','bread')+' '+test('tool_swaps','tools','tools')+'</p>'+
+       (a.job_open!==b.job_open?'<p>'+ (p.job_swaps.every(Boolean)?'Changing whether the market was hiring reversed both outcomes.':p.job_swaps.some(Boolean)?'Changing job availability reversed only one outcome.':'Changing job availability alone failed to reverse either outcome.')+(p.joint_swaps.every(Boolean)?' Changing the tool supply and the job opening together reversed both outcomes.':'')+'</p>':'')+
+       (v.seed===69&&p.id===13?'<p>Edith had enough money for tools either way. When the stall was empty, Edith took the market job. In the other version, the job was already taken and Edith bought the last kit. Taking that kit away could not give Edith a job someone else had filled.</p>':'')+
+       (label(p)==='Unexplained'?'<p>We know what changed for '+name+'. These tests did not establish why.</p>':'')+
+       (v.seed===6&&p.id===22?'<p>Peter had 220 coins. Bread cost three. When we added one loaf to the empty stall, Peter ate. When we took the loaf away in the other version, Peter went hungry. <a href="#" id="why">Read how John’s purchase left the stall empty</a>.</p>':'')+
+       '<p class="key">We replayed the same turn with the other market’s supplies or job opening. A reversal means the villager took the other action at the same place and with the same destination. This test only covers that turn.</p></article>'
+     if(D.data[v.seed])text+='<button id="loglink">See this day in the action log →</button>'
+   }else text+='<h2>No change in routine</h2><p>We saw the same activities, locations and destinations for '+name+' in both versions throughout the month. Money and food access can still differ.</p>'
+   text+='<h2>How did the month turn out?</h2>'+table(['For '+p.name,'Loan','Refusal'],[['Failed attempts to eat',...p.failed_meals],['Coins at month’s end',...p.balance]])+'<p class=key>Several failed attempts can happen during one stretch of hunger. The counts alone don’t tell us how long someone went without food.</p>'
+   $('#finding').innerHTML=text
+   if($('#why'))$('#why').onclick=e=>{e.preventDefault();show(0);readTale(0)}
+   if($('#loglink'))$('#loglink').onclick=()=>follow(p.id,180+Math.floor((600+Math.max(...p.first.map(t=>t.minute)))/1440),v.seed)
+ }
+ function change(){
+   const v=D.cases[village.value], people=[...v.people].sort((a,b)=>(a.hour??999)-(b.hour??999))
+   select.innerHTML=people.map(p=>'<option value="'+p.id+'">'+esc(p.name)+' · '+esc(p.job)+' · '+label(p)+'</option>').join('')
+   if(v.seed===6)select.value='22'
+   const count=people.filter(p=>label(p)==='Bread').length
+   const totals=v.people.filter(p=>p.first).reduce((m,p)=>{const l=label(p);m[l]=(m[l]||0)+1;return m},{})
+   $('#reach').innerHTML='<hr><h2>How did the rest of the village fare?</h2><p>In village '+v.seed+', '+v.studies[0][1]+' of 46 people had a different routine at one or more hourly checks. Swapping bread alone reversed the first difference for '+count+' of those people in both replays.</p>'+ (Object.keys(totals).length?table(['What reversed the first difference?','People'],Object.entries(totals)):'')+
+   '<h2>Would extra tools have helped as much as bread?</h2><p>We let both workers make their first choices, then restocked the market for a month. Each row compares lending with refusing under the same supply rule. Smaller numbers mean the lending decision reached fewer people.</p>'+
+   table(['Supply','Changed here','Average across 100 villages'],D.study.map((r,i)=>[r[0],v.studies[i][1],r[1]]))+
+   '<p>Across the 100 villages, all 46 bystanders bought bread in at least one version of the normal market. An average of '+D.study[0][2]+' bought tools. Most villagers have no direct use for a tool kit in this simulation.</p><details><summary>How we counted buyers and restocked the market</summary><p>We topped up stock to at least 150 units, or 10 for a small reserve, starting ten minutes after the queue opened and again at each hourly boundary. At 50 units the price falls from three coins to one. Supply and affordability can both change. Each buyer counts once across the two versions.</p>'+table(['Supply','Tool buyers','Bread buyers'],D.study.map(r=>[r[0],r[2],r[3]]))+'</details>'
+   draw()
+ }
+ for(const [button,seed,id] of [['peter',6,22],['edith',69,13],['thomas',6,1]]){
+   $('#'+button).onclick=()=>{village.value=seed;change();select.value=id;draw()}
+ }
+ village.value='6';village.onchange=change;select.onchange=draw
+ $('#another').onclick=()=>{select.selectedIndex=(select.selectedIndex+1)%select.length;draw()}
+ change()
+}
+
 function show(i){
+ history.replaceState(null,"",i===5?"#investigate":"#")
  main.oninput=null;document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',i===j))
- ;[story,ledger,compare,()=>{main.innerHTML='<iframe title="Seed 7 Chronicle"></iframe>';$('iframe').srcdoc=new TextDecoder().decode(Uint8Array.from(atob(D.book),c=>c.charCodeAt(0)))},library][i]()
+ ;[story,ledger,compare,()=>{main.innerHTML='<iframe title="Seed 7 Chronicle"></iframe>';$('iframe').srcdoc=new TextDecoder().decode(Uint8Array.from(atob(D.book),c=>c.charCodeAt(0)))},library,investigate][i]()
  scrollTo(0,0)
 }
-;['Stories','Action log','Comparisons','Workshop','Library'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>show(i);$('nav').append(b)})
-show(0)
+;['Stories','Action log','Comparisons','Workshop','Library','Investigate'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>show(i);$('nav').append(b)})
+show(location.hash==="#investigate"?5:0)
 </script></html>

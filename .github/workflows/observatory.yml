@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - run: cargo test --release --locked --example investigate
       - run: python3 observatory/build.py
       - uses: actions/upload-artifact@v5
         with:
@@ -29,13 +30,15 @@ jobs:
             Observatory.html
             Village-Chronicle.html
             results/m*/runs.csv
+            results/m*/resources.csv
+            results/m*/evidence.json
       - name: Check published files
         run: |
           git diff --exit-code --stat
           test -z "$(git ls-files --others --exclude-standard results)"
   publish:
     needs: edition
-    if: github.ref == 'refs/heads/m18-shared-work' || github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/m19-investigation' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

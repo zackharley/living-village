@@ -44,3 +44,7 @@ The [market experiment](market.md) connects smiths and carpenters through shared
 ## M18.5 • Reading the experiments
 
 The Observatory includes the original story viewer, a paired market ledger, 100-seed results and research downloads. Future studies should preserve the exact interventions and identify what was observed versus inferred. See the [publishing guide](../observatory/guide.md).
+
+## M19 • First differences
+
+The [replay study](investigation.md) tests immediate causes against paired alternatives. Investigate workshop occupancy and distinguish price from availability next. Add input requirements for production before treating current demand for tools as evidence about indirect dependencies.

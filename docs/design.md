@@ -69,3 +69,7 @@ Market.tla checks two applicants, one financed kit and one job in either order. 
 ## M18.5 • Observatory
 
 The [reading room](../observatory/README.md) compares scheduled turns and hourly observations without changing simulation rules. Raw action logs are generated into target and embedded in the offline site. Counts match the original M18 paired CSV. Seed 6 exhibits a missed meal after shared bread runs out. The reserve intervention affects both price and availability. Separating those effects remains open.
+
+## M19 • Investigating individual decisions
+
+The [investigation](investigation.md) replays isolated turns from cloned worlds. Observations stay outside the game state. Each replay verifies the unmodified turn against the original. A bounded 30-day log for one pair at a time produces one record per bystander. No change to the scheduler, actor knowledge, wages or production rules was required.

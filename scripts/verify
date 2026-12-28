@@ -3,6 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 cargo fmt --check
 cargo test --release --locked
+cargo test --release --locked --example investigate
 scripts/check-models
 cargo bench --bench scale -- --test
 python3 observatory/build.py --check
