@@ -1,3 +1,5 @@
 Read VISION.md, docs/design.md and docs/backlog.md before editing. Preserve the order of priorities in the vision. Keep simulation rules offline, headless and deterministic. Give reasoning code only local observations and private state. Route interventions through checked transitions. Never encode desired story endings. Keep history bounded and make truncation visible. Record decisions, measurements and open questions in docs. Update the relevant model before changing a critical contract. Run scripts/verify with TLA_JAR set, reproduce affected scenarios and benchmark changes with fixed inputs. Add a minimized regression for each failure. Distinguish model checks, executable tests and hypotheses in every claim.
 
 For simulation changes, experiments and milestones follow observatory/guide.md. Regenerate and commit the Observatory and Village Chronicle with each edition. Preserve earlier milestone data.
+
+For milestones follow RELEASING.md. Keep main current and distribute the universal Mac app through tagged GitHub Releases with CHANGELOG.md notes. Do not create download branches.

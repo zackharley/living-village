@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$PWD
+stage=$(mktemp -d)
+export MACOSX_DEPLOYMENT_TARGET=11.0
+rustup target add aarch64-apple-darwin x86_64-apple-darwin
+cargo build --release --locked --target aarch64-apple-darwin --target x86_64-apple-darwin
+mkdir -p target/universal
+lipo -create target/{aarch64,x86_64}-apple-darwin/release/village -output target/universal/village
+cd visual
+Godot --headless --import
+Godot --headless --export-release macOS "$stage/export.zip"
+cd "$stage"
+ditto -x -k export.zip .
+app='Village Observer.app'
+helper="$app/Contents/Helpers/village"
+exe="$app/Contents/MacOS/Village Observer"
+for file in "$helper" "$exe"; do
+  lipo -verify_arch arm64 x86_64 "$file"
+done
+codesign --force --sign - "$helper"
+codesign --force --sign - "$app"
+codesign --verify --deep --strict "$app"
+"$helper" chronicle 7 7 > replay.html
+cmp replay.html "$root/Village-Chronicle.html"
+"$exe" --headless --quit-after 5 2>&1 | tee launch.log
+if grep -E 'SCRIPT ERROR|ERROR:' launch.log; then exit 1; fi
+# Run assertions in the editor against the packaged resources and helper.
+mkdir -p "$stage/test/visual" "$stage/test/target/release"
+cp "$helper" "$stage/test/target/release/village"
+(cd "$stage/test/visual" && Godot --headless --main-pack "$stage/$app/Contents/Resources/Village Observer.pck" --script "$root/scripts/observer_test.gd") 2>&1 | tee smoke.log
+grep -q 'Observer checks passed' smoke.log
+cp "$root/docs/observer.md" 'Read Me.txt'
+cp "$root/visual/font-license.txt" 'Font License.txt'
+zip -qry "$stage/Village-Observer-Mac.zip" "$app" 'Read Me.txt' 'Font License.txt'
+mv "$stage/Village-Observer-Mac.zip" "$root/"

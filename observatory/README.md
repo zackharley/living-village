@@ -53,7 +53,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [M19 • What changed for Peter, Hugh and Edith?](../docs/investigation.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M18](../docs/observer.md)
+- [Village Observer • M19](../docs/observer.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
 - [What changed after Thomas died?](../docs/results.md)
