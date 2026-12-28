@@ -1,4 +1,5 @@
 mod film;
+mod observer;
 use serde_json::{Value, json};
 use std::{
     io::{self, BufRead, Write},
@@ -15,6 +16,10 @@ fn main() {
     };
     let seed = arg(2, 7);
     let cmd = a.get(1).map(String::as_str).unwrap_or("help");
+    if cmd == "observer" {
+        observer::run();
+        return;
+    }
     if cmd == "film" {
         film::render(seed);
         return;

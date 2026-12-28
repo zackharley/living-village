@@ -20,3 +20,7 @@ Each row depends on its predecessor. Retain tests, a repeatable demo and cost ev
 ## Visual replay follow-up
 
 Measure launch time and frame rate on real Apple Silicon and Intel hardware. Can a viewer identify the witness and his destination with captions hidden? Before supporting other seeds, decide how to stage incidents with different responses and how to keep actors clear of scenery.
+
+## M13 • Observer
+
+The [observer experiment](observer.md) covers seed selection, live observation, interventions and bounded branching. Next checks include physical Mac launch and performance, occlusion during tracking, shared navigation geometry and whether persistent cross-session saves would improve comparison. A separate dismissal action remains open. Killing Thomas currently exercises employer loss.

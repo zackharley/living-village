@@ -33,3 +33,9 @@ Open questions include response timing after reaching safety, bystander credibil
 ## Seed 7 visual replay
 
 The [Godot slice](visual.md) consumes a bounded read-only export. There are 76 samples and no changes to simulation transitions. The film integration test compares the entire bundled fixture to the CLI and checks the workshop, home and hall milestones. The ten finite TLC models cover existing simulation contracts. Camera paths, animation and macOS launch behavior are outside those checks.
+
+## M13 observer session
+
+Godot owns the camera and renders interpolated road positions using remaining calendar times. A single Rust helper owns the world over private standard I/O. Each request starts with the selected ID and a command. Each reply is JSON prefixed by its four-byte little-endian length. Observer reads private records for display only. The simulation still reasons locally. Only an explicit developer shock removes market bread, with a nonzero stock guard and a recorded loss. Injury applies damage immediately without the player console’s two-hour wait. Resolving events due at the same minute before responding makes immediate reactions visible when paused.
+
+Six manual snapshots and twelve recent checkpoints bound retained copies. The Rust test compares the state hash after 61 minutes with the headless witness scenario and checks rejection, rollback and capacity. The Godot exercise checks picking, intervention, inspection, playback, rewind, seed changes and restore. A local stress check ran nine setups across seeds 7, 28 and 9021, removed bread and advanced three 30-day steps before restoring each snapshot. All 27 restored the initial clock. The existing ten TLC checks cover simulation contracts. They do not model the new UI, developer shock or transport.

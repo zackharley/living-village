@@ -1,5 +1,7 @@
 # The Living Village • The Carpenter’s Apprentice
 
+This page describes the original standalone film. The current default export launches [Observer](observer.md).
+
 Unzip the Mac download, open **The Living Village.app** and follow William in red. The silent scene loops automatically. Close the window or press Command-Q to quit. The universal build targets macOS 11 or later. It includes Godot and the simulation and runs offline.
 
 This development build is ad hoc signed and has no Apple notarization. If macOS blocks it, verify the source before choosing System Settings → Privacy & Security → Open Anyway. You can also open the project in the official Godot 4.4.1 editor.
@@ -16,7 +18,7 @@ The simulation defines sites and travel durations. Godot supplies architecture, 
 
 ## Run from source
 
-Import visual/project.godot in Godot 4.4.1 and press F5. The assets are included. To regenerate the recording from the repository root, run the following commands.
+Import visual/project.godot in Godot 4.4.1, open valley.tscn and press F6. F5 launches Observer. The assets are included. To regenerate the recording from the repository root, run the following commands.
 
 ```sh
 cargo build --release --locked
@@ -35,7 +37,7 @@ mkdir -p target/universal
 lipo -create target/{aarch64,x86_64}-apple-darwin/release/village -output target/universal/village
 cd visual
 godot --headless --import
-godot --headless --export-release macOS ../Living-Village-Mac.zip
+godot --headless --export-release macOS ../Village-Observer-Mac.zip
 ```
 
 [Godot Engine license and third-party notices](https://godotengine.org/license/) • [Liberation typeface license](../visual/font-license.txt)

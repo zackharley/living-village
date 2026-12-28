@@ -1,15 +1,15 @@
 config_version=5
 [application]
-config/name="The Living Village"
+config/name="Village Observer"
 config/icon="res://village.svg"
-run/main_scene="res://valley.tscn"
+run/main_scene="res://observer.tscn"
 boot_splash/bg_color=Color(0.05,0.07,0.08,1)
 boot_splash/show_image=false
 [display]
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
+window/stretch/aspect="keep"
 window/vsync/vsync_mode=1
 [rendering]
 renderer/rendering_method="gl_compatibility"

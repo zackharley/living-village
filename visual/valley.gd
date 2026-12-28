@@ -3,10 +3,10 @@ extends Node3D
 var film: Dictionary
 var camera := Camera3D.new()
 var elapsed := 0.0
-var caption := Label.new()
-var clock := Label.new()
-var place_label := Label.new()
-var notice := Label.new()
+var caption: Label
+var clock: Label
+var place_label: Label
+var notice: Label
 var rendered := 0
 var actors := []
 var smoke := []
@@ -109,7 +109,7 @@ func lighting():
 
 const Walker=preload("res://actor.gd")
 var last_t=-1.0
-var fade:=ColorRect.new()
+var fade: ColorRect
 var evidence={}
 func mark(site:int,i:int):
     var lane=((i%4)-1.5)*.42 if i!=2 else .0
@@ -209,6 +209,11 @@ func atmosphere():
     leaves.material_override=mat
 
 func hud():
+    caption=Label.new()
+    clock=Label.new()
+    place_label=Label.new()
+    notice=Label.new()
+    fade=ColorRect.new()
     var layer=CanvasLayer.new()
     add_child(layer)
     var shade=TextureRect.new()

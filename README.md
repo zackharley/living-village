@@ -1,6 +1,6 @@
 # The Living Village
 A local Rust research prototype. Start with the [M12 study](docs/m12.md), [original experiment report](docs/results.md), [design record](docs/design.md), [milestones](docs/backlog.md) or original [brief](VISION.md).
-Watch [William’s journey in Godot](docs/visual.md) for a 33-second view of the seed 7 witness scenario.
+Run the [M13 Observer sandbox](docs/observer.md) or watch the [seed 7 film](docs/visual.md).
 
 ## First session
 The download includes a Linux x86-64 build. From the extracted village directory run `./bin/village serve 7` or `./bin/village play 7`. If needed, run `chmod +x bin/village`. For a source build follow the steps below.

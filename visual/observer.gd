@@ -1,0 +1,489 @@
+extends "res://valley.gd"
+
+# The protocol sends one length-prefixed JSON view per command.
+var child={}
+var world={}
+var selected=2
+var speed=0
+var fraction=0.0
+var target=SHOP
+var yaw=.8
+var tilt=.25
+var distance=6.1
+var tracking=true
+var sun_light
+var sidebar
+var seed_field
+var scenario
+var roster
+var timer
+var status
+var stats
+var info
+var banner
+var tabs=[]
+var tab=0
+var play
+var rates=[]
+var slots
+var load_button
+var actions=[]
+var commands=[]
+var confirm_action=""
+var dialog=ConfirmationDialog.new()
+var pointer=Label.new()
+var agents=[]
+var scene_time=0.
+var options=["control","witness","free","depart","discover","group","illness","intimidate","rumour"]
+const GOLD=Color("f6c27e")
+const IVORY=Color("fff0d5")
+const DIM=Color("a6bcb6")
+const SITES=[
+ [0,0],[-9.35,-.79],[-6.8,-7.8],[-8,23],[6,20],[6.4,8],[-5.6,7],
+ [-19,5],[7.25,-8.65],[-5.8,16],[0,-9.1],[15,15],[-15,-4],[15,-6.5],[5.7,17],
+ [-34,-19],[10.35,-.32],[-29,-19],[-24,-19],[-18,-19],[-13,-19],[-8,-19],[-2,-19],
+ [3,-19],[9,-19],[14,-19],[20,-19],[25,-19],[31,-19],[36,-19]]
+func _ready():
+    Engine.max_fps=60
+
+    lighting()
+    sun_light=get_child(0)
+    terrain()
+    # Warm light under the eaves keeps faces readable in the workshop shade.
+    var lamp=OmniLight3D.new()
+    add_child(lamp)
+    lamp.position=SHOP+V(1.2,2.5,2.2)
+    lamp.light_color=Color("ffcd92")
+    lamp.light_energy=3.4
+    lamp.omni_range=5.8
+    atmosphere()
+    add_child(camera)
+    camera.near=.07
+    camera.far=250
+    camera.fov=49
+    for i in 50:
+        var npc=Walker.new()
+        add_child(npc)
+        npc.dress(i)
+        agents.append(npc)
+    interface_setup()
+    var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
+    if OS.has_feature("editor"):
+        path=ProjectSettings.globalize_path("res://../target/release/village").simplify_path()
+    if FileAccess.file_exists(path):
+        child=OS.execute_with_pipe(path,["observer"])
+    if not request("view"):
+        return
+    highlight(rates[0],true)
+    status.text="Paused   •   Select a villager or run the clock"
+    update_scene(0)
+func _exit_tree():
+    if child.has("stdio"):
+        child.stdio.close()
+func failed():
+    speed=0
+    child={}
+    status.text="Simulation offline"
+    if has_node("Offline"):return false
+    var alert=AcceptDialog.new()
+    alert.name="Offline"
+    add_child(alert)
+    alert.title="Simulation unavailable"
+    alert.dialog_text="Could not start the Rust simulation. Keep the app bundle intact.\nIn the editor, run cargo build --release in the project root first."
+    alert.popup_centered()
+    return false
+func request(command):
+    if not child.has("stdio"):
+        return failed()
+    var io=child.stdio
+    io.store_line("%d %s"%[selected,command])
+    io.flush()
+    var size=io.get_32()
+    if size<=0 or size>2000000:return failed()
+    var bytes=io.get_buffer(size)
+    while bytes.size()<size:
+        var extra=io.get_buffer(size-bytes.size())
+        if extra.is_empty():return failed()
+        bytes.append_array(extra)
+    var reply=JSON.parse_string(bytes.get_string_from_utf8())
+    if not reply is Dictionary:return failed()
+    world=reply
+    if world.message!="":
+        status.text=world.message
+        status.modulate=IVORY if world.ok else Color("ffab89")
+    if world.ok and command.begins_with("save"):
+        saved_cases[slots.selected]=active_case
+    if world.ok and (command.begins_with("load") or command.begins_with("new")):
+        active_case=saved_cases[slots.selected] if command.begins_with("load") else scenario.selected
+        scenario.select(active_case)
+        seed_field.text=world.seed
+        fraction=0
+        tracking=true
+        info.scroll_to_line(0)
+    refresh()
+    return world.ok
+
+func style(fill,border="42524c",radius=7):
+    var box=StyleBoxFlat.new()
+    box.bg_color=Color(fill)
+    box.border_color=Color(border)
+    box.set_border_width_all(1)
+    box.set_corner_radius_all(radius)
+    box.content_margin_left=6
+    box.content_margin_right=6
+    return box
+func put(parent,node,x,y,w,h):
+    parent.add_child(node)
+    node.position=Vector2(x,y)
+    node.size=Vector2(w,h)
+    return node
+func panel(parent,x,y,w,h):
+    var box=put(parent,Panel.new(),x,y,w,h)
+    box.add_theme_stylebox_override("panel",style("112324f5","5c6353",12))
+    return box
+func label(parent,txt,x,y,w,h,sz=14,color=IVORY,book=false):
+    var item=put(parent,Label.new(),x,y,w,h)
+    item.text=txt
+    item.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+    item.add_theme_color_override("font_color",color)
+    item.add_theme_font_size_override("font_size",sz)
+    if book:item.add_theme_font_override("font",preload("res://book.ttf"))
+    return item
+func decorate(b):
+    b.add_theme_font_size_override("font_size",14)
+    b.add_theme_color_override("font_color",IVORY)
+    b.add_theme_stylebox_override("normal",style("223638"))
+    b.add_theme_stylebox_override("hover",style("365050","d09e68"))
+    b.add_theme_stylebox_override("pressed",style("78532d","efbd7f"))
+    b.focus_mode=Control.FOCUS_NONE
+    return b
+func button(parent,txt,x,y,w,callable):
+    var b=decorate(put(parent,Button.new(),x,y,w,34))
+    b.text=txt
+    b.pressed.connect(callable)
+    return b
+func menu(parent,items,x,y,w):
+    var box=decorate(put(parent,OptionButton.new(),x,y,w,34))
+    box.fit_to_longest_item=false
+    for item in items:box.add_item(item)
+    return box
+func highlight(b,on):
+    b.add_theme_stylebox_override("normal",style("784827","cb9254") if on else style("223638"))
+func interface_setup():
+    var layer=CanvasLayer.new()
+    add_child(layer)
+    var top=panel(layer,18,16,882,66)
+    label(top,"The Living Village",18,7,225,32,26,IVORY,true)
+    label(top,"O B S E R V E R     /     M 1 3",19,38,210,18,11,GOLD)
+    label(top,"Seed",250,15,48,34,14,DIM)
+    seed_field=put(top,LineEdit.new(),294,15,108,35)
+    seed_field.text="7"
+    seed_field.max_length=18
+    seed_field.text_submitted.connect(func(_x):seed_field.release_focus(); generate())
+    scenario=menu(top,["Workshop • calm","Witnessed killing","Daily life","Killer leaves","Discovery","Group witnesses","Illness","Intimidation","Rumour"],412,15,215)
+    button(top,"New village",638,15,125,generate)
+    button(top,"Overview",773,15,94,overview)
+    sidebar=panel(layer,916,16,346,688)
+    label(sidebar,"V I L L A G E R",18,11,160,26,12,GOLD)
+    roster=menu(sidebar,[],17,44,212)
+    roster.item_selected.connect(select_person)
+    button(sidebar,"Find",238,44,90,locate)
+    banner=label(sidebar,"",18,86,312,30,19,IVORY,true)
+    stats=label(sidebar,"",18,117,312,27,13,DIM)
+    for i in 3:
+        tabs.append(button(sidebar,["Profile","Decisions","Village"][i],17+i*105,154,100,show_tab.bind(i)))
+    info=put(sidebar,RichTextLabel.new(),18,202,311,280)
+    info.bbcode_enabled=true
+    info.add_theme_font_size_override("normal_font_size",14)
+    info.add_theme_color_override("default_color",IVORY)
+    info.add_theme_constant_override("line_separation",4)
+    label(sidebar,"I N T E R V E N E",18,489,250,24,12,GOLD)
+    commands=["go","gift","rumour","injure","kill","shortage"]
+    for i in 6:
+        actions.append(button(sidebar,["Visit site","Give coin","Spread lie","Injure","Kill","Bread loss"][i],17+105*(i%3),521+40*(i/3),100,act.bind(commands[i])))
+    actions[2].tooltip_text="Use the player’s evidence to blame Margaret. Requires listener trust."
+    actions[5].tooltip_text="Remove all market bread. Households keep their stores."
+    label(sidebar,"S E S S I O N    S N A P S H O T S",18,604,310,24,11,GOLD)
+    slots=menu(sidebar,["1","2","3","4","5","6"],17,637,171)
+    slots.item_selected.connect(func(_i):refresh())
+    button(sidebar,"Save",195,637,62,act.bind("save"))
+    load_button=button(sidebar,"Load",264,637,65,act.bind("load"))
+    var lower=panel(layer,18,610,882,94)
+    timer=label(lower,"",17,7,170,40,22,IVORY,true)
+    back_button=button(lower,"Back",195,12,67,rewind)
+    back_button.tooltip_text="Restore a recent action or time checkpoint"
+    play=button(lower,"Run",268,12,82,toggle)
+    for i in 3:
+        rates.append(button(lower,["1×","5×","30×"][i],359+i*61,12,54,set_rate.bind([1,5,30][i])))
+    for i in 4:
+        button(lower,["+1 min","+1 hr","+1 day","+30 d"][i],550+i*80,12,74,jump.bind([1,60,1440,43200][i]))
+    status=label(lower,"",18,52,495,30,14,GOLD)
+    var tips=label(lower,"WASD   Move     •     Drag   Orbit     •     Scroll   Zoom",490,52,374,30,13,DIM)
+    tips.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
+    put(layer,pointer,0,0,150,29)
+    pointer.add_theme_stylebox_override("normal",style("112324ec","e0b47a",12))
+    pointer.add_theme_color_override("font_color",GOLD)
+    pointer.add_theme_font_size_override("font_size",14)
+    pointer.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    pointer.vertical_alignment=VERTICAL_ALIGNMENT_CENTER
+    pointer.visible=false
+    add_child(dialog)
+    dialog.confirmed.connect(func():request(confirm_action))
+
+var saved_cases=[0,0,0,0,0,0]
+var active_case=0
+var new_run=true
+var back_button
+var rate=1
+func set_rate(value):
+    rate=value
+    if not speed:new_run=true
+    speed=value
+    play.text="Pause"
+    status.text="%d simulated min / sec"%value
+    status.modulate=IVORY
+    for i in 3:highlight(rates[i],value==[1,5,30][i])
+func pause():
+    speed=0
+    play.text="Run"
+    status.text="Paused"
+    status.modulate=IVORY
+func toggle():
+    if speed:pause()
+    else:set_rate(rate)
+func rewind():
+    pause()
+    fraction=0
+    request("back")
+func jump(minutes):
+    pause()
+    fraction=0
+    request("step %d"%minutes)
+func generate():
+    pause()
+    if not seed_field.text.is_valid_int() or int(seed_field.text)<0:
+        status.text="Enter a positive integer seed"
+        return
+    selected=2
+    request("new %d %s"%[int(seed_field.text),options[scenario.selected]])
+    locate()
+func select_person(id):
+    selected=id
+    request("view")
+    info.scroll_to_line(0)
+    locate()
+func locate():
+    tracking=true
+    distance=6.1
+    tilt=.25
+    yaw=.8
+func overview():
+    tracking=false
+    target=V(0,0,0)
+    distance=37
+    yaw=0
+    tilt=.98
+func show_tab(i):
+    tab=i
+    info.scroll_to_line(0)
+    refresh()
+func act(cmd):
+    pause()
+    var command=cmd
+    if cmd in ["save","load"]:command+=" %d"%slots.selected
+    if cmd in ["kill","injure","shortage"] or (cmd=="save" and world.slots[slots.selected]!=null):
+        confirm_action=command
+        dialog.title="Confirm intervention"
+        dialog.dialog_text={"kill":"Kill "+world.person.name+"?","injure":"Injure "+world.person.name+"? A wound can be fatal.","shortage":"Remove all bread from the market?","save":"Replace this session snapshot?"}[cmd]
+        dialog.popup_centered()
+    else:request(command)
+
+func stamp(time):
+    var minutes=int(time)
+    return "Day %d   ·   %02d:%02d"%[minutes/1440,minutes/60%24,minutes%60]
+func who(id):
+    return "Unknown" if id==null else world.cast[id][0]
+func heading(txt):
+    return "[color=#efbb78]"+txt+"[/color]\n"
+func details():
+    var p=world.person
+    var s=world.situation
+    var text=""
+    if tab==0:
+        text=heading("CONDITION")
+        text+="Health   %d     Hunger   %d     Fatigue   %d\nFear   %d     Coins   %d     Bread   %d\n"%[p.health,p.hunger,p.fatigue,p.emotions[0],p.coins,p.inventory[0]]
+        text+="Home   "+world.places[p.home]+"\nEmployer   "+("None" if p.employer==null else who(p.employer))+"\n"
+        if s and s.shock_until>world.time:text+="In shock until "+stamp(s.shock_until)+"\n"
+        text+="\n"+heading("KNOWLEDGE")
+        if p.beliefs.is_empty():text+="No incident memories.\n"
+        for m in p.beliefs:
+            text+="%s  ·  %d%% confidence\n%s via %s • suspect %s\n"%[stamp(m.at),m.confidence,who(m.victim),m.via,who(m.suspect)]
+        text+="\n"+heading("RELATIONSHIPS   /   TRUST   /   DUTY")
+        for tie in p.ties:text+="%s     %d     %d\n"%[who(tie.other),tie.trust,tie.obligation]
+    elif tab==1:
+        if s and s.response:
+            var r=s.response
+            text+=heading("LAST RESPONSE   /   "+r.choice.to_upper())
+            text+=r.reason+"\n"
+            for i in 4:text+="%s    %d\n"%[["Flee","Freeze","Call for help","Report immediately"][i],r.candidates[i]]
+            text+="\n"
+        text+=heading("LAST ROUTINE SCORES")
+        text+="Sleep %d   Eat %d   Work %d\nVisit %d   Report %d   Seek %d\n"%p.goals
+        if s and s.work_reason:text+=s.work_reason+"\n"
+        text+="\n"+heading("RECENT EVENTS   /   UP TO 12")
+    else:
+        text=heading("MARKET   /   SEED "+world.seed)
+        text+="%d bread   ·   %d coin each\n%d reports retained\nPlayer at %s\n\n"%[world.stock,world.price,world.reports,world.places[world.cast[0][1]]]
+        text+=heading("CHRONICLE   /   LATEST 16")
+    if tab!=0:
+        var records=world.events if tab==2 else world.history
+        if world.dropped>0:text+="%d older world events expired\n"%world.dropped
+        if records.is_empty():text+="No recorded events yet."
+        for e in records:
+            text+="[color=#a6bcb6]#%d   %s[/color]\n%s  ·  %s"%[e.id,stamp(e.at),who(e.actor),e.kind]
+            if e.target!=null:text+=" → "+who(e.target)
+            if e.get("blocked"):text+="\n"+e.blocked
+            if e.parents.size():text+="\nCauses  "+str(e.parents)
+            text+="\n\n"
+    return text
+func refresh():
+    if world.is_empty():return
+    back_button.disabled=world.undo==0
+    timer.text=stamp(world.time)
+    if roster.item_count==0:
+        for c in world.cast:roster.add_item(c[0])
+    for i in world.cast.size():
+        var c=world.cast[i]
+        roster.set_item_text(i,c[0]+("   †" if c[4]<=0 else ""))
+    roster.select(selected)
+    var p=world.person
+    banner.text="%s   ·   %d   ·   %s"%[p.name,p.age,world.job.capitalize() if selected else "Player"]
+    stats.text=p.activity.capitalize()+"   ·   "+world.places[p.site]
+    if p.destination!=null:stats.text+=" → "+world.places[p.destination]
+    for i in 3:highlight(tabs[i],i==tab)
+    var txt=details()
+    if txt!=info.text:
+        var scroll=info.get_v_scroll_bar().value
+        info.text=txt
+        info.get_v_scroll_bar().set_deferred("value",scroll)
+    for i in 6:
+        var snap=world.slots[i]
+        slots.set_item_text(i,"%d   "%(i+1)+("Empty" if snap==null else stamp(snap[1])))
+        if snap!=null:slots.set_item_tooltip(i,"Seed "+snap[0])
+    load_button.disabled=world.slots[slots.selected]==null
+    for i in range(1,5):actions[i].disabled=not world.local
+    actions[0].disabled=p.destination!=null or p.site==world.cast[0][1]
+    actions[5].disabled=world.stock==0
+    pointer.text=p.name+"   ·   "+p.activity.capitalize()
+    var daylight=clampf((sin((world.time/1440.-.25)*TAU)+.1)*1.8,0,1)
+    sun_light.light_energy=.12+.81*daylight
+    sun_light.rotation_degrees=V(-18-18*daylight,55,0)
+    var env=get_world_3d().environment
+    env.ambient_light_energy=.32+.14*daylight
+    env.background_energy_multiplier=.08+.92*daylight
+    env.fog_light_color=Color("26394f").lerp(Color("a7bbc5"),daylight)
+
+func point(site,i):
+    var q=SITES[site]
+    var spot=V(q[0],0,q[1])
+    if site==0:
+        var side=-1 if i%2 else 1
+        var row=i/6
+        return V(side*(1.0+.77*(i/2%3)),0,-1.45-row*.96 if row<6 else 1.55+(row-6)*.95)
+    if site==10:
+        return HALL+V(0,0,.5) if i==2 else HALL+V((-1 if i%2 else 1)*(.95+.85*(i/2%3)),0,.4+(i%4)*.56)
+    if site==1 and i<3:
+        return SHOP+[V(1.55,0,-.14),V(-.87,0,1.24),V(.35,0,.92)][i]
+    var a=i*2.4
+    return spot+V(cos(a),0,.64+sin(a)*.7)
+func position_at(i):
+    var c=world.cast[i]
+    var a=point(c[1],i)
+    if c[2]==null:return a
+    var b=point(c[2],i)
+    var left=maxf(0,c[3]-fraction)
+    var final=world.roads[c[2]]
+    var hub=V((i%5-2)*.24,0,.34)
+    if c[1]==0:hub=a
+    if c[2]==0:hub=b
+    if left>final:return hub.lerp(a,clampf((left-final)/maxf(world.roads[c[1]],1),0,1))
+    return b.lerp(hub,left/maxf(final,1))
+func update_scene(dt):
+    if world.is_empty():return
+    if speed:scene_time+=dt
+    for i in agents.size():
+        var a=agents[i]
+        var c=world.cast[i]
+        a.visible=c[5]
+        if not a.visible:continue
+        var pos=position_at(i)
+        if c[2]==null and c[1]==1 and i<3:a.face=[-1.3,1.45,.64][i]
+        a.rotation.z=0
+        a.pose(pos,scene_time,dt if a.last.distance_to(pos)<.85 else 0)
+        if c[4]==0:
+            a.rotation.z=PI/2
+            a.position.y=.23
+    if tracking:target=position_at(selected)
+    var right=V(cos(yaw),0,-sin(yaw))
+    var forward=V(sin(yaw),0,cos(yaw))
+    var center=target+V(0,1.12,0)+right*distance*.216
+    camera.position=center+(forward*cos(tilt)+Vector3.UP*sin(tilt))*distance
+    camera.look_at(center)
+
+    var head=agents[selected].position+V(0,2.16 if world.person.health>0 else .7,0)
+    var screen=camera.unproject_position(head)
+    pointer.visible=agents[selected].visible and not camera.is_position_behind(head) and Rect2(100,115,723,490).has_point(screen)
+    pointer.position=screen-Vector2(pointer.size.x*.5,30)
+func _process(dt):
+    if world.is_empty():return
+    if speed:
+        fraction+=dt*speed
+        if fraction>=1:
+            var advance=mini(43200,int(fraction))
+            fraction-=advance
+            request(("step " if new_run else "tick ")+str(advance))
+            new_run=false
+    if not seed_field.has_focus() and not dialog.visible:
+        var move=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
+        if move.length()>0:
+            tracking=false
+            move=move.normalized().rotated(-yaw)*dt*distance*.74
+            target+=V(move.x,0,move.y)
+            target=target.clamp(V(-45,0,-35),V(45,0,32))
+    update_scene(dt)
+var dragged=0.
+var dragging=false
+func _unhandled_input(e):
+    if world.is_empty() or dialog.visible:return
+    if seed_field.has_focus() and e is InputEventKey:return
+    if e is InputEventKey and e.pressed and not e.echo:
+        if e.keycode==KEY_SPACE:toggle()
+        if e.keycode==KEY_F:locate()
+        if e.keycode==KEY_O:overview()
+    if e is InputEventMagnifyGesture:distance=clampf(distance/e.factor,3.5,64)
+    if e is InputEventPanGesture:distance=clampf(distance+e.delta.y*.5,3.5,64)
+    if e is InputEventMouseButton:
+        if e.button_index==MOUSE_BUTTON_WHEEL_DOWN:distance=minf(64,distance*1.12)
+        if e.button_index==MOUSE_BUTTON_WHEEL_UP:distance=maxf(3.5,distance/1.12)
+        if e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+            dragging=e.pressed
+            if dragging:dragged=0
+            elif dragged<5 and e.button_index==MOUSE_BUTTON_LEFT:pick(e.position)
+    if e is InputEventMouseMotion and dragging and e.button_mask:
+        dragged+=e.relative.length()
+        yaw-=.006*e.relative.x
+        tilt=clampf(tilt+.005*e.relative.y,.08,1.48)
+func pick(pos):
+    seed_field.release_focus()
+    var best=INF
+    var found=-1
+    for i in agents.size():
+        var a=agents[i]
+        if not a.visible or camera.is_position_behind(a.position):continue
+        var foot=camera.unproject_position(a.position)
+        var head=camera.unproject_position(a.position+Vector3.UP*1.86)
+        var delta=pos.distance_to(Geometry2D.get_closest_point_to_segment(pos,foot,head))
+        if delta<maxf(10,foot.distance_to(head)*.2) and delta<best:
+            best=delta
+            found=i
+    if found>=0:select_person(found)

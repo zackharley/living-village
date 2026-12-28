@@ -1,0 +1,240 @@
+//! One private session per Godot process. No listening socket or shared save files.
+use serde_json::{Value, json};
+use std::io::{self, BufRead, Write};
+use village::*;
+
+fn start(seed: u64, case: &str) -> World {
+    let mut w = World::new(seed, 50);
+    w.advance(180 * DAY + 600);
+    if case != "free" {
+        w.scenario(case)
+    }
+    w
+}
+struct Session {
+    world: World,
+    saves: [Option<World>; 6],
+    undo: std::collections::VecDeque<World>,
+}
+impl Session {
+    // Keep the beginning of each run and periodic points on long runs.
+    fn command(
+        &mut self,
+        id: usize,
+        cmd: &str,
+        arg: Option<u64>,
+        case: &str,
+    ) -> Result<&'static str, &'static str> {
+        if cmd == "back" {
+            self.world = self.undo.pop_back().ok_or("No earlier point")?;
+            return Ok("Earlier state restored");
+        }
+        let checkpoint = match cmd {
+            "new" | "load" | "save" | "view" => false,
+            "tick" => self
+                .undo
+                .back()
+                .is_none_or(|old| self.world.clock.now >= old.clock.now + 15),
+            _ => true,
+        };
+        let before = checkpoint.then(|| self.world.clone());
+        let result = self.apply(id, cmd, arg, case)?;
+        // Resolve immediate reactions before rendering the paused minute.
+        self.world.advance(0);
+        if matches!(cmd, "new" | "load") {
+            self.undo.clear()
+        }
+        if let Some(snapshot) = before {
+            if self.undo.len() == 12 {
+                self.undo.pop_front();
+            }
+            self.undo.push_back(snapshot);
+        }
+        Ok(result)
+    }
+    fn apply(
+        &mut self,
+        id: usize,
+        cmd: &str,
+        arg: Option<u64>,
+        case: &str,
+    ) -> Result<&'static str, &'static str> {
+        let w = &mut self.world;
+        let n = arg.unwrap_or(u64::MAX);
+        match cmd {
+            "view" => return Ok(""),
+            "new" if arg.is_some() && (case == "free" || STUDY.contains(&case)) => {
+                *w = start(n, case);
+                return Ok("Village ready");
+            }
+            "save" if n < 6 => {
+                self.saves[n as usize] = Some(w.clone());
+                return Ok("Snapshot saved for this session");
+            }
+            "load" if n < 6 => {
+                *w = self.saves[n as usize].clone().ok_or("Empty snapshot")?;
+                return Ok("Snapshot restored");
+            }
+            "step" | "tick" if (1..=43200).contains(&n) => {
+                w.advance(n);
+                return Ok("");
+            }
+            "shortage" => {
+                if w.stock[0] == 0 {
+                    return Err("Market already out of bread");
+                }
+                let lost = w.stock[0];
+                w.stock[0] = 0;
+                w.record(0, None, &format!("market lost {lost} bread"), &[]);
+                w.events.back_mut().unwrap().site = 0;
+                return Ok("Market bread lost • private stores remain");
+            }
+            "go" => {
+                let site = w.people[id].site;
+                if w.people[id].destination.is_some() {
+                    return Err("Wait for arrival before visiting");
+                }
+                if site == w.people[0].site {
+                    return Err("Already at this site");
+                }
+                w.player(&format!("go {site}"));
+                return Ok("Player travelled • time advanced");
+            }
+            _ => {}
+        }
+        if id == 0 || !w.local(0, id) {
+            return Err("Choose a living villager at the player’s site");
+        }
+        match cmd {
+            "gift" if w.transfer(0, id, false) => Ok("One coin given"),
+            "injure" if w.damage(Some(0), id, 25) => Ok("25 damage dealt"),
+            "kill" if w.damage(Some(0), id, 100) => Ok("Fatal attack"),
+            "rumour" if w.tell(0, id, Some(3)) => Ok("Shared an accusation against Margaret"),
+            "rumour" => Err("Needs player evidence and listener trust"),
+            "gift" => Err("Player has no coins"),
+            _ => Err("Action unavailable"),
+        }
+    }
+    fn view(&self, id: usize, result: Result<&str, &str>) -> Value {
+        let w = &self.world;
+        let mut due = [0; 50];
+        for &(time, _, i) in &w.clock.entries {
+            due[i] = time - w.clock.now
+        }
+        let cast: Vec<_> = w
+            .people
+            .iter()
+            .enumerate()
+            .map(|(i, p)| {
+                let visible = p.health > 0
+                    || w.bodies
+                        .iter()
+                        .any(|b| b.victim == i && !b.cleared && !b.hidden);
+                json!([
+                    p.name,
+                    p.site,
+                    p.destination,
+                    due[i],
+                    p.health,
+                    visible,
+                    p.activity
+                ])
+            })
+            .collect();
+        let slots: Vec<_> = self
+            .saves
+            .iter()
+            .map(|s| s.as_ref().map(|b| (b.seed.to_string(), b.clock.now)))
+            .collect();
+        let p = &w.people[id];
+        let events = w.events.iter().rev().take(16).collect::<Vec<_>>();
+        let personal = w
+            .events
+            .iter()
+            .rev()
+            .filter(|e| e.actor == id || e.target == Some(id))
+            .take(12)
+            .collect::<Vec<_>>();
+        json!({"undo":self.undo.len(),"ok":result.is_ok(),"message":result.unwrap_or_else(|msg|msg),"seed":w.seed.to_string(),
+ "time":w.clock.now,"cast":cast,"roads":w.roads,"places":w.places,"person":p,"job":JOBS[p.job],
+ "situation":w.situations.get(&id),"slots":slots,"events":events,"history":personal,"serial":w.serial,
+ "dropped":w.serial-w.events.len() as u64,"stock":w.stock[0],"price":w.price(0),"reports":w.reports.len(),"local":id!=0&&w.local(0,id)})
+    }
+}
+pub fn run() {
+    let mut s = Session {
+        world: start(7, "control"),
+        saves: Default::default(),
+        undo: Default::default(),
+    };
+    let mut out = io::stdout().lock();
+    for line in io::stdin().lock().lines().map_while(Result::ok) {
+        if line == "quit" {
+            break;
+        }
+        let mut a = line.split_whitespace();
+        let id = a
+            .next()
+            .and_then(|x| x.parse().ok())
+            .filter(|&i: &usize| i < 50);
+        let cmd = a.next().unwrap_or("");
+        let arg = a.next().and_then(|x| x.parse().ok());
+        let result = match id {
+            Some(i) => s.command(i, cmd, arg, a.next().unwrap_or("")),
+            None => Err("Invalid villager"),
+        };
+        s.world.check();
+        let data = serde_json::to_vec(&s.view(id.unwrap_or(0), result)).unwrap();
+        if out
+            .write_all(&(data.len() as u32).to_le_bytes())
+            .and_then(|_| out.write_all(&data))
+            .and_then(|_| out.flush())
+            .is_err()
+        {
+            break;
+        }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn branch_and_restore() {
+        let mut s = Session {
+            world: start(7, "control"),
+            saves: Default::default(),
+            undo: Default::default(),
+        };
+        let before = s.world.hash();
+        assert!(s.command(3, "kill", None, "").is_err());
+        assert_eq!(before, s.world.hash());
+        s.command(2, "save", Some(0), "").unwrap();
+        s.command(1, "kill", None, "").unwrap();
+        assert_eq!(s.world.people[2].activity, "flee");
+        s.command(2, "step", Some(61), "").unwrap();
+        let mut reference = start(7, "witness");
+        reference.advance(61);
+        assert_eq!(s.world.hash(), reference.hash());
+        s.command(2, "back", None, "").unwrap();
+        assert_eq!(s.world.clock.now, 180 * DAY + 600);
+        assert_eq!(s.world.people[1].health, 0);
+        s.command(2, "back", None, "").unwrap();
+        assert_eq!(before, s.world.hash());
+        assert!(s.command(2, "back", None, "").is_err());
+        s.command(2, "new", Some(18), "free").unwrap();
+        s.command(2, "load", Some(0), "").unwrap();
+        assert_eq!(before, s.world.hash());
+        s.command(2, "gift", None, "").unwrap();
+        s.command(2, "shortage", None, "").unwrap();
+        assert_eq!(s.world.stock[0], 0);
+        assert!(s.command(2, "shortage", None, "").is_err());
+        s.command(2, "step", Some(43200), "").unwrap();
+        s.world.check();
+        for _ in 0..15 {
+            s.command(2, "tick", Some(16), "").unwrap();
+        }
+        assert_eq!(s.undo.len(), 12);
+        s.command(2, "load", Some(0), "").unwrap();
+        assert!(s.undo.is_empty());
+    }
+}
