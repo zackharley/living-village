@@ -123,7 +123,9 @@ impl World {
         }
     }
     pub fn toggle_door(&mut self) -> bool {
-        if matches!(self.plane.location,Location::Using{actor} if west(actor)) {
+        if self.planning.kit_user.is_some_and(west)
+            || matches!(self.plane.location,Location::Using{actor} if west(actor))
+        {
             return false;
         }
         // Reserve the chosen route until arrival, including the way round the yard.

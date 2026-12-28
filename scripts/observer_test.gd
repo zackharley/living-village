@@ -70,5 +70,20 @@ func exercise():
     s.preview.button_pressed=true
     s.draw_path()
     assert(s.route_marks.multimesh.instance_count>0)
+    for index in [10,11,12]:
+        s.scenario.select(index)
+        s.generate()
+        assert(s.tab==1 and s.plan_bar.visible and s.world.recovery.phase=="Search")
+        s.next_decision()
+        assert(s.world.time==259810)
+        s.jump(65)
+        if index==11:
+            assert(s.world.recovery.labour==1)
+        else:
+            assert(s.world.recovery.recovered==1)
+        if index==12:
+            assert(s.world.recovery.borrowed==1)
+        s.rewind()
+        assert(s.world.time==259810)
     print("Observer checks passed")
     quit()

@@ -1,3 +1,5 @@
+mod recovery;
+pub use recovery::*;
 mod plane;
 pub use plane::*;
 mod situation;
@@ -162,6 +164,8 @@ pub struct Body {
 pub struct World {
     #[serde(default)]
     pub plane: Plane,
+    #[serde(default)]
+    pub planning: Planning,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub door_closed: bool,
     pub seed: u64,
@@ -222,6 +226,7 @@ impl World {
             situations: Default::default(),
             door_closed: false,
             plane: Plane::default(),
+            planning: Planning::default(),
         };
         for i in 0..n {
             let r = |k| draw(seed, 0, i, k);
@@ -591,6 +596,9 @@ impl World {
         if self.react(i) || self.regroup(i) {
             return true;
         }
+        if self.continue_search(i, delay) {
+            return true;
+        }
         let blocked = self.work_block(i);
         let mut changed = false;
         if let Some(state) = self.situations.get_mut(&i) {
@@ -698,6 +706,9 @@ impl World {
             }
             2 => {
                 if !self.work(i) && self.people[i].job == 1 {
+                    if self.start_search(i) {
+                        return true;
+                    }
                     self.people[i].activity = "waiting for bench".into();
                 }
             }
@@ -790,7 +801,13 @@ impl World {
             return false;
         }
         if job == 1 {
-            if !self.start_plane(i) {
+            let busy = self.planning.kit_user.is_some()
+                || matches!(self.plane.location, Location::Using { .. });
+            let kit = self.at_bench(i) && self.planning.plans.get(&i).is_some_and(|p| p.kits > 0);
+            if !busy && !self.can_take_plane(i) && self.plane.holder() != Some(i) && kit {
+                self.planning.kit_user = Some(i);
+                self.planning.plans.get_mut(&i).unwrap().kits -= 1;
+            } else if busy || !self.start_plane(i) {
                 self.plane.missed += 1;
                 return false;
             }
@@ -868,6 +885,7 @@ impl World {
             },
             &[],
         );
+        self.stop_search(v, "Died during search.");
         self.drop_plane(v, cause);
         let evidence = a.filter(|_| draw(self.seed, self.clock.now, v, 71) % 100 < 42);
         self.bodies.push(Body {
@@ -920,6 +938,7 @@ impl World {
         if self.people[i].destination.is_some() || self.people[i].health == 0 {
             return;
         }
+        self.remember_tool(i);
         self.notice_plane(i);
         for k in 0..self.bodies.len() {
             let b = &self.bodies[k];
@@ -1006,6 +1025,8 @@ impl World {
         }
     }
     pub fn stage(&mut self, witness: bool) {
+        self.planning.plans.clear();
+        self.planning.sightings.clear();
         for i in self.present[1].clone() {
             if self.people[i].health > 0 {
                 self.place(i, 0)

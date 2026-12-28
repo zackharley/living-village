@@ -34,7 +34,7 @@ var dialog=ConfirmationDialog.new()
 var pointer=Label.new()
 var agents=[]
 var scene_time=0.
-var options=["control","witness","free","depart","discover","group","illness","intimidate","rumour","shut"]
+var options=["control","witness","free","depart","discover","group","illness","intimidate","rumour","shut","lost","missing","lender"]
 const GOLD=Color("f6c27e")
 const IVORY=Color("fff0d5")
 const DIM=Color("a6bcb6")
@@ -102,6 +102,7 @@ func tool_details():
     var p=world.plane
     var txt=heading("CARPENTER’S PLANE")
     txt+=tool_state()+"\nOwner    "+who(p.owner)+"\n"
+    if world.kit_user!=null:txt+="Kit in use by "+who(world.kit_user)+"\n"
     if p.found!=null:txt+="Found by    "+who(p.found)+"\n"
     txt+="\n"+heading("WORKSHOP   /   SINCE DAY 0")
     txt+="%d boards   ·   %d shifts\n%d attempts blocked by tool access\n\n"%[world.boards,p.shifts,p.missed]
@@ -274,13 +275,13 @@ func interface_setup():
     add_child(layer)
     var top=panel(layer,18,16,882,66)
     label(top,"The Living Village",18,7,225,32,26,IVORY,true)
-    label(top,"O B S E R V E R     /     M 1 6",19,38,210,18,11,GOLD)
+    label(top,"O B S E R V E R     /     M 1 7",19,38,210,18,11,GOLD)
     label(top,"Seed",250,15,48,34,14,DIM)
     seed_field=put(top,LineEdit.new(),294,15,108,35)
     seed_field.text="7"
     seed_field.max_length=18
     seed_field.text_submitted.connect(func(_x):seed_field.release_focus(); generate())
-    scenario=menu(top,["Workshop • calm","Witnessed killing","Daily life","Killer leaves","Discovery","Group witnesses","Illness","Intimidation","Rumour","Closed door"],412,15,215)
+    scenario=menu(top,["Workshop • calm","Witnessed killing","Daily life","Killer leaves","Discovery","Group witnesses","Illness","Intimidation","Rumour","Closed door","Plane at market","Plane withheld","Borrow a plane"],412,15,215)
     button(top,"New village",638,15,125,generate)
     button(top,"Overview",773,15,94,overview)
     var controls=panel(layer,18,94,500,52)
@@ -292,6 +293,12 @@ func interface_setup():
     preview=button(controls,"Route",354,9,134,draw_path)
     preview.toggle_mode=true
     preview.tooltip_text="Preview the route home or the full trip in progress"
+    plan_bar=panel(layer,18,521,624,77)
+    plan_title=label(plan_bar,"",15,8,435,24,13,GOLD)
+    plan_status=label(plan_bar,"",15,34,445,32,17,IVORY,true)
+    plan_status.clip_text=true
+    next_step=button(plan_bar,"Next",465,21,144,next_decision)
+    plan_bar.visible=false
     tool_controls=panel(layer,18,527,434,72)
     tool_caption=label(tool_controls,"",14,3,408,24,14,GOLD)
     for j in 3:
@@ -381,6 +388,7 @@ func generate():
         return
     selected=2
     request("new %d %s"%[int(seed_field.text),options[scenario.selected]])
+    if scenario.selected>=10:show_tab(1)
     locate()
 func select_person(id):
     selected=id
@@ -434,6 +442,38 @@ func who(id):
     return "Unknown" if id==null else world.cast[id][0]
 func heading(txt):
     return "[color=#efbb78]"+txt+"[/color]\n"
+var plan_bar
+var plan_title
+var plan_status
+var next_step
+func next_decision():
+    var wait_minutes=int(world.cast[selected][3])
+    if wait_minutes>0:jump(wait_minutes)
+func refresh_plan():
+    var plan=world.recovery
+    plan_bar.visible=tab==1 and plan!=null
+    if not plan_bar.visible:return
+    plan_title.text=world.person.name.to_upper()+"    /    EARN A WAGE    /    "+("FINISHED" if plan.phase=="Idle" else plan.phase.to_upper())
+    plan_status.text=plan.trace[-1][1]
+    var due=int(world.cast[selected][3])
+    next_step.disabled=due<=0
+    next_step.text="Next   +%d min"%due if due else "No turn"
+func plan_details():
+    var plan=world.recovery
+    if plan==null:return ""
+    var txt=heading("CARPENTRY   /   "+("LAST PLAN" if plan.phase=="Idle" else "ACTIVE PLAN"))
+    txt+="%d shifts restored   ·   %d loans\n%d kits bought   ·   %d day jobs\n"%[plan.recovered,plan.borrowed,plan.bought,plan.labour]
+    if plan.lead!=null:
+        txt+="Lead   "+world.places[plan.lead.site]+" via "+who(plan.lead.source)+"\n"
+    if plan.options.size():
+        txt+="\n"+heading("LAST OPTIONS")
+        for option in plan.options:txt+="%s    %d\n"%option
+    txt+="\n"+heading("PLAN HISTORY")
+    for j in range(plan.trace.size()-1,-1,-1):
+        var row=plan.trace[j]
+        txt+="[color=#a6bcb6]"+stamp(row[0])+"[/color]\n"+row[1]+"\n"
+    if plan.omitted:txt+="%d older entries expired\n"%plan.omitted
+    return txt+"\n"
 func details():
     if tab==3:return tool_details()
     var p=world.person
@@ -459,6 +499,7 @@ func details():
             text+=r.reason+"\n"
             for i in 4:text+="%s    %d\n"%[["Flee","Freeze","Call for help","Report immediately"][i],r.candidates[i]]
             text+="\n"
+        text+=plan_details()
         text+=heading("LAST ROUTINE SCORES")
         text+="Sleep %d   Eat %d   Work %d\nVisit %d   Report %d   Seek %d\n"%p.goals
         if s and s.work_reason:text+=s.work_reason+"\n"
@@ -503,6 +544,7 @@ func refresh():
     tool_controls.visible=tab==3
     tool_caption.text="Handling as "+p.name+"    /    "+tool_state()
     for j in 3:handling[j].disabled=not world.handling[j]
+    refresh_plan()
     var txt=details()
     if txt!=info.text:
         var scroll=info.get_v_scroll_bar().value

@@ -32,3 +32,7 @@ Shared outdoor routes, an indoor partition and workshop perception are available
 ## M16 • Tool experiment
 
 The [plane experiment](plane.md) links one physical object to shifts, wages, death, estate settlement and observation. M17 can test whether a carpenter who encounters an empty bench forms a short plan using only local evidence. Compare a visible dropped tool, an unseen tool in the next room and a missing tool taken to market. Keep title separate from permission and give up or replan when information goes stale.
+
+## M17 • Goal-directed work
+
+The [missing plane study](planning.md) tests local search, testimony, borrowing, temporary equipment and paid fallback work. A next experiment could give a second profession the same choices and test competition for limited work, tools and wages. Track any promised return of borrowed property separately from title.

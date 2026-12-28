@@ -68,6 +68,7 @@ impl World {
     }
 
     pub(crate) fn interrupt(&mut self, i: Id, cause: u64) {
+        self.stop_search(i, "Danger interrupted the search.");
         self.drop_plane(i, cause);
         if i == 0 {
             return;

@@ -6,7 +6,9 @@ use village::*;
 fn start(seed: u64, case: &str) -> World {
     let mut w = World::new(seed, 50);
     w.advance(180 * DAY + 600);
-    if case == "shut" {
+    if matches!(case, "missing" | "lost" | "lender") {
+        w.stage_missing_tool(case)
+    } else if case == "shut" {
         w.stage_shut_workshop();
         w.damage(Some(0), 1, 100);
     } else if case != "free" {
@@ -67,7 +69,9 @@ impl Session {
         match cmd {
             "view" => return Ok(""),
             "new"
-                if arg.is_some() && (case == "free" || case == "shut" || STUDY.contains(&case)) =>
+                if arg.is_some()
+                    && (matches!(case, "free" | "shut" | "missing" | "lost" | "lender")
+                        || STUDY.contains(&case)) =>
             {
                 *w = start(n, case);
                 return Ok("Village ready");
@@ -180,7 +184,7 @@ impl Session {
         } else {
             None
         };
-        json!({"plane":w.plane,"floor":w.floor_anchor(),
+        json!({"recovery":w.planning.plans.get(&id),"kit_user":w.planning.kit_user,"sighting":w.planning.sightings.get(&id),"plane":w.plane,"floor":w.floor_anchor(),
         "handling":[w.can_take_plane(id),w.can_set_plane(id),w.can_return_plane(id)],
         "boards":w.output[1],"home_path":home,"room":w.room(id),"closed":w.door_closed,"undo":self.undo.len(),"ok":result.is_ok(),"message":result.unwrap_or_else(|msg|msg),"seed":w.seed.to_string(),
  "time":w.clock.now,"cast":cast,"roads":w.roads,"places":w.places,"person":p,"job":JOBS[p.job],

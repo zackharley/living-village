@@ -49,7 +49,7 @@ impl Plane {
 }
 
 impl World {
-    fn at_bench(&self, i: Id) -> bool {
+    pub(crate) fn at_bench(&self, i: Id) -> bool {
         self.people.get(i).is_some_and(|p| {
             p.health > 0
                 && p.destination.is_none()
@@ -114,7 +114,19 @@ impl World {
         }
         true
     }
+    pub(crate) fn loan_plane(&mut self, from: Id, to: Id) {
+        assert!(
+            from != 0
+                && from != to
+                && self.local(from, to)
+                && self.plane.location == (Location::Carried { actor: from })
+        );
+        self.move_plane(Location::Carried { actor: to }, to, "borrowed the plane", 0)
+    }
     pub(crate) fn drop_plane(&mut self, i: Id, cause: u64) {
+        if self.planning.kit_user == Some(i) {
+            self.planning.kit_user = None
+        }
         if self.plane.holder() == Some(i) {
             self.move_plane(
                 Location::Floor {
@@ -128,6 +140,9 @@ impl World {
         }
     }
     pub(crate) fn finish_plane(&mut self, i: Id) {
+        if self.planning.kit_user == Some(i) {
+            self.planning.kit_user = None
+        }
         if self.plane.location == (Location::Using { actor: i }) {
             self.move_plane(Location::Bench, i, "finished at the bench", 0);
         }
@@ -155,6 +170,9 @@ impl World {
         }
     }
     pub(crate) fn check_plane(&self) {
+        if let Some(i) = self.planning.kit_user {
+            assert!(self.at_bench(i) && !matches!(self.plane.location, Location::Using { .. }))
+        }
         assert!(self.plane.owner < self.people.len() && self.plane.log.len() <= 16);
         if let Some(i) = self.plane.holder() {
             assert!(self.people[i].health > 0)

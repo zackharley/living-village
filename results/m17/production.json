@@ -1,0 +1,609 @@
+{
+  "mean_boards_in_seven_days": {
+    "available": 44.78,
+    "removed": 20.88,
+    "recovered": 44.78
+  },
+  "runs": [
+    {
+      "seed": 0,
+      "available": 48,
+      "removed": 30,
+      "recovered": 48
+    },
+    {
+      "seed": 1,
+      "available": 44,
+      "removed": 36,
+      "recovered": 44
+    },
+    {
+      "seed": 2,
+      "available": 46,
+      "removed": 32,
+      "recovered": 46
+    },
+    {
+      "seed": 3,
+      "available": 46,
+      "removed": 26,
+      "recovered": 46
+    },
+    {
+      "seed": 4,
+      "available": 44,
+      "removed": 30,
+      "recovered": 44
+    },
+    {
+      "seed": 5,
+      "available": 48,
+      "removed": 26,
+      "recovered": 48
+    },
+    {
+      "seed": 6,
+      "available": 42,
+      "removed": 0,
+      "recovered": 42
+    },
+    {
+      "seed": 7,
+      "available": 42,
+      "removed": 38,
+      "recovered": 42
+    },
+    {
+      "seed": 8,
+      "available": 48,
+      "removed": 6,
+      "recovered": 48
+    },
+    {
+      "seed": 9,
+      "available": 44,
+      "removed": 8,
+      "recovered": 44
+    },
+    {
+      "seed": 10,
+      "available": 42,
+      "removed": 28,
+      "recovered": 42
+    },
+    {
+      "seed": 11,
+      "available": 46,
+      "removed": 36,
+      "recovered": 46
+    },
+    {
+      "seed": 12,
+      "available": 42,
+      "removed": 0,
+      "recovered": 42
+    },
+    {
+      "seed": 13,
+      "available": 44,
+      "removed": 30,
+      "recovered": 44
+    },
+    {
+      "seed": 14,
+      "available": 42,
+      "removed": 38,
+      "recovered": 42
+    },
+    {
+      "seed": 15,
+      "available": 44,
+      "removed": 32,
+      "recovered": 44
+    },
+    {
+      "seed": 16,
+      "available": 40,
+      "removed": 28,
+      "recovered": 40
+    },
+    {
+      "seed": 17,
+      "available": 44,
+      "removed": 28,
+      "recovered": 44
+    },
+    {
+      "seed": 18,
+      "available": 48,
+      "removed": 34,
+      "recovered": 48
+    },
+    {
+      "seed": 19,
+      "available": 44,
+      "removed": 8,
+      "recovered": 44
+    },
+    {
+      "seed": 20,
+      "available": 44,
+      "removed": 34,
+      "recovered": 44
+    },
+    {
+      "seed": 21,
+      "available": 42,
+      "removed": 0,
+      "recovered": 42
+    },
+    {
+      "seed": 22,
+      "available": 42,
+      "removed": 40,
+      "recovered": 42
+    },
+    {
+      "seed": 23,
+      "available": 46,
+      "removed": 2,
+      "recovered": 46
+    },
+    {
+      "seed": 24,
+      "available": 42,
+      "removed": 28,
+      "recovered": 42
+    },
+    {
+      "seed": 25,
+      "available": 46,
+      "removed": 14,
+      "recovered": 46
+    },
+    {
+      "seed": 26,
+      "available": 44,
+      "removed": 32,
+      "recovered": 44
+    },
+    {
+      "seed": 27,
+      "available": 46,
+      "removed": 32,
+      "recovered": 46
+    },
+    {
+      "seed": 28,
+      "available": 44,
+      "removed": 34,
+      "recovered": 44
+    },
+    {
+      "seed": 29,
+      "available": 40,
+      "removed": 30,
+      "recovered": 40
+    },
+    {
+      "seed": 30,
+      "available": 42,
+      "removed": 28,
+      "recovered": 42
+    },
+    {
+      "seed": 31,
+      "available": 50,
+      "removed": 38,
+      "recovered": 50
+    },
+    {
+      "seed": 32,
+      "available": 48,
+      "removed": 28,
+      "recovered": 48
+    },
+    {
+      "seed": 33,
+      "available": 46,
+      "removed": 38,
+      "recovered": 46
+    },
+    {
+      "seed": 34,
+      "available": 38,
+      "removed": 0,
+      "recovered": 38
+    },
+    {
+      "seed": 35,
+      "available": 48,
+      "removed": 30,
+      "recovered": 48
+    },
+    {
+      "seed": 36,
+      "available": 48,
+      "removed": 30,
+      "recovered": 48
+    },
+    {
+      "seed": 37,
+      "available": 42,
+      "removed": 0,
+      "recovered": 42
+    },
+    {
+      "seed": 38,
+      "available": 44,
+      "removed": 30,
+      "recovered": 44
+    },
+    {
+      "seed": 39,
+      "available": 46,
+      "removed": 0,
+      "recovered": 46
+    },
+    {
+      "seed": 40,
+      "available": 44,
+      "removed": 30,
+      "recovered": 44
+    },
+    {
+      "seed": 41,
+      "available": 46,
+      "removed": 4,
+      "recovered": 46
+    },
+    {
+      "seed": 42,
+      "available": 42,
+      "removed": 40,
+      "recovered": 42
+    },
+    {
+      "seed": 43,
+      "available": 46,
+      "removed": 28,
+      "recovered": 46
+    },
+    {
+      "seed": 44,
+      "available": 42,
+      "removed": 26,
+      "recovered": 42
+    },
+    {
+      "seed": 45,
+      "available": 44,
+      "removed": 32,
+      "recovered": 44
+    },
+    {
+      "seed": 46,
+      "available": 46,
+      "removed": 6,
+      "recovered": 46
+    },
+    {
+      "seed": 47,
+      "available": 48,
+      "removed": 0,
+      "recovered": 48
+    },
+    {
+      "seed": 48,
+      "available": 44,
+      "removed": 0,
+      "recovered": 44
+    },
+    {
+      "seed": 49,
+      "available": 46,
+      "removed": 30,
+      "recovered": 46
+    },
+    {
+      "seed": 50,
+      "available": 42,
+      "removed": 36,
+      "recovered": 42
+    },
+    {
+      "seed": 51,
+      "available": 48,
+      "removed": 0,
+      "recovered": 48
+    },
+    {
+      "seed": 52,
+      "available": 48,
+      "removed": 16,
+      "recovered": 48
+    },
+    {
+      "seed": 53,
+      "available": 50,
+      "removed": 16,
+      "recovered": 50
+    },
+    {
+      "seed": 54,
+      "available": 46,
+      "removed": 0,
+      "recovered": 46
+    },
+    {
+      "seed": 55,
+      "available": 42,
+      "removed": 0,
+      "recovered": 42
+    },
+    {
+      "seed": 56,
+      "available": 44,
+      "removed": 34,
+      "recovered": 44
+    },
+    {
+      "seed": 57,
+      "available": 46,
+      "removed": 36,
+      "recovered": 46
+    },
+    {
+      "seed": 58,
+      "available": 46,
+      "removed": 32,
+      "recovered": 46
+    },
+    {
+      "seed": 59,
+      "available": 48,
+      "removed": 30,
+      "recovered": 48
+    },
+    {
+      "seed": 60,
+      "available": 44,
+      "removed": 28,
+      "recovered": 44
+    },
+    {
+      "seed": 61,
+      "available": 46,
+      "removed": 4,
+      "recovered": 46
+    },
+    {
+      "seed": 62,
+      "available": 44,
+      "removed": 4,
+      "recovered": 44
+    },
+    {
+      "seed": 63,
+      "available": 44,
+      "removed": 34,
+      "recovered": 44
+    },
+    {
+      "seed": 64,
+      "available": 50,
+      "removed": 0,
+      "recovered": 50
+    },
+    {
+      "seed": 65,
+      "available": 42,
+      "removed": 0,
+      "recovered": 42
+    },
+    {
+      "seed": 66,
+      "available": 48,
+      "removed": 32,
+      "recovered": 48
+    },
+    {
+      "seed": 67,
+      "available": 42,
+      "removed": 24,
+      "recovered": 42
+    },
+    {
+      "seed": 68,
+      "available": 38,
+      "removed": 0,
+      "recovered": 38
+    },
+    {
+      "seed": 69,
+      "available": 46,
+      "removed": 0,
+      "recovered": 46
+    },
+    {
+      "seed": 70,
+      "available": 50,
+      "removed": 12,
+      "recovered": 50
+    },
+    {
+      "seed": 71,
+      "available": 44,
+      "removed": 32,
+      "recovered": 44
+    },
+    {
+      "seed": 72,
+      "available": 42,
+      "removed": 0,
+      "recovered": 42
+    },
+    {
+      "seed": 73,
+      "available": 50,
+      "removed": 20,
+      "recovered": 50
+    },
+    {
+      "seed": 74,
+      "available": 42,
+      "removed": 28,
+      "recovered": 42
+    },
+    {
+      "seed": 75,
+      "available": 48,
+      "removed": 6,
+      "recovered": 48
+    },
+    {
+      "seed": 76,
+      "available": 44,
+      "removed": 26,
+      "recovered": 44
+    },
+    {
+      "seed": 77,
+      "available": 46,
+      "removed": 2,
+      "recovered": 46
+    },
+    {
+      "seed": 78,
+      "available": 48,
+      "removed": 30,
+      "recovered": 48
+    },
+    {
+      "seed": 79,
+      "available": 48,
+      "removed": 34,
+      "recovered": 48
+    },
+    {
+      "seed": 80,
+      "available": 38,
+      "removed": 36,
+      "recovered": 38
+    },
+    {
+      "seed": 81,
+      "available": 40,
+      "removed": 0,
+      "recovered": 40
+    },
+    {
+      "seed": 82,
+      "available": 46,
+      "removed": 28,
+      "recovered": 46
+    },
+    {
+      "seed": 83,
+      "available": 44,
+      "removed": 26,
+      "recovered": 44
+    },
+    {
+      "seed": 84,
+      "available": 50,
+      "removed": 10,
+      "recovered": 50
+    },
+    {
+      "seed": 85,
+      "available": 44,
+      "removed": 14,
+      "recovered": 44
+    },
+    {
+      "seed": 86,
+      "available": 44,
+      "removed": 32,
+      "recovered": 44
+    },
+    {
+      "seed": 87,
+      "available": 46,
+      "removed": 0,
+      "recovered": 46
+    },
+    {
+      "seed": 88,
+      "available": 46,
+      "removed": 0,
+      "recovered": 46
+    },
+    {
+      "seed": 89,
+      "available": 46,
+      "removed": 30,
+      "recovered": 46
+    },
+    {
+      "seed": 90,
+      "available": 44,
+      "removed": 30,
+      "recovered": 44
+    },
+    {
+      "seed": 91,
+      "available": 42,
+      "removed": 28,
+      "recovered": 42
+    },
+    {
+      "seed": 92,
+      "available": 52,
+      "removed": 12,
+      "recovered": 52
+    },
+    {
+      "seed": 93,
+      "available": 46,
+      "removed": 8,
+      "recovered": 46
+    },
+    {
+      "seed": 94,
+      "available": 46,
+      "removed": 34,
+      "recovered": 46
+    },
+    {
+      "seed": 95,
+      "available": 42,
+      "removed": 26,
+      "recovered": 42
+    },
+    {
+      "seed": 96,
+      "available": 40,
+      "removed": 30,
+      "recovered": 40
+    },
+    {
+      "seed": 97,
+      "available": 46,
+      "removed": 30,
+      "recovered": 46
+    },
+    {
+      "seed": 98,
+      "available": 42,
+      "removed": 12,
+      "recovered": 42
+    },
+    {
+      "seed": 99,
+      "available": 44,
+      "removed": 28,
+      "recovered": 44
+    }
+  ]
+}

@@ -33,15 +33,17 @@ def compare(proc, seed):
         assert end["time"] == village["time"] + 7*1440
         row[branch] = end["boards"] - village["boards"]
     assert row["available"] == row["recovered"]
-    assert row["removed"] == 0
+    if "recovery" not in village:  # Pre-M17 engines require the original plane.
+        assert row["removed"] == 0
     return row
 
 
-with subprocess.Popen(["target/release/village", "observer"], stdin=subprocess.PIPE,
-                      stdout=subprocess.PIPE) as proc:
-    rows = [compare(proc, seed) for seed in range(100)]
-    proc.stdin.write(b"quit\n")
-    proc.stdin.flush()
-averages = {k: mean(row[k] for row in rows)
-            for k in ("available", "removed", "recovered")}
-print(json.dumps({"mean_boards_in_seven_days": averages, "runs": rows}, indent=2))
+if __name__ == "__main__":
+    with subprocess.Popen(["target/release/village", "observer"], stdin=subprocess.PIPE,
+                          stdout=subprocess.PIPE) as proc:
+        rows = [compare(proc, seed) for seed in range(100)]
+        proc.stdin.write(b"quit\n")
+        proc.stdin.flush()
+    averages = {k: mean(row[k] for row in rows)
+                for k in ("available", "removed", "recovered")}
+    print(json.dumps({"mean_boards_in_seven_days": averages, "runs": rows}, indent=2))
