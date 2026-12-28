@@ -29,6 +29,11 @@ var pause_box
 var inspector
 var roster
 var info
+var diary
+var heading
+var note
+var history
+var new_game
 func position_tool():
     var loc=world.plane
     tool.rotation=Vector3.ZERO
@@ -82,15 +87,33 @@ func _ready():
         npc.dress(i)
         agents.append(npc)
     controls()
-    var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
-    if OS.has_feature("editor"):
-        path=ProjectSettings.globalize_path("res://../target/release/village").simplify_path()
     var args=OS.get_cmdline_user_args()
     var seed="7"
     var setup="control"
     for arg in args:
         if arg.begins_with("seed="):seed=arg.substr(5)
         if arg.begins_with("scenario="):setup=arg.substr(9)
+    start_village(seed,setup)
+
+func start_village(seed,setup):
+    drain()
+    pause_box.hide()
+    new_game.hide()
+    roster.clear()
+    ttl=0
+    feedback.hide()
+    yaw=.12
+    tilt=.67
+    distance=6.6
+    residue=0
+    scene_time=0
+    if child.has("stdio"):
+        exchange([0,0,0,false,"restart",int(seed)])
+        draw_field(0)
+        return
+    var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
+    if OS.has_feature("editor"):
+        path=ProjectSettings.globalize_path("res://../target/release/village").simplify_path()
     if FileAccess.file_exists(path):child=OS.execute_with_pipe(path,["field",seed,setup])
     if not child.has("stdio"):
         offline()
@@ -104,8 +127,8 @@ func controls():
     var plaque=panel(layer,22,20,270,84)
     location=label(plaque,"",16,6,238,36,25,IVORY,true)
     purse=label(plaque,"",16,43,248,26,14,GOLD)
-    var keys=panel(layer,328,654,624,47)
-    label(keys,"WASD   Walk     Shift   Run     Drag   Look     E   Nearby     Esc   Pause     F3   Inspect",12,5,600,36,14,DIM).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    var keys=panel(layer,282,654,716,47)
+    label(keys,"WASD   Walk     Shift   Run     Drag   Look     E   Nearby     J   Journal     Esc   Pause     F3   Inspect",12,5,692,36,14,DIM).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     prompt=button(layer,"",478,594,324,toggle_actions)
     feedback=label(layer,"",240,527,800,54,16,IVORY)
     feedback.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
@@ -120,8 +143,20 @@ func controls():
     menu_box.hide()
     pause_box=button(layer,"Paused    ·    Resume",514,326,252,toggle_pause)
     pause_box.hide()
+    new_game=panel(layer,416,376,448,108)
+    label(new_game,"Start over and clear this journal",18,5,408,38,18,IVORY,true)
+    button(new_game,"Village 7   ·   Plenty",16,53,200,func():start_village("7","control"))
+    button(new_game,"Village 48   ·   Scarcity",232,53,200,func():start_village("48","control"))
+    new_game.hide()
+    diary=panel(layer,22,120,670,510)
+    heading=label(diary,"",20,12,600,36,24,GOLD,true)
+    note=label(diary,"",20,54,635,50,15,DIM)
+    history=put(diary,RichTextLabel.new(),20,119,631,370)
+    history.add_theme_font_size_override("normal_font_size",16)
+    history.add_theme_color_override("default_color",IVORY)
+    diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M25    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M26    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -138,14 +173,18 @@ func details():
 
 func toggle_pause():
     if menu_box.visible:menu_box.hide()
-    elif inspector.visible:inspector.hide()
-    else:pause_box.visible=not pause_box.visible
+    elif diary.visible:
+        diary.hide()
+        inspector.hide()
+    else:
+        pause_box.visible=not pause_box.visible
+        new_game.visible=pause_box.visible
 
 func toggle_actions():
     if menu_box.visible:
         menu_box.hide()
         return
-    if pause_box.visible or inspector.visible or world.is_empty():return
+    if pause_box.visible or diary.visible or world.is_empty():return
     drain()
     if world.actions.is_empty():
         show_message("Move closer to a villager, the workshop door or a stall.")
@@ -163,7 +202,7 @@ func commit():
 func show_message(text):
     feedback.text=text
     feedback.show()
-    ttl=4
+    ttl=7
 
 func offline():
     child={}
@@ -204,7 +243,7 @@ func _exit_tree():
 func _process(dt):
     if thread.is_started() and not thread.is_alive():accept(thread.wait_to_finish())
     if world.is_empty() or not child.has("stdio"):return
-    var paused=pause_box.visible or inspector.visible or menu_box.visible
+    var paused=pause_box.visible or diary.visible or menu_box.visible
     if not paused:
         scene_time+=dt
         ttl-=dt
@@ -231,6 +270,8 @@ func draw_field(dt):
         a.perform(c[3] if i and c[4]>0 else "",c[5],scene_time,i)
         a.rotation.z=PI/2 if c[4]<=0 else 0
     position_tool()
+    feedback.visible=ttl>0 and not diary.visible and not pause_box.visible
+    prompt.visible=not world.actions.is_empty() and not diary.visible and not pause_box.visible and not menu_box.visible
     var center=agents[0].position+Vector3.UP*1.1
     camera.position=center+(V(sin(yaw),0,cos(yaw))*cos(tilt)+Vector3.UP*sin(tilt))*distance
     camera.look_at(center)
@@ -248,11 +289,8 @@ func _unhandled_input(e):
             KEY_E:toggle_actions()
             KEY_ENTER:commit()
             KEY_ESCAPE,KEY_SPACE:toggle_pause()
-            KEY_F3:
-                if not menu_box.visible and not pause_box.visible:
-                    drain()
-                    inspector.visible=not inspector.visible
-                    details()
+            KEY_F3:open_book(true)
+            KEY_J:open_book(false)
         return
     if e is InputEventMouseMotion and e.button_mask:
         yaw-=.006*e.relative.x
@@ -314,3 +352,51 @@ func ground(pos):
     var y=clampf((r-18)*.07,0,1)*(1.4*sin(pos.x*.22)+.85*cos(pos.y*.29)+.092*(r-15))
     if Rect2(-13,-4,6.25,5).has_point(pos):y=.095
     return V(pos.x,y,pos.y)
+
+func stamp(minutes):
+    return "Day %d   ·   %02d:%02d"%[int(minutes/1440)+1,int(minutes/60)%24,int(minutes)%60]
+
+func describe(s):
+    var task={"eat":"eating","no food":"could not get food","work":"working","travel":"travelling","sleep":"sleeping"}.get(s.activity,s.activity)
+    var site="market" if s.site==0 else ("workshop" if s.site==1 else "site %d"%s.site)
+    if s.destination!=null:site+=" → %d"%s.destination
+    return "%s   ·   %s\nHunger %d   Health %d   Coins %d   Bread %d   Stall stock %d"%[task,site,s.hunger,s.health,s.coins,s.bread,s.stock]
+
+func difference(row):
+    if row.minutes==0:return "Waiting for the next village minute."
+    if row.count==0:return "No difference detected in %d village minutes."%row.minutes
+    var f=row.first
+    var summary=""
+    if f["with"].activity=="no food" and f.without.activity=="eat":
+        summary="%s missed a meal. Without your action, %s ate."%[f.who,f.who]
+    if f["with"].activity=="eat" and f.without.activity=="no food":
+        summary="%s ate. Without your action, %s missed a meal."%[f.who,f.who]
+    if summary!="":summary+="\n"
+    return summary+"%d of 49 differed over %d minutes.\nFirst difference   ·   %s   ·   %s\n\nWith your action\n%s\n\nWithout it\n%s"%[row.count,row.minutes,f.who,stamp(f.at),describe(f["with"]),describe(f.without)]
+
+func records():
+    if not diary.visible:return
+    var lines=""
+    for i in world.journal.size():
+        var r=world.journal[i]
+        lines+=stamp(r.at)+"\n"+r.text+"\n"
+        if inspector.visible:
+            lines+=r.detail+"\n\nReplay of your movements without this action"
+            lines+=("   ·   tracking" if not i and world.tracking else "   ·   ended")
+            lines+="\n"+difference(r.live)+"\n\nWhat if you stayed here for a day?   ·   forecast\n"+difference(r.forecast)+"\n"
+        lines+="\n"
+    if lines=="":lines="No completed actions yet. Press E near Thomas or the bread stall."
+    if world.omitted:lines+="%d older entries omitted."%world.omitted
+    history.text=lines
+    history.scroll_to_line(0)
+
+func open_book(debug):
+    if menu_box.visible or pause_box.visible or world.is_empty():return
+    drain()
+    var close=diary.visible and inspector.visible==debug
+    diary.visible=not close
+    inspector.visible=debug and not close
+    heading.text="Consequences    /    F3" if debug else "Your journal    /    J"
+    note.text="We compare activity, location, destination, hunger and health each minute.\nThe live comparison ends at the next action or after a day." if debug else "Your last 12 actions this session. Press F3 for the simulation details.\nPress J or Escape to return to the village."
+    details()
+    records()

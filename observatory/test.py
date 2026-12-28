@@ -8,7 +8,7 @@ with sync_playwright() as p:
     page.set_default_timeout(3500)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.set_content(Path("Observatory.html").read_text())
+    page.set_content(Path("Observatory.html").read_text(), timeout=15000)
     for width in [1280, 375]:
         page.set_viewport_size({"width": width, "height": 850})
         for i in range(9):
@@ -24,6 +24,9 @@ with sync_playwright() as p:
                 assert "Edith 39" in page.inner_text("main")
                 continue
             if i == 0:
+                assert "Margaret had" in page.inner_text("main") or "She had 489 coins" in page.inner_text("main")
+                page.get_by_text("Compare both mornings").click()
+                assert "We waited" in page.inner_text("main")
                 page.locator(".tale").first.click()
                 assert "13:37" in page.inner_text("main")
                 page.locator("summary").last.click()

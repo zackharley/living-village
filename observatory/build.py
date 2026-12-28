@@ -70,6 +70,8 @@ timing = run(sys.executable, "observatory/timing.py")
 if hashlib.sha256(timing).hexdigest() != (out / "timing.sha256").read_text().strip():
     sys.exit("Review the clock story before updating timing.sha256")
 field = run(sys.executable, "observatory/field.py")
+if hashlib.sha256(field).hexdigest() != (out / "field.sha256").read_text().strip():
+    sys.exit("Review the playable stories against observatory/field.py before updating field.sha256")
 derived = {results / "field.json": field, results / "timing.json": timing, results / "interaction.json": visit, results / "audit.json": audit, results / "runs.csv": runs,
            results / "resources.csv": ("\n".join(csv_rows)+"\n").encode(),
            results / "evidence.json": json.dumps(cases, separators=(",", ":")).encode()}
@@ -105,6 +107,8 @@ report = f"""# Village Observatory · {version.upper()}
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
 ## Walking to the bread stall
+
+In village 48 we bought one of eight loaves at 10:02. Margaret had 489 coins the next morning, but the stall was empty. When we waited instead, Margaret bought the last loaf and ate. In village 7 the stall had 498 loaves. Buying one changed nobody’s routine in our day-long comparison.
 
 [Current play guide](../docs/observer.md) · [Input replay](../{results}/field.json). Walk out of the workshop, turn toward the striped awning and buy bread. The studies below preserve the earlier village rules.
 

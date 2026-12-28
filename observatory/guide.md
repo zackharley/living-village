@@ -33,3 +33,5 @@ Review the Behaviour stories and examples in docs/audit.md and template.html bef
 For the M22 player story, run `python3 observatory/interaction.py` after building the release binary. Review the timestamped actions in the generated JSON against the story before accepting a new interaction.sha256. The failed gift is a deliberate test through the local protocol. The player menu hides an unreachable recipient.
 
 For the clock comparison run `python3 observatory/timing.py` after building the release binary. Review the four responses and the clock story against the new data before updating timing.sha256. Durations are derived from synthetic elapsed intervals.
+
+For the playable sessions, run `python3 observatory/field.py` with the current release binary. Review the walk, stationary samples, transfer and both purchases against the lead story and docs/player-actions.md before changing field.sha256. The script also checks that each stationary forecast agrees with one day of continued play.

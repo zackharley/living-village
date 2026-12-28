@@ -4,9 +4,9 @@
 
 Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
 
-**M25 · Living routines** · [Controls](docs/observer.md)
+**M26 · The consequences of a purchase** · [Controls](docs/observer.md)
 
-Move with WASD, run with Shift and use E within reach. Drag to look around. F3 opens the read-only inspector. The village clock runs at a fixed 12×. The experiments below document earlier versions.
+Move with WASD, run with Shift and use E within reach. Drag to look around. J opens your journal. F3 compares the effects of your actions. Escape lets you start over in village 48, where bread is scarce. The village clock runs at a fixed 12×. The experiments below document earlier versions.
 
 **[Behaviour checks · Why did Hugh go hungry?](https://zackharley.github.io/living-village/#audit)** · [Method](docs/audit.md)
 

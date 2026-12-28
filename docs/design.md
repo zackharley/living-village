@@ -113,3 +113,9 @@ The first 180 days use the historical model. At handoff, journeys still underway
 Physical sessions use elapsed ten-minute units for needs. Preparation (2–5 village minutes) shares the existing calendar ticket. Threats can cancel it and the work transition rechecks equipment. A meal takes 8–18 minutes and a successful shift lasts 50–85 minutes followed by a short break under normal conditions. Work still settles once at shift start. The supply trips outside the market and workshop are local movement within a shift. Bundles illustrate that work and have no independent inventory. Task.tla checks cancellation and payment in an abstract single task. Rust tests exercise threats and missing equipment.
 
 Control and free sessions run the final day of warmup with these rules. Other scenarios shorten inherited timers on entry. Comparisons across releases therefore involve different starting states. The historical experiments retain their original timing.
+
+## M26 • Comparing decisions
+
+For a valid attempt, advance a copy through the same one-minute wait as the checked transition. Compare the resulting balances, custody or latch with the real outcome. Only completed changes enter the 12-entry session journal. Gift replies use templates selected from recipient state. They add no beliefs or decisions.
+
+One continuing copy follows the same movement inputs without the last action. It stops just before another action settles or after one day. Separately, two disposable copies advance one day with no movement. Both comparisons count distinct NPCs whose activity, site, destination, hunger or health differs at a minute boundary and retain the first example. Direct balances and trust are reported separately. Minute checks can miss shorter differences and do not compare every memory or pose. This is observation only. Neither replay changes the world or informs NPC decisions.

@@ -4,7 +4,149 @@ use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
 use village::*;
 
+// A wait costs exactly the same minute as the attempted action. Sample after
+// settlement, so unrelated events during that minute don't appear on a receipt.
+fn receipt(wait: &World, now: &World, verb: &str, id: usize, message: &str) -> Option<Value> {
+    let a = &wait.people[0];
+    let b = &now.people[0];
+    let (text, detail) = match verb {
+        "give" if a.coins == b.coins + 1 => {
+            let old = &wait.people[id];
+            let p = &now.people[id];
+            let reply = if old.coins == 0 {
+                "I had no coins left. Thank you."
+            } else if p.trust(0) >= 70 {
+                "I knew I could count on you."
+            } else {
+                "Thank you for the coin."
+            };
+            (
+                format!(
+                    "You gave {} one coin.  Your coins  {} → {}\n{}: “{}”",
+                    p.name, a.coins, b.coins, p.name, reply
+                ),
+                format!(
+                    "{}’s coins  {} → {}\nTrust in you  {} → {}",
+                    p.name,
+                    old.coins,
+                    p.coins,
+                    old.trust(0),
+                    p.trust(0)
+                ),
+            )
+        }
+        "bread" if b.inventory[0] == a.inventory[0] + 1 => (
+            format!(
+                "You bought one loaf.  Coins  {} → {}    Loaves  {} → {}\nAt the stall  {} → {} loaves    Price per loaf  {} → {}",
+                a.coins,
+                b.coins,
+                a.inventory[0],
+                b.inventory[0],
+                wait.stock[0],
+                now.stock[0],
+                wait.price(0),
+                now.price(0)
+            ),
+            format!("Market treasury  {} → {}", wait.treasury, now.treasury),
+        ),
+        "latch" if wait.door_closed != now.door_closed => (
+            message.into(),
+            if now.door_closed {
+                "Open → closed"
+            } else {
+                "Closed → open"
+            }
+            .into(),
+        ),
+        "take" | "put" | "bench" if wait.plane.location != now.plane.location => (
+            format!(
+                "{}. {} still owns the plane.",
+                message, now.people[now.plane.owner].name
+            ),
+            format!("{:?} → {:?}", wait.plane.location, now.plane.location),
+        ),
+        _ => return None,
+    };
+    Some(json!({"at":now.clock.now,"verb":verb,"target":id,"text":text,"detail":detail}))
+}
+
+#[derive(Default)]
+struct Differences {
+    seen: std::collections::BTreeSet<usize>,
+    first: Option<Value>,
+}
+impl Differences {
+    fn sample(&mut self, actual: &World, without: &World) {
+        for i in 1..actual.people.len() {
+            let a = &actual.people[i];
+            let b = &without.people[i];
+            if (a.site, a.destination, &a.activity, a.health, a.hunger)
+                != (b.site, b.destination, &b.activity, b.health, b.hunger)
+            {
+                self.seen.insert(i);
+                if self.first.is_none() {
+                    let state = |w: &World| {
+                        let p = &w.people[i];
+                        json!({"activity":p.activity,"site":p.site,"destination":p.destination,
+                               "health":p.health,"hunger":p.hunger,"coins":p.coins,"bread":p.inventory[0],"stock":w.stock[0],"price":w.price(0)})
+                    };
+                    self.first = Some(
+                        json!({"at":actual.clock.now,"who":a.name,"with":state(actual),"without":state(without)}),
+                    );
+                }
+            }
+        }
+    }
+    fn report(&self, minutes: u64) -> Value {
+        json!({"minutes":minutes,"count":self.seen.len(),"first":self.first})
+    }
+}
+fn forecast(mut actual: World, mut without: World) -> Value {
+    let mut diff = Differences::default();
+    for _ in 0..DAY {
+        actual.advance(1);
+        without.advance(1);
+        diff.sample(&actual, &without);
+    }
+    diff.report(DAY)
+}
+
+#[derive(Default)]
+struct Journal {
+    entries: std::collections::VecDeque<Value>,
+    omitted: u64,
+    shadow: Option<World>,
+    diff: Differences,
+}
+impl Journal {
+    fn tick(&mut self, actual: &World) {
+        let Some(other) = self.shadow.as_mut() else {
+            return;
+        };
+        other.advance(1);
+        self.diff.sample(actual, other);
+        let entry = self.entries.front_mut().unwrap();
+        let elapsed = actual.clock.now - entry["at"].as_u64().unwrap();
+        entry["live"] = self.diff.report(elapsed);
+        if elapsed >= DAY {
+            self.shadow = None;
+        }
+    }
+    fn append(&mut self, mut entry: Value, actual: &World, wait: World) {
+        self.diff = Differences::default();
+        entry["live"] = self.diff.report(0);
+        entry["forecast"] = forecast(actual.clone(), wait.clone());
+        self.shadow = Some(wait);
+        self.entries.push_front(entry);
+        if self.entries.len() > 12 {
+            self.omitted += 1;
+            self.entries.pop_back();
+        }
+    }
+}
+
 struct Field {
+    journal: Journal,
     w: World,
     frame: u64,
 }
@@ -26,14 +168,22 @@ impl Field {
             w
         };
         w.advance(0);
-        Self { w, frame: 0 }
+        Self {
+            w,
+            frame: 0,
+            journal: Journal::default(),
+        }
     }
     fn step(&mut self, n: u64, axis: [f64; 2], run: bool) {
         for _ in 0..n {
             self.w.steer(axis, run);
+            if let Some(shadow) = &mut self.journal.shadow {
+                shadow.steer(axis, run);
+            }
             self.frame += 1;
             if self.frame % 300 == 0 {
                 self.w.advance(1);
+                self.journal.tick(&self.w);
             }
         }
     }
@@ -64,7 +214,24 @@ impl Field {
         if verb == "give" && (id >= 50 || !self.w.within(self.position(id), 2.)) {
             return "Out of reach".into();
         }
-        interact(&mut self.w, verb, id).unwrap_or_else(|e| e).into()
+        if !available(&self.w, verb, id) {
+            return "That action is no longer available".into();
+        }
+        let mut wait = self.w.clone();
+        wait.advance(1);
+        if verb == "give" && !wait.within(wait.duty(id, (self.frame % 300) as f64 / 300.).0, 2.) {
+            self.w = wait;
+            self.journal.tick(&self.w);
+            return "They moved out of reach before you could give the coin".into();
+        }
+        let msg = interact(&mut self.w, verb, id).unwrap_or_else(|e| e);
+        self.journal.tick(&wait);
+        if let Some(entry) = receipt(&wait, &self.w, verb, id, msg) {
+            let text = entry["text"].as_str().unwrap().to_owned();
+            self.journal.append(entry, &self.w, wait);
+            return text;
+        }
+        msg.into()
     }
     fn view(&self, message: String) -> Value {
         let w = &self.w;
@@ -123,7 +290,7 @@ impl Field {
                 ])
             })
             .collect();
-        json!({"cast":cast,"seconds":w.clock.now*60+self.frame%300/5,"place":w.room(0),"closed":w.door_closed,"coins":p.coins,"bread":p.inventory[0],"actions":actions,"message":message,"plane":w.plane.location,"floor":w.floor_anchor(),"seed":w.seed.to_string(),"events":w.events.iter().rev().take(10).collect::<Vec<_>>()})
+        json!({"journal":self.journal.entries,"omitted":self.journal.omitted,"tracking":self.journal.shadow.is_some(),"cast":cast,"seconds":w.clock.now*60+self.frame%300/5,"place":w.room(0),"closed":w.door_closed,"coins":p.coins,"bread":p.inventory[0],"actions":actions,"message":message,"plane":w.plane.location,"floor":w.floor_anchor(),"seed":w.seed.to_string(),"events":w.events.iter().rev().take(10).collect::<Vec<_>>()})
     }
 }
 pub fn run(seed: u64, case: &str) {
@@ -134,6 +301,10 @@ pub fn run(seed: u64, case: &str) {
             break;
         }
         let message = match serde_json::from_str::<(u64, f64, f64, bool, String, usize)>(&line) {
+            Ok((0, _, _, _, verb, id @ (7 | 48))) if verb == "restart" => {
+                game = Field::new(id as u64, "control");
+                String::new()
+            }
             Ok((n, x, z, run, verb, id)) if n <= 3600 => {
                 game.step(n, [x, z], run);
                 if verb.is_empty() {
@@ -187,5 +358,44 @@ mod tests {
         assert!(a.position(0)[0] > -9.75);
         assert!(!a.w.local(0, 2));
         assert_eq!(a.w.clock.now, 180 * DAY + 601);
+    }
+}
+
+#[cfg(test)]
+mod journal_tests {
+    use super::*;
+    #[test]
+    fn gift_is_a_transfer_even_when_routines_stay_the_same() {
+        let mut g = Field::new(7, "control");
+        g.action("give", 42);
+        assert!(g.journal.entries.is_empty());
+        let mut expected = g.w.clone();
+        interact(&mut expected, "give", 1).unwrap();
+        g.action("give", 1);
+        assert_eq!(expected.hash(), g.w.hash());
+        let entry = &g.journal.entries[0];
+        assert!(entry["detail"].as_str().unwrap().contains("40 → 50"));
+        assert_eq!(entry["forecast"]["count"], 0);
+        g.step(300, [0., 0.], false);
+        g.action("give", 1);
+        assert_eq!(g.journal.entries[1]["live"]["minutes"], 2);
+        assert_eq!(g.journal.entries[0]["live"]["minutes"], 0);
+    }
+    #[test]
+    fn waiting_reproduces_the_meal_difference() {
+        let mut g = Field::new(48, "control");
+        for (n, d) in [(30, [0., 1.]), (150, [1., 0.]), (130, [0., -1.])] {
+            g.step(n, d, false);
+        }
+        g.action("bread", 3);
+        let f = &g.journal.entries[0]["forecast"];
+        assert_eq!(f["first"]["who"], "Margaret");
+        assert_eq!(f["first"]["with"]["activity"], "no food");
+        assert_eq!(f["first"]["without"]["activity"], "eat");
+        assert_eq!(f["first"]["with"]["stock"], 0);
+        g.step(DAY * 300, [0., 0.], false);
+        let r = &g.journal.entries[0];
+        assert_eq!(r["forecast"], r["live"]);
+        assert!(g.journal.shadow.is_none());
     }
 }

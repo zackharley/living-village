@@ -1,4 +1,4 @@
-# Village Observer • M25
+# Village Observer • M26
 
 Unzip the download and open **Village Observer.app**. Keep the app intact. It includes Godot and the Rust simulation for Apple Silicon and Intel Macs running macOS 11 or later. It runs offline. This development build is ad hoc signed without Apple notarization. If blocked, use System Settings → Privacy & Security → Open Anyway only if you trust the source.
 
@@ -19,3 +19,14 @@ Godot Engine license and third-party notices https://godotengine.org/license/
 ## Watching a shift
 
 Look beyond the workshop for workers leaving their station empty-handed, collecting a bundle and carrying it back. F3 shows the current task. A shift can include several trips. Thomas and William stay near the bench while working. Meals, breaks and visits also have their own poses. Some people can spend the entire opening hour in one place.
+
+## What changed?
+
+Press **J** for the last 12 completed actions this session. The journal shows the number of older entries dropped. Press **F3** for private details, including changes in trust. Scroll inside the left panel to see both outcomes.
+
+- **Replay of your movements** follows the same inputs in a second village where you waited one minute instead of acting. It ends at your next completed action or after one village day.
+- **Forecast** compares two copies in which you stay put for 24 village hours after that action or wait. Continuing to play can change the outcome.
+
+Try buying bread immediately in the starting village. Then press **Escape** and choose **Village 48**. This starts over and clears your journal. Walk straight to the striped awning, buy bread and press F3. In our replay the purchase at 10:02 left seven loaves. Margaret missed breakfast at 07:08 the next day. Timing matters.
+
+The headless input [0,0,0,false,"restart",48] restarts in village 48. Substitute 7 for the original opening. Both use the control setup.

@@ -32,6 +32,23 @@ def observe(p):
     return samples
 
 
+def compare(seed, verb, target):
+    with subprocess.Popen(["target/release/village", "field", str(seed), "control"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as p:
+        if verb == "bread":
+            for action in [(30,0,1), (150,1,0), (130,0,-1)]:
+                send(p, *action)
+        start = send(p, verb=verb, target=target)["journal"][0]
+        # Stay put for a day. Check the running comparison against the forecast.
+        for _ in range(120):
+            end = send(p, 3600)["journal"][0]
+        assert start["forecast"] == end["live"]
+        p.stdin.write(b"quit\n")
+        p.stdin.flush()
+        assert p.wait(timeout=5) == 0
+        return dict(seed=seed, **end)
+
+
 def trial():
     with subprocess.Popen(["target/release/village", "field", "7", "control"],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as p:
@@ -51,7 +68,9 @@ def trial():
         p.stdin.write(b"quit\n")
         p.stdin.flush()
         assert p.wait(timeout=5) == 0
-    return {"walk": rows, "watch": samples}
+    return {"walk": rows, "watch": samples,
+            "gift": compare(7, "give", 1), "plenty": compare(7, "bread", 1),
+            "scarce": compare(48, "bread", 3)}
 
 
 if __name__ == "__main__":

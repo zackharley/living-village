@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M26 — The consequences of a purchase
+
+- See what changed after an action. Press J for your last 12 actions, including gifts and purchases.
+- Press F3 to compare what happened with a replay that skips your action. A separate forecast shows what would happen if you stayed in place for a day.
+- Press Escape to start over in village 7 or village 48. Try buying bread in both. Read about Margaret’s breakfast in the Observatory.
+
 ## M25 — Living routines
 
 - Watch workers fetch supplies, stop for breaks and prepare for work. Meals and visits take time too.

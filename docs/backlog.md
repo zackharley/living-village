@@ -72,3 +72,7 @@ Village 7 took 310 input steps to reach the bread stall in the [recorded walk](.
 ## M25 • Who moves?
 
 In [the opening hour](../results/m25/field.json) of village 7, 30 of 49 villagers moved more than 30 cm from their opening positions within 90 real seconds. By five minutes, 31 had moved and 46 had changed activity at least once. Once-per-village-minute sampling misses short trips. Workers can overlap at the supply point. How many of the trips can a player see from the market? Test that separately from village-wide movement.
+
+## M26 • Does a purchase matter?
+
+[Three physical sessions](../results/m26/field.json) matched their stationary forecasts over 1,440 minutes each. In village 7, giving Thomas a coin or buying a loaf separately changed balances without changing any of the five tracked measures. Village 48 was selected by searching for a meal difference. Buying one of eight loaves at 10:02 left Margaret unable to eat at 07:08 the following day despite 489 coins. Only Margaret differed on the five measures. How often does this happen across an unselected sample? Would players notice a missed meal without opening F3?
