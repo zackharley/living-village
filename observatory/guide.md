@@ -18,7 +18,7 @@ In runs.csv the first branch is trust 60 or murder. Output differences subtract 
 
 ## Public site
 
-[The Observatory](https://zackharley.github.io/living-village/) serves index.html and Village-Chronicle.html from the root of gh-pages. Keep Pages set to deploy from this branch. After the freshness check passes, the publishing job copies just the two HTML files and requests a Pages build. The Observatory embeds the research library and data. Treat all included material as public. The publishing branches are m19-investigation and main. For a new release branch, replace the milestone branch in the publish condition. Check both the Observatory and Pages runs after deployment.
+[The Observatory](https://zackharley.github.io/living-village/) serves index.html and Village-Chronicle.html from the root of gh-pages. Keep Pages set to deploy from this branch. After the freshness check passes, the publishing job copies just the two HTML files and requests a Pages build. The Observatory embeds the research library and data. Treat all included material as public. Only main publishes. Milestone releases use tags on main. Check both the Observatory and Pages runs after deployment.
 
 ## Story review
 

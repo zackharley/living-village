@@ -1,0 +1,42 @@
+# The Living Village changelog
+
+Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
+
+## M19 — Investigate a village decision
+
+- Compare 100 villages and see the first time each bystander’s routine changed.
+- Replay decisions with different bread supplies, tools or job openings. The Observatory identifies cases those tests cannot explain.
+- Open [Investigate](https://zackharley.github.io/living-village/#investigate) to follow Peter, Edith or Thomas. The investigation runs in the browser. The Mac app provides the live simulation sandbox.
+- Village Observer 0.7.0 includes the current simulation and updated workshop Chronicle.
+
+## M18.5 — Village Observatory
+
+- Read the market and workshop stories, inspect individual actions and compare paired experiments in the browser.
+- Published the Observatory and Chronicle on GitHub Pages with automated freshness checks.
+- This milestone focused on the website. The included Mac download is the unchanged M18 sandbox.
+
+## M18 — A shared market
+
+- Smiths and carpenters compete for tools and paid work.
+- Trusted villagers can advance a coin for tools and receive repayment from wages.
+- Compare four market scenarios in Observer.
+
+## M17 — A missing plane
+
+- Carpenters can search, ask for leads, borrow equipment, buy replacement kits or find other work.
+- Step through decisions and replay three missing-tool scenarios.
+
+## M16 — The carpenter’s plane
+
+- Track one physical tool through use, travel, interruption and inheritance.
+- Inspect ownership, custody and production in Observer.
+
+## M15 — Routes and the workshop
+
+- Combined M14 and M15 release. Villagers travel along shared routes and use different parts of the workshop.
+- Close the partition to compare what villagers see and hear.
+
+## M13 — Village Observer
+
+- First live Godot sandbox with a local Rust simulation, villager inspection, interventions, snapshots and rewind.
+- Includes the earlier M12 work on danger and interruptions.

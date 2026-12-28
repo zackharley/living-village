@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+tag=$1
+[[ $tag =~ ^m[0-9]+(\.[0-9]+)*$ ]]
+heading="M${tag#m}"
+title=$(grep -F "## $heading — " CHANGELOG.md | cut -c4-)
+test -n "$title"
+notes=$(mktemp)
+awk -v key="$heading" '/^## /{keep=($2==key);next} keep' CHANGELOG.md > "$notes"
+test -s "$notes"
+cat >> "$notes" <<'NOTES'
+
+### Mac download
+
+Download **Village-Observer-Mac.zip**, unzip it and open Village Observer.app. The app supports Apple Silicon and Intel. It is ad hoc signed without Apple notarization. Only use macOS Privacy & Security → Open Anyway if you trust this build.
+
+To verify the download, save SHA256SUMS beside the ZIP and run `shasum -a 256 -c SHA256SUMS` in that folder.
+NOTES
+unzip -tq Village-Observer-Mac.zip
+shasum -a 256 Village-Observer-Mac.zip > SHA256SUMS
+gh release create "$tag" --verify-tag --title "$title" --notes-file "$notes" \
+  --latest="${2:-true}" Village-Observer-Mac.zip SHA256SUMS

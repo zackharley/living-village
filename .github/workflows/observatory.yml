@@ -1,6 +1,7 @@
 name: Village Observatory
 on:
   push:
+    branches: ['**']
     paths:
       - 'src/**'
       - 'examples/**'
@@ -38,7 +39,7 @@ jobs:
           test -z "$(git ls-files --others --exclude-standard results)"
   publish:
     needs: edition
-    if: github.ref == 'refs/heads/m19-investigation' || github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

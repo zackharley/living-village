@@ -1,4 +1,9 @@
 # The Living Village
+
+**[Download Village Observer for Mac](https://github.com/zackharley/living-village/releases/latest/download/Village-Observer-Mac.zip)** · [Releases](https://github.com/zackharley/living-village/releases) · [Changelog](CHANGELOG.md)
+
+Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
+
 **[M19 · Investigate the loan](https://zackharley.github.io/living-village/#investigate)** · [Replay methods and findings](docs/investigation.md)
 
 **[Open the Village Observatory](https://zackharley.github.io/living-village/)** · [Read the Chronicle](https://zackharley.github.io/living-village/Village-Chronicle.html)
@@ -8,12 +13,12 @@
 Follow a missed meal in seed 6 across two timelines. For the interactive edition choose Download raw file, then open the saved HTML in your browser.
 
 A local Rust research prototype. Start with the [M12 study](docs/m12.md), [original experiment report](docs/results.md), [design record](docs/design.md), [milestones](docs/backlog.md) or original [brief](VISION.md).
-Run the [M18 Observer sandbox](docs/observer.md), compare the [workshop cases](docs/workshop.md) or watch the [seed 7 film](docs/visual.md).
+Run the [Observer sandbox](docs/observer.md), compare the [workshop cases](docs/workshop.md) or watch the [seed 7 film](docs/visual.md).
 Compare how a [one-coin advance changes who works](docs/market.md) in the M18 market study.
 Watch a carpenter [adapt to a missing tool](docs/planning.md) in three matched scenarios.
 Read the [M16 plane experiment](docs/plane.md) to compare custody, inheritance and workshop production.
 
-## First session
+## Linux and source builds
 The download includes a Linux x86-64 build. From the extracted village directory run `./bin/village serve 7` or `./bin/village play 7`. If needed, run `chmod +x bin/village`. For a source build follow the steps below.
 Use Rust 1.85.1 or newer. Cargo needs the locked dependencies once. The release executable includes the inspector and needs no network service.
 

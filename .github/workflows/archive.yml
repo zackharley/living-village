@@ -1,0 +1,30 @@
+name: Import archived Mac builds
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/archive.yml']
+permissions:
+  contents: write
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          while read tag commit file digest; do
+            if gh release view "$tag" >/dev/null 2>&1; then continue; fi
+            git fetch --depth=1 origin "$commit"
+            git show "$commit:$file" > Village-Observer-Mac.zip
+            echo "$digest  Village-Observer-Mac.zip" | sha256sum -c -
+            scripts/publish-release "$tag" false
+          done <<'ARCHIVES'
+          m13 032dbbfd86e44bd931569f19ed4db82d71c7a6d0 Village-Observer-Mac.zip 2116071dafd749cbb121fa945a769d2dedd0c9cfca77f9c8a477099edb06d302
+          m15 e782381a88db1581f6fc71285e51d12a34045cea Village-Observer-M15-Mac.zip 2202dac188636d16ca782aa35612e5a8192a8d38041799b52c14b42cd9243d4a
+          m16 1c42c21e895129b0831e13258e30d3fbc4dae91d Village-Observer-M16-Mac.zip 172523b73cd5bd35b7a2be1747b0432ef634470e74c33bf48d35e3e6114a6b27
+          m17 a57d8663de2d2a15911e43989815b9ac33e0a882 Village-Observer-M17-Mac.zip 5ea4cdcb6c9c83780359b673797f4ab6522b63b8449fcf489e929faf6f4ebf24
+          m18 b4c6b6afe9f4476e765f0f7b54f8ab2854d70866 Village-Observer-M18-Mac.zip f34187b66d061ac671d82e3d7d533b529ac8e3cead9c4005a48b62b94fad0b1c
+          m18.5 b4c6b6afe9f4476e765f0f7b54f8ab2854d70866 Village-Observer-M18-Mac.zip f34187b66d061ac671d82e3d7d533b529ac8e3cead9c4005a48b62b94fad0b1c
+          ARCHIVES
