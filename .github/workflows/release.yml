@@ -1,22 +1,36 @@
 name: Mac milestone release
 on:
+  workflow_dispatch:
+    inputs:
+      milestone:
+        description: Existing milestone tag
+        required: true
+        type: string
+      runner:
+        description: Mac runner
+        type: choice
+        options: [macos-latest, macos-15, macos-15-intel]
   push:
     tags: ['m[0-9]*']
+env:
+  MILESTONE: ${{ inputs.milestone || github.ref_name }}
 permissions:
   contents: read
 jobs:
   mac:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          ref: refs/tags/${{ env.MILESTONE }}
           persist-credentials: false
       - name: Check release provenance
         run: |
+          [[ "$MILESTONE" =~ ^m[0-9]+(\.[0-9]+)*$ ]]
           git merge-base --is-ancestor HEAD origin/main
-          grep -F "## M${GITHUB_REF_NAME#m} — " CHANGELOG.md
+          grep -F "## M${MILESTONE#m} — " CHANGELOG.md
       - name: Install Godot 4.4.1 and macOS template
         run: |
           cd "$RUNNER_TEMP"
@@ -39,16 +53,18 @@ jobs:
           compression-level: 0
   publish:
     needs: mac
+    concurrency: publish-mac-milestone
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: refs/tags/${{ env.MILESTONE }}
           persist-credentials: false
       - uses: actions/download-artifact@v5
         with:
           name: observer-mac
-      - run: scripts/publish-release "$GITHUB_REF_NAME"
+      - run: scripts/publish-release "$MILESTONE"
         env:
           GH_TOKEN: ${{ github.token }}

@@ -9,3 +9,5 @@ Use main for integrated source and GitHub Releases for downloads. Keep feature b
 5. Check the [latest release](https://github.com/zackharley/living-village/releases/latest). Download both assets to an empty folder and run `shasum -a 256 -c SHA256SUMS`. Test on physical Macs before claiming hardware compatibility. These development builds are ad hoc signed and unnotarized.
 
 For a transient failure, rerun the failed job. For a source correction, add a patch entry and tag a new main commit. Do not commit ZIP files. For a local build on macOS, use Godot 4.4.1 with the matching export template, Rust, Xcode command line tools and a Godot executable named Godot on PATH. Run scripts/package-mac.
+
+If a Mac runner is unavailable, use Actions → Mac milestone release → Run workflow on main with the existing tag and another runner. Cancel a queued duplicate once the replacement starts.
