@@ -25,7 +25,7 @@ fi
 cd "$stage"
 if [[ $phase == all || $phase == sign ]]; then
   for file in "$helper" "$exe"; do
-    lipo -verify_arch arm64 x86_64 "$file"
+    lipo "$file" -verify_arch arm64 x86_64
   done
   codesign --force --sign - "$helper"
   codesign --force --sign - "$app"
