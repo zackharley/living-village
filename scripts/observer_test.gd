@@ -41,8 +41,17 @@ func exercise():
     s.start_village("48","control")
     assert(s.world.seed=="48" and s.world.journal.is_empty())
     for cmd in [[30,0,1],[150,1,0],[130,0,-1]]:s.exchange(cmd+[false,"",0])
-    s.exchange([0,0,0,false,"bread",3])
+    var bought=false
+    for offer in s.world.actions:
+        if offer[0]=="bread":
+            s.exchange([0,0,0,false,"bread",int(offer[1])])
+            bought=true
+            break
+    assert(bought)
     s.open_book(true)
-    assert(s.history.text.contains("Margaret") and s.history.text.contains("could not get food"))
+    assert(s.history.text.contains("You bought one loaf") and s.history.text.contains("forecast"))
+    s.roster.select(3)
+    s.details()
+    assert(s.info.text.contains("Last decision"))
     print("Observer checks passed")
     quit()

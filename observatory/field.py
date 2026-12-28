@@ -37,7 +37,8 @@ def compare(seed, verb, target):
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as p:
         if verb == "bread":
             for action in [(30,0,1), (150,1,0), (130,0,-1)]:
-                send(p, *action)
+                state = send(p, *action)
+            target = next(i for v,i,_ in state["actions"] if v=="bread")
         start = send(p, verb=verb, target=target)["journal"][0]
         # Stay put for a day. Check the running comparison against the forecast.
         for _ in range(120):

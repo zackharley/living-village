@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M28 — When should hunger interrupt work?
+
+- Prioritize immediate danger, urgent food and exhaustion before routine tasks. Sleep restores energy and ends by dawn when close. Stress recovery counts elapsed 40-minute boundaries. F3 explains the last decision. Priority.tla checks abstract preemption. The 200-village study measures the combined changes.
+- In M27, 229 villagers went two days without food. After we changed how villagers respond to urgent hunger and recover from stress, none did. Yet 1,188 people still ran into at least 20 consecutive work delays. What else could they do while the bench is occupied?
+- [Compare all editions](https://zackharley.github.io/living-village/#needs)
+
 ## M27 — Thirty days in 200 villages
 
 - Audit 9,800 neighbours using the same simulation as the Mac app. Compare the older rules, inspect individual turns and replay an outlier by village and actor.

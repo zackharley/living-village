@@ -4,9 +4,11 @@ mod recovery;
 pub use recovery::*;
 mod plane;
 pub use plane::*;
+mod needs;
 mod situation;
 pub mod space;
 mod tasks;
+pub use needs::Intent;
 use serde::{Deserialize, Serialize};
 pub use situation::*;
 use std::collections::{BTreeSet, VecDeque};
@@ -166,6 +168,8 @@ pub struct Body {
 #[derive(Clone, Serialize, Deserialize)]
 pub struct World {
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub intents: std::collections::BTreeMap<Id, Intent>,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub needs_at: std::collections::BTreeMap<Id, u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub body: Option<[f64; 2]>,
@@ -208,6 +212,7 @@ impl World {
         .collect();
         places.extend((0..houses).map(|x| format!("Cottage {}", x + 1)));
         let mut w = Self {
+            intents: Default::default(),
             needs_at: Default::default(),
             body: None,
             drop_point: None,
@@ -633,19 +638,41 @@ impl World {
             return true;
         }
         if self.react(i) || self.regroup(i) {
+            if field {
+                self.intents.entry(i).or_default().explain(
+                    t,
+                    "Safety",
+                    "Immediate",
+                    "Respond to danger",
+                    &self.people[i].activity,
+                    "A local emergency",
+                    "When safe",
+                );
+            }
             return true;
         }
-        if self.continue_search(i, delay) {
+        let interrupt = field
+            && self
+                .intents
+                .entry(i)
+                .or_default()
+                .interrupt(&self.people[i], t);
+        if interrupt {
+            self.stop_search(i, "Urgent need");
+        }
+        if !interrupt && self.continue_search(i, delay) {
             return true;
         }
         let blocked = self.work_block(i);
         let task = self.people[i].activity.as_str();
         let completing = field
+            && !interrupt
             && matches!(
                 task,
                 "preparing meal" | "gathering materials" | "looking for company"
             );
         if field
+            && !interrupt
             && arrived.is_none()
             && !escaped
             && blocked.is_none()
@@ -669,7 +696,11 @@ impl World {
             .map(|(_, end)| ((end - t) as i32 * (100 - self.people[i].traits[8]) / DAY as i32))
             .unwrap_or(0);
         let p = &mut self.people[i];
-        if (arrived.is_none() && !completing) || escaped || (p.plan == 2 && blocked.is_some()) {
+        if interrupt
+            || (arrived.is_none() && !completing)
+            || escaped
+            || (p.plan == 2 && blocked.is_some())
+        {
             p.beliefs
                 .retain(|m| t - m.at < DAY * (7 + m.confidence as u64));
             if !field && !escaped && arrived.is_none() {
@@ -685,12 +716,20 @@ impl World {
                     .iter()
                     .any(|x| x.0 == i && x.1 == m.victim && x.2 == m.suspect)
             });
+            let cause = m.map_or(0, |x| x.cause);
             p.goals = p.evaluate(t % DAY / 60, reported, noise);
             p.goals[4] -= intimidation;
-            let a = (0..6)
-                .filter(|&a| a != 2 || blocked.is_none())
-                .max_by_key(|&k| p.goals[k])
-                .unwrap();
+            let a = if field {
+                self.intents
+                    .entry(i)
+                    .or_default()
+                    .choose(p, t, blocked.is_some())
+            } else {
+                (0..6)
+                    .filter(|&a| a != 2 || blocked.is_none())
+                    .max_by_key(|&k| p.goals[k])
+                    .unwrap()
+            };
             p.streak = if p.plan == a { p.streak + 1 } else { 1 };
             p.longest = p.longest.max(p.streak);
             p.plan = a;
@@ -721,7 +760,6 @@ impl World {
                     }
                 }
             };
-            let cause = m.map_or(0, |x| x.cause);
             if changed || intimidation > 0 || a >= 4 || (cause != 0 && p.last == 0) {
                 let last = p.last;
                 let e = self.record(
@@ -747,9 +785,19 @@ impl World {
         }
         ACTIONS[a].clone_into(&mut self.people[i].activity);
         match a {
-            0 => self.people[i].fatigue = 0,
+            0 => {
+                if !field {
+                    self.people[i].fatigue = 0
+                }
+            }
             1 => {
                 if self.people[i].inventory[0] == 0 {
+                    if field && self.people[i].site == 0 {
+                        let price = self.price(0);
+                        let mind = self.intents.entry(i).or_default();
+                        mind.price = price;
+                        mind.retry_food = if self.stock[0] == 0 { t + 60 } else { t };
+                    }
                     self.buy(i, 0);
                 }
                 let p = &mut self.people[i];

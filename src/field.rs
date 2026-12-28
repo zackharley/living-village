@@ -278,7 +278,10 @@ impl Field {
                     self.w.duty(i, (self.frame % 300) as f64 / 300.).1,
                     a.health,
                     JOBS[a.job],
-                    a.destination.is_some()
+                    a.destination.is_some(),
+                    w.intents.get(&i),
+                    a.hunger,
+                    a.fatigue
                 ])
             })
             .collect();
@@ -374,17 +377,15 @@ mod journal_tests {
         assert_eq!(g.journal.entries[0]["live"]["minutes"], 0);
     }
     #[test]
-    fn waiting_reproduces_the_meal_difference() {
+    fn waiting_reproduces_purchase_forecast() {
         let mut g = Field::new(48, "control");
         for (n, d) in [(30, [0., 1.]), (150, [1., 0.]), (130, [0., -1.])] {
             g.step(n, d, false);
         }
-        g.action("bread", 3);
-        let f = &g.journal.entries[0]["forecast"];
-        assert_eq!(f["first"]["who"], "Margaret");
-        assert_eq!(f["first"]["with"]["activity"], "no food");
-        assert_eq!(f["first"]["without"]["activity"], "eat");
-        assert_eq!(f["first"]["with"]["stock"], 0);
+        let price = g.w.price(0);
+        let count = g.w.people[0].inventory[0];
+        g.action("bread", price as usize);
+        assert_eq!(g.w.people[0].inventory[0], count + 1);
         g.step(DAY * 300, [0., 0.], false);
         let r = &g.journal.entries[0];
         assert_eq!(r["forecast"], r["live"]);

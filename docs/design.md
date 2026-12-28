@@ -123,3 +123,7 @@ One continuing copy follows the same movement inputs without the last action. It
 ## M27 • Behaviour review
 
 Godot and the offline routine audit share the playable constructor. The audit steps the calendar directly with a stationary player. It records counters per person, streams single-person replays on demand and publishes up to 24 selected turns per triggered screen with omitted counts. See [the review](routines.md). The historical simulation remains available for comparison. No change to NPC choices or critical contracts.
+
+## M28 • When should hunger interrupt work?
+
+Prioritize immediate danger, urgent food and exhaustion before routine tasks. Sleep restores energy and ends by dawn when close. Stress recovery counts elapsed 40-minute boundaries. F3 explains the last decision. Priority.tla checks abstract preemption. The 200-village study measures the combined changes.

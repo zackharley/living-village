@@ -1,0 +1,4 @@
+{
+  "title": "When should hunger interrupt work?",
+  "review": "In M27, 229 villagers went two days without food. After we changed how villagers respond to urgent hunger and recover from stress, none did. Yet 1,188 people still ran into at least 20 consecutive work delays. What else could they do while the bench is occupied?"
+}

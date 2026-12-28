@@ -8,7 +8,7 @@ impl World {
             "eat" => 8 + j % 11,
             "no food" | "waiting for bench" | "waiting for work" => 6 + j % 10,
             "work" | "market labour" => 50 + j % 36,
-            "sleep" => 150 + j % 100,
+            "sleep" => self.rest_minutes(i),
             "report" => 4 + j % 6,
             _ => 12 + j % 19,
         }
@@ -26,9 +26,11 @@ impl World {
         self.needs_at.insert(i, last + units * 10);
         let p = &mut self.people[i];
         p.hunger = (p.hunger + units as i32).min(150);
-        p.fatigue = (p.fatigue + units as i32).min(150);
+        let rate = if p.activity == "sleep" { -3 } else { 1 };
+        p.fatigue = (p.fatigue + rate * units as i32).clamp(0, 150);
+        let recovery = ((last + units * 10) / 40 - last / 40) as i32;
         for x in &mut p.emotions {
-            *x = (*x - units as i32 / 4).max(0);
+            *x = (*x - recovery).max(0);
         }
     }
     pub(crate) fn prepare(&mut self, i: Id, a: usize) -> bool {
@@ -47,9 +49,8 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
-    // M27 diagnostic. When fixing the rounding bug, require equal scores here.
     #[test]
-    fn short_updates_can_keep_a_hungry_worker_from_choosing_food() {
+    fn short_updates_preserve_recovery() {
         let mut w = World::new(7, 50);
         w.enable_field();
         w.people[1].emotions[4] = 83;
@@ -65,9 +66,9 @@ mod tests {
         let a = &w.people[1];
         let b = &split.people[1];
         assert_eq!((a.hunger, b.hunger), (150, 150));
-        assert_eq!((a.emotions[4], b.emotions[4]), (82, 83));
+        assert_eq!((a.emotions[4], b.emotions[4]), (82, 82));
         assert!(a.evaluate(12, false, 0)[1] > 300);
-        assert_eq!(b.evaluate(12, false, 0)[1], 0);
+        assert_eq!(b.evaluate(12, false, 0), a.evaluate(12, false, 0));
     }
 
     fn prepared() -> World {

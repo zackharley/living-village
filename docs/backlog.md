@@ -80,3 +80,7 @@ In [the opening hour](../results/m25/field.json) of village 7, 30 of 49 villager
 ## M27 • The carpenter’s day
 
 [200 paired villages](routines.md) produced 229 two-day gaps between meals in the current game, all among carpenters. First test stress recovery over split updates and food choice after receiving wages. Then investigate repeated work delays and fatigue during sleep separately. Track effects against M27 before combining changes.
+
+## M28 • When should hunger interrupt work?
+
+In M27, 229 villagers went two days without food. After we changed how villagers respond to urgent hunger and recover from stress, none did. Yet 1,188 people still ran into at least 20 consecutive work delays. What else could they do while the bench is occupied?

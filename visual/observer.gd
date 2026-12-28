@@ -146,7 +146,7 @@ func controls():
     new_game=panel(layer,416,376,448,108)
     label(new_game,"Start over and clear this journal",18,5,408,38,18,IVORY,true)
     button(new_game,"Village 7   ·   Plenty",16,53,200,func():start_village("7","control"))
-    button(new_game,"Village 48   ·   Scarcity",232,53,200,func():start_village("48","control"))
+    button(new_game,"Village 48   ·   Market",232,53,200,func():start_village("48","control"))
     new_game.hide()
     diary=panel(layer,22,120,670,510)
     heading=label(diary,"",20,12,600,36,24,GOLD,true)
@@ -156,7 +156,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M27    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M28    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -166,7 +166,11 @@ func controls():
 func details():
     if not inspector.visible:return
     var c=world.cast[roster.selected]
-    var lines="%s   ·   %s\nPosition   %.1f, %.1f    ·    Health   %d\nSeed %s   ·   %d fps\n\nRecent events (last 10)\n"%[c[5],c[3],c[1],c[2],c[4],world.seed,Engine.get_frames_per_second()]
+    var lines="%s   ·   %s\nPosition   %.1f, %.1f    ·    Health   %d\nSeed %s   ·   %d fps\n"%[c[5],c[3],c[1],c[2],c[4],world.seed,Engine.get_frames_per_second()]
+    if c[7]!=null and c[7].need!="":
+        var m=c[7]
+        lines+="\nHunger %d   ·   Fatigue %d\nLast decision   %s\n%s   ·   %s\nGoal   %s\nPlan   %s\nWhy   %s\nReview   %s\n"%[c[8],c[9],stamp(m.at),m.need,m.urgency,m.goal,m.strategy,m.reason,m.review]
+    lines+="\nRecent events (last 10)\n"
     for event in world.events:
         lines+="\n%02d:%02d   %s   ·   %s"%[int(event.at/60)%24,int(event.at)%60,world.cast[event.actor][0],event.kind]
     info.text=lines

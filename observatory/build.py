@@ -83,6 +83,16 @@ derived = {results / "routines.json": routines, results / "people.csv": people,
            results / "resources.csv": ("\n".join(csv_rows)+"\n").encode(),
            results / "evidence.json": json.dumps(cases, separators=(",", ":")).encode()}
 
+editions = []
+for n in range(27,int(version[1:])+1):
+    folder=Path(f"results/m{n}")
+    def content(key):
+        path=folder/key
+        return derived[path] if path in derived else path.read_bytes()
+    stats=json.loads(content("routines.json"))["current"]
+    agnes=next(r for r in csv.DictReader(content("people.csv").decode().splitlines()) if r["model"]=="current" and r["seed"]=="53" and r["id"]=="33")
+    review=json.loads((folder/"review.json").read_text()) if n>27 else {}
+    editions.append(dict(version=f"M{n}",metrics=stats["metrics"],agnes=agnes,**review))
 summary = []
 for case, title in [("trust", "Normal market"), ("buffer", "Bread reserve"), ("murder", "Witnessed murder")]:
     group = [int(r["ever_activity"]) for r in rows if r["case"] == case and r["hour"] == "720"]
@@ -113,13 +123,21 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
-## Why did Agnes go six days without a meal?
+## {editions[-1]["title"]}
+
+{editions[-1]["review"]}
+
+[Compare the milestones](https://zackharley.github.io/living-village/#needs)
+
+{table(["Edition","Two days without eating","20 consecutive work delays","12 hours asleep per day"], [[v["version"], *[v["metrics"][k]["people"] for k in ("longest_fast","max_retries","sleep")]] for v in editions])}
+
+## M27 baseline
 
 [Explore the 200 villages](https://zackharley.github.io/living-village/#routines) · [Read the review](../docs/routines.md) · [Individual records](../{results}/people.csv) · [Examples](../{results}/routines.json) · [Purchases](../{results}/purchases.json)
 
 All 229 villagers with a meal gap of at least two days were carpenters. In village 53, Agnes finally earned two coins but kept trying to work. Her stress prevented her from choosing a meal for hours even though she could afford bread.
 
-## Walking to the bread stall
+## M26 · Walking to the bread stall
 
 In village 48 we bought one of eight loaves at 10:02. Margaret had 489 coins the next morning, but the stall was empty. When we waited instead, Margaret bought the last loaf and ate. In village 7 the stall had 498 loaves. Buying one changed nobody’s routine in our day-long comparison.
 
@@ -175,7 +193,8 @@ files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | set(de
 for p in files:
     report += f"- [{p.parent.name} · {p.name}](../{p})\n"
 art = "<svg " + book.decode().split("<svg ",1)[1].split("</svg>",1)[0] + "</svg>"
-payload = dict(routines=json.loads(routines), purchases=json.loads(purchases), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
+payload = dict(editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+               routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})
 html = (out / "template.html").read_text().replace("/*DATA*/",json.dumps(payload, ensure_ascii=False, separators=(",",":")).replace("<",r"\u003c"))
