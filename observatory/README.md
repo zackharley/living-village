@@ -1,0 +1,67 @@
+# Village Observatory · M18.5
+
+[Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## When the stall runs out · Seed 6
+
+Margaret’s trust in the smith changes from 59 to 60. At 60 she lends one coin. Follow the last change in bread stock before the first matched sale and failed purchase, then compare the same villager’s next three turns. Times use village days and a 24-hour clock.
+
+| Branch | Day · time | Villager | Action | Loaves | Coins | Hunger |
+| --- | --- | --- | --- | --- | --- | --- |
+| Advance | 180 · 23:52 | John 38 · smith | Bought bread for 3 and ate | 1 → 0 | 236 → 233 | 126 → 0 |
+| Advance | 181 · 00:12 | Peter 22 · fisher | No food · stall empty | 0 → 0 | 220 → 220 | 126 → 144 |
+| Advance | 181 · 02:56 | Peter 22 · fisher | To Cottage 7 · sleep | 0 → 0 | 220 → 220 | 144 → 150 |
+| Advance | 181 · 03:04 | Peter 22 · fisher | sleep | 0 → 0 | 220 → 220 | 150 → 150 |
+| Advance | 181 · 06:09 | Peter 22 · fisher | To Tavern · visit | 0 → 0 | 220 → 220 | 150 → 150 |
+| Refusal | 180 · 23:52 | John 38 · smith | Bought bread for 3 and ate | 2 → 1 | 236 → 233 | 126 → 0 |
+| Refusal | 181 · 00:12 | Peter 22 · fisher | Bought bread for 3 and ate | 1 → 0 | 220 → 217 | 126 → 0 |
+| Refusal | 181 · 02:56 | Peter 22 · fisher | To Cottage 7 · sleep | 0 → 0 | 217 → 217 | 0 → 18 |
+| Refusal | 181 · 03:04 | Peter 22 · fisher | sleep | 0 → 0 | 217 → 217 | 18 → 18 |
+| Refusal | 181 · 06:09 | Peter 22 · fisher | To Market · eat | 0 → 0 | 217 → 217 | 18 → 36 |
+
+## How far did changes spread?
+
+| Comparison | Mean | Median | Maximum |
+| --- | --- | --- | --- |
+| Normal market | 7.9 | 5.0 | 46 |
+| Bread reserve | 3.99 | 4.0 | 11 |
+| Witnessed murder | 28.71 | 27.0 | 48 |
+
+Each count covers distinct bystanders whose activity, destination or location differed at least once across 720 hourly samples. The trust comparisons exclude the player, lender and both applicants (46 bystanders). The murder comparison excludes the player and victim (48). The reserve raises market stock to at least 150 before each hour, changing both availability and prices. These are controlled scenarios. Timing differences count and do not establish lasting hardship.
+
+[All samples at 1 hour and 1, 7 and 30 days](../results/m18.5/runs.csv) · [How to reproduce](guide.md)
+
+## Research library
+
+- [Acceptance gates](../docs/backlog.md)
+- [M0 review and decision record](../docs/design.md)
+- [M12 • The first minute in the workshop](../docs/m12.md)
+- [M18 • Two workers and one market](../docs/market.md)
+- [Village Observer • M18](../docs/observer.md)
+- [M16 • One carpenter’s plane](../docs/plane.md)
+- [M17 • How much work can the village recover?](../docs/planning.md)
+- [What changed after Thomas died?](../docs/results.md)
+- [The Living Village • The Carpenter’s Apprentice](../docs/visual.md)
+- [Workshop experiment • M14 and M15](../docs/workshop.md)
+
+## Data by milestone
+
+- [m12 · bench.txt](../results/m12/bench.txt)
+- [m12 · models.txt](../results/m12/models.txt)
+- [m12 · outcomes.jsonl](../results/m12/outcomes.jsonl)
+- [m12 · seed7.jsonl](../results/m12/seed7.jsonl)
+- [m12 · study.jsonl.gz](../results/m12/study.jsonl.gz)
+- [m12 · summary.jsonl](../results/m12/summary.jsonl)
+- [m12 · sweep.jsonl.gz](../results/m12/sweep.jsonl.gz)
+- [m12 · trace.jsonl](../results/m12/trace.jsonl)
+- [m15 · responses.json](../results/m15/responses.json)
+- [m16 · production.json](../results/m16/production.json)
+- [m16 · responses.json](../results/m16/responses.json)
+- [m17 · planning.json](../results/m17/planning.json)
+- [m17 · production.json](../results/m17/production.json)
+- [m17 · responses.json](../results/m17/responses.json)
+- [m18 · market.json](../results/m18/market.json)
+- [m18 · plane.json](../results/m18/plane.json)
+- [m18 · planning.json](../results/m18/planning.json)
+- [m18 · workshop.json](../results/m18/workshop.json)
+- [m18.5 · runs.csv](../results/m18.5/runs.csv)

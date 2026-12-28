@@ -40,3 +40,7 @@ The [missing plane study](planning.md) tests local search, testimony, borrowing,
 ## M18 • Shared market
 
 The [market experiment](market.md) connects smiths and carpenters through shared stock, paid work and individual wage advances. Open questions include who posts jobs, how payroll should handle a disputed debt and how often credit forms outside staged encounters. The inherited production table still associates tools with the reeve. Test a supply chain linking iron and wood to toolmaking before assigning real economic significance to the observed replenishment rate.
+
+## M18.5 • Reading the experiments
+
+The Observatory includes the original story viewer, a paired market ledger, 100-seed results and research downloads. Future studies should preserve the exact interventions and identify what was observed versus inferred. See the [publishing guide](../observatory/guide.md).

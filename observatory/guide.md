@@ -1,0 +1,17 @@
+# Publishing a village study
+
+Read [the current report](README.md) on GitHub. For the interactive edition, download [Observatory.html](../Observatory.html) and open it locally. No web service, AI or account is needed after download. All data, styles, scripts and the seed 7 Chronicle are embedded. The Library includes raw research notes and downloadable study files.
+
+## Updating an edition
+
+1. Add a new study under `docs/` and data under `results/m<number>/`. Use a distinctive name for any new CSV. During milestone changes update `observatory/milestone` to the new results folder name, preserving old results. The library includes each top-level Markdown note and every direct file in milestone folders. Keep large binary assets elsewhere.
+2. Run `python3 observatory/build.py` from the root with Rust, Cargo and Python 3.10+. The script builds the checked-out engine, regenerates the Chronicle and comparisons, and produces both reading formats. The checked-in Linux binary is not used. The market, plane and workshop studies are historical snapshots. Run the individual study scripts described in their notes for new editions.
+3. Review the Markdown table, add the generated files with the source changes and run `scripts/verify` with TLA_JAR set. It checks the edition against a fresh build. Run `python3 observatory/test.py` and `python3 scripts/chronicle.py Village-Chronicle.html` with Playwright and /usr/bin/chromium for browser checks. Commit the edition together. Git history retains prior interactive editions.
+
+## Reading the evidence
+
+`examples/observatory.rs` compares 100 villages of 50 people at day 180, 10:00. Each pair runs 30 days. The trust intervention clones the staged M18 credit queue, changing Margaret's trust from 59 to 60. The buffer pair adds a bread floor of 150 at the start of each hour. The murder pair compares witnessed killing with a calm workshop. The player stays idle.
+
+The viewer records scheduled turns in seeds 6 and 7 for both credit pairs. Travel rows show the origin and intended destination. Hunger is the engine's numeric need, with higher values indicating greater hunger. Stock is communal. Coins are personal. The initial staging and hourly reserve additions happen outside turns. Row labels summarize observed state changes. Decisions in this viewer are observations, with no claim that an actor knew the alternate outcome. The embedded Chronicle separately covers the original seed 7 scenarios with bounded event history.
+
+In runs.csv the first branch is trust 60 or murder. Output differences subtract the other branch. The ever columns count distinct bystanders with differences in activity (including site and destination), coins, hunger or personal bread inventory. Either combines activity and money. Hurt and dead exclude Thomas and the player. Aware counts other residents retaining a belief about Thomas. Reports counts retained filings. Board totals cover only elapsed experiment time. The folder name identifies the edition.

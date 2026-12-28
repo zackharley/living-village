@@ -1,4 +1,9 @@
 # The Living Village
+
+**[Read the Village Observatory](observatory/README.md)** · [Interactive offline edition](Observatory.html) · [Study and publishing guide](observatory/guide.md)
+
+Follow a missed meal in seed 6 across two timelines. For the interactive edition choose Download raw file, then open the saved HTML in your browser.
+
 A local Rust research prototype. Start with the [M12 study](docs/m12.md), [original experiment report](docs/results.md), [design record](docs/design.md), [milestones](docs/backlog.md) or original [brief](VISION.md).
 Run the [M18 Observer sandbox](docs/observer.md), compare the [workshop cases](docs/workshop.md) or watch the [seed 7 film](docs/visual.md).
 Compare how a [one-coin advance changes who works](docs/market.md) in the M18 market study.
