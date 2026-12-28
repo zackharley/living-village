@@ -27,3 +27,5 @@ Lead with a person's problem, the choice they faced and the result. Distinguish 
 Write for someone meeting these villagers for the first time. Introduce each person by role. When two people could be “he”, “she” or “they”, name the person doing the action. Use the same name throughout a scene. Distinguish a journey from a delay and a decision from its outcome. Read each version on its own, including the event summaries, before publishing.
 
 The investigation.sha256 check covers the evidence for villages 6 and 69. Review the examples and counts in the stories, tests and docs/investigation.md before accepting changed observations.
+
+Review the Behaviour stories and examples in docs/audit.md and template.html before accepting changed audit.sha256. Run cargo run --locked --release --example audit to inspect the proposed JSON.

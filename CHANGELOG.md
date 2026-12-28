@@ -2,6 +2,11 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M20 — Behaviour checks
+
+- Follow Hugh’s three failed attempts to buy bread and Edith’s wait for the carpenter’s plane in [Behaviour](https://zackharley.github.io/living-village/#audit).
+- Automated checks examine 400 week-long runs on GitHub. Review examples are bundled with the Observatory. The Mac sandbox retains the M19 controls.
+
 ## M19 — Investigate a village decision
 
 - Compare 100 villages and see the first time each bystander’s routine changed.

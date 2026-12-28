@@ -275,7 +275,7 @@ func interface_setup():
     add_child(layer)
     var top=panel(layer,18,16,882,66)
     label(top,"The Living Village",18,7,225,32,26,IVORY,true)
-    label(top,"O B S E R V E R     /     M 1 9",19,38,210,18,11,GOLD)
+    label(top,"O B S E R V E R     /     M 2 0",19,38,210,18,11,GOLD)
     label(top,"Seed",250,15,48,34,14,DIM)
     seed_field=put(top,LineEdit.new(),294,15,108,35)
     seed_field.text="7"

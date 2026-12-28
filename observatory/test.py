@@ -11,8 +11,12 @@ with sync_playwright() as p:
     page.set_content(Path("Observatory.html").read_text())
     for width in [1280, 375]:
         page.set_viewport_size({"width": width, "height": 850})
-        for i in range(6):
+        for i in range(7):
             page.locator("nav button").nth(i).click()
+            if i == 6:
+                assert "Hugh 46" in page.inner_text("main")
+                assert "Edith 39" in page.inner_text("main")
+                continue
             if i == 0:
                 page.locator(".tale").first.click()
                 assert "13:37" in page.inner_text("main")

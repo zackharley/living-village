@@ -156,12 +156,22 @@ function investigate(){
  change()
 }
 
+function audit(){
+ const a=D.audit
+ const when=m=>'Day '+(180+Math.floor(m/1440))+' · '+[Math.floor(m/60)%24,m%60].map(n=>String(n).padStart(2,'0')).join(':')
+ main.innerHTML=head('Behaviour','Why did Hugh go hungry in a full market?')+
+ '<p>Hugh the carpenter tried to buy bread three times. Even on his first visit, the stall had 472 loaves. Hugh needed one coin and had none. By his third visit, almost a day later, he still had no money. Could Hugh have earned a coin between meals?</p>'+
+ '<p>We checked '+a.turns.toLocaleString('en-US')+' turns in '+a.runs+' week-long runs. We found no one working while the rules blocked work or missing a meal with bread in hand or within budget at the stall. We also looked for repeated setbacks. Each count below is a stretch of trouble, not a count of people or proven bugs.</p>'+
+ '<p>We ran the same 100 villages four ways. We staged a calm workshop, a murder, a chance to borrow money for tools, or a market where we removed bread before every turn. Hugh lived in the calm version of village 0.</p>'+
+ table(['Three failures','Calm','Murder','Loan opportunity','Bread removed'],a.flags.map(g=>[g.kind,...['control','witness','credit','empty'].map(k=>g.by_scenario[k]||0)]))+
+ a.flags.slice().reverse().map(g=>'<h2>'+g.kind+' · '+g.episodes+'</h2><p>'+(g.kind==='missed meals'?'Three attempts without eating in between. Other activities can come between attempts.':'Three turns in a row waiting for work at the same place. Edith found Agnes using the plane twice, then Peter.')+' Longer runs count once. Showing one example from each of the first three villages flagged.</p>'+g.examples.map(e=>'<h3>'+esc(e.name)+' · '+esc(e.job)+' · village '+e.seed+' · '+esc(e.scenario)+'</h3>'+table(['When','Where','Action','Coins','Loaves for sale','Price','Plane user'],e.turns.map(t=>[when(t.minute),t.site,t.action,t.coins,t.stock,t.price,t.plane.kind==='Using'?t.holder:'—']))).join('')).join('')
+}
 function show(i){
- history.replaceState(null,"",i===5?"#investigate":"#")
+ history.replaceState(null,"",i===5?"#investigate":i===6?"#audit":"#")
  main.oninput=null;document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',i===j))
- ;[story,ledger,compare,()=>{main.innerHTML='<iframe title="Seed 7 Chronicle"></iframe>';$('iframe').srcdoc=new TextDecoder().decode(Uint8Array.from(atob(D.book),c=>c.charCodeAt(0)))},library,investigate][i]()
+ ;[story,ledger,compare,()=>{main.innerHTML='<iframe title="Seed 7 Chronicle"></iframe>';$('iframe').srcdoc=new TextDecoder().decode(Uint8Array.from(atob(D.book),c=>c.charCodeAt(0)))},library,investigate,audit][i]()
  scrollTo(0,0)
 }
-;['Stories','Action log','Comparisons','Workshop','Library','Investigate'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>show(i);$('nav').append(b)})
-show(location.hash==="#investigate"?5:0)
+;['Stories','Action log','Comparisons','Workshop','Library','Investigate','Behaviour'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>show(i);$('nav').append(b)})
+show(location.hash==="#investigate"?5:location.hash==="#audit"?6:0)
 </script></html>

@@ -73,3 +73,7 @@ The [reading room](../observatory/README.md) compares scheduled turns and hourly
 ## M19 • Investigating individual decisions
 
 The [investigation](investigation.md) replays isolated turns from cloned worlds. Observations stay outside the game state. Each replay verifies the unmodified turn against the original. A bounded 30-day log for one pair at a time produces one record per bystander. No change to the scheduler, actor knowledge, wages or production rules was required.
+
+## M20 • Behaviour checks
+
+The [audit](audit.md) reads scheduled turns outside the engine, even when the narrative log omits a routine action. Suspicious streaks are review material. Impossible outcomes fail verification. Each actor retains at most three observations per detector.

@@ -4,6 +4,8 @@
 
 Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
 
+**[Behaviour checks · Why did Hugh go hungry?](https://zackharley.github.io/living-village/#audit)** · [Method](docs/audit.md)
+
 **[M19 · Investigate the loan](https://zackharley.github.io/living-village/#investigate)** · [Replay methods and findings](docs/investigation.md)
 
 **[Open the Village Observatory](https://zackharley.github.io/living-village/)** · [Read the Chronicle](https://zackharley.github.io/living-village/Village-Chronicle.html)

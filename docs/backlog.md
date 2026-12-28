@@ -48,3 +48,7 @@ The Observatory includes the original story viewer, a paired market ledger, 100-
 ## M19 • First differences
 
 The [replay study](investigation.md) tests immediate causes against paired alternatives. Investigate workshop occupancy and distinguish price from availability next. Add input requirements for production before treating current demand for tools as evidence about indirect dependencies.
+
+## M20 • Behaviour checks
+
+[Review Hugh and Edith](audit.md). Across 1,659,988 turns we found 6,722 meal episodes (4,900 in the forced shortage) and 1,911 work delays. Neither outcome check failed. Investigate income opportunities between failed meals.
