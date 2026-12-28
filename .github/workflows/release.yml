@@ -9,7 +9,7 @@ on:
       runner:
         description: Mac runner
         type: choice
-        options: [macos-latest, macos-15, macos-15-intel]
+        options: [macos-15-intel, macos-latest, macos-15]
   push:
     tags: ['m[0-9]*']
 env:
@@ -18,7 +18,7 @@ permissions:
   contents: read
 jobs:
   mac:
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
@@ -44,8 +44,31 @@ jobs:
           mkdir -p "$dest"
           unzip -p Godot_v4.4.1-stable_export_templates.tpz templates/macos.zip > "$dest/macos.zip"
           echo "$RUNNER_TEMP/Godot.app/Contents/MacOS" >> "$GITHUB_PATH"
-      - name: Build, sign and smoke test both executables
-        run: scripts/package-mac
+      - name: Prepare packaging script from workflow revision
+        run: |
+          git show "$GITHUB_SHA:scripts/package-mac" > scripts/ci-package
+          cat > scripts/run-phase <<'SH'
+          set -eo pipefail
+          bash scripts/ci-package "$1" "$RUNNER_TEMP/package" 2>&1 | tee "$RUNNER_TEMP/$1.log" || {
+            tail -10 "$RUNNER_TEMP/$1.log" | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          }
+          SH
+      - name: Compile universal simulation
+        timeout-minutes: 10
+        run: bash scripts/run-phase compile
+      - name: Export Godot project
+        timeout-minutes: 4
+        run: bash scripts/run-phase export
+      - name: Sign and verify both binaries
+        timeout-minutes: 2
+        run: bash scripts/run-phase sign
+      - name: Replay Chronicle and launch app
+        timeout-minutes: 2
+        run: bash scripts/run-phase launch
+      - name: Test packaged Observer and create ZIP
+        timeout-minutes: 2
+        run: bash scripts/run-phase test
       - uses: actions/upload-artifact@v5
         with:
           name: observer-mac
