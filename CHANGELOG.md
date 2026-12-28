@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M22 — Within reach
+
+- Click a villager to approach and give one coin. Press **E** for nearby actions, including opening the workshop door and buying bread at market.
+- Carry, drop and return the carpenter’s plane when it is available. Taking it leaves ownership unchanged.
+- Check the [recorded workshop visit](https://zackharley.github.io/living-village/#reach) to see how a closed door prevented a gift. Actions take one village minute and can fail if circumstances change.
+
 ## M21 — Walk to market
 
 - Start as the traveller in a blue coat and gold hood. Press **W** to leave the workshop for the market. Villagers continue their routines during the trip.

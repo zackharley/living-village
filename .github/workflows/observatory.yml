@@ -35,6 +35,7 @@ jobs:
             results/m*/resources.csv
             results/m*/evidence.json
             results/m*/audit.json
+            results/m*/interaction.json
       - name: Check published files
         run: |
           git diff --exit-code --stat

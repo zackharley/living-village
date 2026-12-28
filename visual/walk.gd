@@ -49,7 +49,7 @@ func setup(scene):
     nearby.mouse_filter=Control.MOUSE_FILTER_IGNORE
 
 func cycle(direction):
-    if game.world.person.destination!=null:return
+    if destination.disabled:return
     var i=posmod(destination.selected+direction,destination.item_count)
     if i==origin:i=posmod(i+direction,destination.item_count)
     destination.select(i)
@@ -71,7 +71,9 @@ func depart():
 func refresh():
     var w=game.world
     var p=w.person
+    game.reach.refresh()
     var walking=p.destination!=null
+    var locked=game.reach.card.visible or game.reach.busy()
     if destination.item_count==0:
         for name_of_site in w.places:destination.add_item(name_of_site)
     if origin!=int(p.site):
@@ -82,9 +84,10 @@ func refresh():
     clock_label.text=game.stamp(w.time)+("   ·   Paused" if not game.speed else "")
     place.text="To "+w.places[p.destination] if walking else w.places[origin]
     pause_button.text="Pause" if game.speed else "Resume"
-    destination.disabled=walking
-    leave.disabled=walking
-    walk.disabled=walking or p.health<=0
+    destination.disabled=walking or locked
+    pause_button.disabled=locked
+    leave.disabled=walking or locked
+    walk.disabled=walking or locked or p.health<=0
     progress.visible=walking
     if walking:
         walk.text="%d min left"%w.cast[0][3]
@@ -97,6 +100,7 @@ func frame():
     var w=game.world
     nearby.visible=false
     marker.visible=false
+    if game.reach.busy() or game.reach.card.visible:return
     if w.person.destination!=null:
         progress.value=100*(1-(w.cast[0][3]-game.fraction)/maxf(total,1))
         return
@@ -116,7 +120,7 @@ func frame():
         var dist=pos.distance_to(get_viewport().get_mouse_position())
         if dist<best:
             best=dist
-            nearby.text=game.who(id)
+            nearby.text=game.who(id)+"   ·   Click to interact"
             nearby.position=pos-Vector2(115,54)
             nearby.visible=true
 

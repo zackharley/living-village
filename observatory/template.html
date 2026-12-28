@@ -45,7 +45,7 @@ const tales=[
 function story(){
  main.innerHTML='<div class="cover"><div><small>Stories from a simulated village</small><h1>One village, two ways a day can unfold</h1><p>What does a loan to a smith have to do with a fisherman’s supper? We replayed the same day in a village of 50 people to see how one decision affected the neighbours.</p></div>'+D.art+'</div>'+
  '<div class="shelf">'+tales.map(([tag,title,desc],i)=>'<button class="tale" onclick="readTale('+i+')"><small>0'+(i+1)+' &nbsp; / &nbsp; '+tag+'</small><span>'+title+'</span>'+desc+'<b>Read the story →</b></button>').join('')+'</div>'+
- '<button class="go" onclick="show(5)">Investigate the last loaf · Follow Peter and 45 neighbours →</button><p class="key">The first two stories follow the same market day. The third takes place in a separate village. Each is a retelling of recorded actions. Open the evidence under a story to check what happened.</p><p><b>Walk to market in M21</b> · <a href="https://github.com/zackharley/living-village/releases/tag/m21">Mac release</a> · In the workshop, press W to follow the road to market. Press F3 after arrival to see what the villagers did while you walked.</p>'
+ '<button class="go" onclick="show(5)">Investigate the last loaf · Follow Peter and 45 neighbours →</button><p class="key">The first two stories follow the same market day. The third takes place in a separate village. Each is a retelling of recorded actions. Open the evidence under a story to check what happened.</p><button class="go" onclick="show(7)">M22 · Why could I give Thomas a coin but not William? →</button>'
 }
 function readTale(i){
  if(i===2){show(3);return}
@@ -166,12 +166,20 @@ function audit(){
  table(['Three failures','Calm','Murder','Loan opportunity','Bread removed'],a.flags.map(g=>[g.kind,...['control','witness','credit','empty'].map(k=>g.by_scenario[k]||0)]))+
  a.flags.slice().reverse().map(g=>'<h2>'+g.kind+' · '+g.episodes+'</h2><p>'+(g.kind==='missed meals'?'Three attempts without eating in between. Other activities can come between attempts.':'Three turns in a row waiting for work at the same place. Edith found Agnes using the plane twice, then Peter.')+' Longer runs count once. Showing one example from each of the first three villages flagged.</p>'+g.examples.map(e=>'<h3>'+esc(e.name)+' · '+esc(e.job)+' · village '+e.seed+' · '+esc(e.scenario)+'</h3>'+table(['When','Where','Action','Coins','Loaves for sale','Price','Plane user'],e.turns.map(t=>[when(t.minute),t.site,t.action,t.coins,t.stock,t.price,t.plane.kind==='Using'?t.holder:'—']))).join('')).join('')
 }
+function visit(){
+ const steps=['Enter the workshop','Give Thomas one coin','Close the stockroom door','Try to give William a coin','Open the door again','Leave for market','Reach the stall','Buy one loaf']
+ main.innerHTML=head('Within reach','A door between two carpenters')+
+ '<p>You enter the workshop carrying seven coins and two loaves. Thomas is working at the bench. William is in the stockroom. With the door open, you can reach both men.</p>'+
+ '<p>You give Thomas one coin, then shut the door. You still have six coins, but William is now beyond reach. The game removes William from the list of people you can approach. We sent the gift request directly to the simulation to check that the rule held. William received nothing. The clock stayed at 10:02.</p>'+
+ table(['Time','Action','Can reach William','Coins left','Loaves held'],D.visit.map((r,i)=>[r.time,steps[i],r.nearby.includes('William')?'Yes':'No',r.coins,r.bread]))+
+ '<p>When you open the door, William is within reach again. You leave for market instead. Eighteen minutes later you arrive and spend one coin on a loaf.</p><p>We chose these actions in village 7 to test the rules. The simulation determined who was within reach and whether each action succeeded. <a href="https://github.com/zackharley/living-village/releases/tag/m22">Try the Mac app</a> and press E in the workshop.</p>'
+}
 function show(i){
- history.replaceState(null,"",i===5?"#investigate":i===6?"#audit":"#")
+ history.replaceState(null,"",i===5?"#investigate":i===6?"#audit":i===7?"#reach":"#")
  main.oninput=null;document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',i===j))
- ;[story,ledger,compare,()=>{main.innerHTML='<iframe title="Seed 7 Chronicle"></iframe>';$('iframe').srcdoc=new TextDecoder().decode(Uint8Array.from(atob(D.book),c=>c.charCodeAt(0)))},library,investigate,audit][i]()
+ ;[story,ledger,compare,()=>{main.innerHTML='<iframe title="Seed 7 Chronicle"></iframe>';$('iframe').srcdoc=new TextDecoder().decode(Uint8Array.from(atob(D.book),c=>c.charCodeAt(0)))},library,investigate,audit,visit][i]()
  scrollTo(0,0)
 }
-;['Stories','Action log','Comparisons','Workshop','Library','Investigate','Behaviour'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>show(i);$('nav').append(b)})
-show(location.hash==="#investigate"?5:location.hash==="#audit"?6:0)
+;['Stories','Action log','Comparisons','Workshop','Library','Investigate','Behaviour','Within reach'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>show(i);$('nav').append(b)})
+show(location.hash==="#investigate"?5:location.hash==="#audit"?6:location.hash==="#reach"?7:0)
 </script></html>

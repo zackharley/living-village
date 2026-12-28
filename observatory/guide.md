@@ -29,3 +29,5 @@ Write for someone meeting these villagers for the first time. Introduce each per
 The investigation.sha256 check covers the evidence for villages 6 and 69. Review the examples and counts in the stories, tests and docs/investigation.md before accepting changed observations.
 
 Review the Behaviour stories and examples in docs/audit.md and template.html before accepting changed audit.sha256. Run cargo run --locked --release --example audit to inspect the proposed JSON.
+
+For the M22 player story, run `python3 observatory/interaction.py` after building the release binary. Review the timestamped actions in the generated JSON against the story before accepting a new interaction.sha256. The failed gift is a deliberate test through the local protocol. The player menu hides an unreachable recipient.

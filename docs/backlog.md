@@ -56,3 +56,7 @@ The [replay study](investigation.md) tests immediate causes against paired alter
 ## M21 • Walk through the village
 
 [Walk to market](observer.md) and inspect the same village after arrival. Seed 7 takes 18 village minutes from the workshop to market. Open questions include turning around on a road, passing another traveller, camera obstruction and how to approach people for conversation. M22 should prioritize local interactions.
+
+## M22 • Local actions
+
+In the [seed 7 replay](../results/m22/interaction.json), closing the partition at 10:02 prevented a gift to William. Reopening restored contact. The player spent two coins in 22 village minutes, giving one to Thomas and buying one loaf. What information should people share when approached, and how should a villager respond when someone takes a tool?

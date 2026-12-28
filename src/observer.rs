@@ -18,6 +18,63 @@ fn start(seed: u64, case: &str) -> World {
     }
     w
 }
+// A player selects a particular person, tool position, door state or quoted price.
+// Recheck the same offer after the approach, before applying the world transition.
+fn available(w: &World, verb: &str, target: usize) -> bool {
+    let p = &w.people[0];
+    if p.health <= 0 || p.destination.is_some() {
+        return false;
+    }
+    match verb {
+        "give" => target > 0 && target < w.people.len() && w.local(0, target) && p.coins > 0,
+        "bread" => {
+            p.site == 0 && w.stock[0] > 0 && w.price(0) as usize == target && p.coins >= w.price(0)
+        }
+        "latch" => p.site == 1 && target == usize::from(w.door_closed),
+        "take" => {
+            w.can_take_plane(0)
+                && match w.plane.location {
+                    Location::Bench => target == 0,
+                    Location::Floor { station, .. } => target == station + 1,
+                    _ => false,
+                }
+        }
+        "put" => w.can_set_plane(0),
+        "bench" => w.can_return_plane(0),
+        _ => false,
+    }
+}
+
+fn interact(w: &mut World, verb: &str, target: usize) -> Result<&'static str, &'static str> {
+    if !available(w, verb, target) {
+        return Err("That action is no longer available");
+    }
+    w.advance(1);
+    if !available(w, verb, target) {
+        return Ok(match verb {
+            "give" => "They left before you could give the coin",
+            "bread" => "The offer changed. Check the stall again",
+            _ => "The tool is no longer available here",
+        });
+    }
+    Ok(match verb {
+        "give" if w.transfer(0, target, false) => "Gave one coin",
+        "bread" if w.buy(0, 0) => "Bought one loaf",
+        "latch" if w.toggle_door() => {
+            if w.door_closed {
+                "Closed the workshop door"
+            } else {
+                "Opened the workshop door"
+            }
+        }
+        "latch" => "The passage is in use. Try again later",
+        "take" if w.pick_plane(0) => "Picked up the plane",
+        "put" if w.set_plane(0, false) => "Set the plane down",
+        "bench" if w.set_plane(0, true) => "Returned the plane to the bench",
+        _ => "Could not complete the action",
+    })
+}
+
 struct Session {
     world: World,
     arrival: Option<u64>,
@@ -136,6 +193,7 @@ impl Session {
                 w.events.back_mut().unwrap().site = 0;
                 return Ok("Market bread lost • private stores remain");
             }
+            "interact" if id == 0 && arg.is_some() => return interact(w, case, n as usize),
             "walk" => {
                 if id != 0
                     || n >= w.places.len() as u64
@@ -302,6 +360,66 @@ mod tests {
         assert!(w.door_closed && w.situations[&2].noise.is_some());
         assert!(!w.toggle_door());
         w.advance(DAY);
+        w.check();
+    }
+    #[test]
+    fn interactions_require_presence_and_recheck_before_payment() {
+        let mut w = start(7, "control");
+        let before = w.hash();
+        for (verb, id) in [
+            ("give", 0),
+            ("give", 500),
+            ("give", 3),
+            ("bread", 1),
+            ("take", 0),
+            ("bench", 0),
+            ("latch", 1),
+        ] {
+            assert!(interact(&mut w, verb, id).is_err());
+            assert_eq!(before, w.hash());
+        }
+        let balance = w.people[0].coins;
+        let thomas = w.people[1].coins;
+        interact(&mut w, "give", 1).unwrap();
+        assert_eq!(w.people[0].coins, balance - 1);
+        assert_eq!(w.people[1].coins, thomas + 1);
+        assert!(w.local(0, 2));
+        interact(&mut w, "latch", 0).unwrap();
+        assert!(!w.local(0, 2));
+        assert!(interact(&mut w, "give", 2).is_err());
+        w.clock.cancel(1);
+        w.people[1].plan = 0;
+        w.people[1].fatigue = 150;
+        w.people[1].hunger = 0;
+        w.clock.add(w.clock.now + 1, 1);
+        let mut reference = w.clone();
+        reference.advance(1);
+        assert!(!reference.local(0, 1));
+        interact(&mut w, "give", 1).unwrap();
+        assert_eq!(w.hash(), reference.hash());
+    }
+    #[test]
+    fn plane_custody_and_market_purchase() {
+        let mut w = start(7, "control");
+        w.advance(386);
+        let owner = w.plane.owner;
+        interact(&mut w, "take", 0).unwrap();
+        assert_eq!(w.plane.holder(), Some(0));
+        interact(&mut w, "put", 0).unwrap();
+        assert!(interact(&mut w, "take", 0).is_err());
+        interact(&mut w, "take", 1).unwrap();
+        interact(&mut w, "bench", 0).unwrap();
+        assert_eq!(w.plane.location, Location::Bench);
+        assert_eq!(owner, w.plane.owner);
+        w.player("go 0");
+        assert!(interact(&mut w, "latch", 0).is_err());
+        let price = w.price(0);
+        let coins = w.people[0].coins;
+        let bread = w.people[0].inventory[0];
+        assert!(interact(&mut w, "bread", 99).is_err());
+        interact(&mut w, "bread", price as usize).unwrap();
+        assert_eq!(w.people[0].coins, coins - price);
+        assert_eq!(w.people[0].inventory[0], bread + 1);
         w.check();
     }
     #[test]

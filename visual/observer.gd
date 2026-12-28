@@ -6,6 +6,7 @@ var world={}
 var selected=2
 var observer_layer
 var walking_mode=false
+var reach=preload("res://reach.gd").new()
 var walk_ui=preload("res://walk.gd").new()
 var speed=0
 var fraction=0.0
@@ -171,6 +172,9 @@ func _ready():
     interface_setup()
     add_child(walk_ui)
     walk_ui.setup(self)
+    add_child(reach)
+    reach.layer=2
+    reach.setup(self)
     var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
     if OS.has_feature("editor"):
         path=ProjectSettings.globalize_path("res://../target/release/village").simplify_path()
@@ -184,12 +188,15 @@ func _ready():
     update_scene(0)
 
 func switch_mode():
-    if walking_mode and world.person.destination!=null:return
+    if walking_mode and (world.person.destination!=null or reach.busy()):return
+    reach.close()
+    reach.remaining=0
     seed_field.release_focus()
     pause()
     walking_mode=not walking_mode
     observer_layer.visible=not walking_mode
     walk_ui.visible=walking_mode
+    reach.visible=walking_mode
     dragging=false
     fraction=0
     selected=0 if walking_mode else 2
@@ -308,7 +315,7 @@ func interface_setup():
     button(layer,"F3   ·   Play",783,94,117,switch_mode)
     var top=panel(layer,18,16,882,66)
     label(top,"The Living Village",18,7,225,32,26,IVORY,true)
-    label(top,"O B S E R V E R     /     M 2 1",19,38,210,18,11,GOLD)
+    label(top,"O B S E R V E R     /     M 2 2",19,38,210,18,11,GOLD)
     label(top,"Seed",250,15,48,34,14,DIM)
     seed_field=put(top,LineEdit.new(),294,15,108,35)
     seed_field.text="7"
@@ -657,7 +664,7 @@ func update_scene(dt):
         var c=world.cast[i]
         a.visible=c[5]
         if not a.visible:continue
-        var pos=position_at(i)
+        var pos=reach.position_now() if i==0 and reach.busy() else position_at(i)
         if c[2]==null and c[1]==1 and i<3:a.face=[-1.8,.6,1.25][i]
         a.rotation.z=0
         a.pose(pos,scene_time,dt if a.last.distance_to(pos)<.85 else 0)
@@ -665,7 +672,7 @@ func update_scene(dt):
             a.rotation.z=PI/2
             a.position.y+=.23
     position_tool()
-    if tracking:target=position_at(selected)
+    if tracking:target=agents[selected].position
     if track_tool:target=tool.global_position-Vector3.UP*1.10
     var right=V(cos(yaw),0,-sin(yaw))
     var forward=V(sin(yaw),0,cos(yaw))
@@ -689,6 +696,12 @@ func update_scene(dt):
     pointer.position=screen-Vector2(pointer.size.x*.5,30)
 func _process(dt):
     if world.is_empty():return
+    if walking_mode:
+        var interacting=reach.busy()
+        reach.advance(dt)
+        if interacting:
+            update_scene(dt)
+            return
     if speed:
         fraction+=dt*speed
         if fraction>=1:
@@ -713,6 +726,15 @@ func _unhandled_input(e):
     if world.is_empty() or dialog.visible:return
     if seed_field.has_focus() and e is InputEventKey:return
     if e is InputEventKey and e.pressed and not e.echo:
+        if walking_mode:
+            if reach.busy():return
+            if reach.card.visible:
+                if e.keycode in [KEY_ESCAPE,KEY_E]:reach.close()
+                elif e.keycode==KEY_ENTER:reach.commit()
+                return
+            if e.keycode==KEY_E:
+                reach.open()
+                return
         if e.keycode==KEY_F3:
             switch_mode()
             return
@@ -735,7 +757,8 @@ func _unhandled_input(e):
             dragging=e.pressed
             if dragging:dragged=0
             elif dragged<5 and e.button_index==MOUSE_BUTTON_LEFT:
-                if walking_mode:walk_ui.click_road(e.position)
+                if walking_mode:
+                    if not reach.click(e.position):walk_ui.click_road(e.position)
                 else:pick(e.position)
     if e is InputEventMouseMotion and dragging and e.button_mask:
         dragged+=e.relative.length()
