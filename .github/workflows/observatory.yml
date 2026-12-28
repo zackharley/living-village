@@ -1,0 +1,35 @@
+name: Village Observatory
+on:
+  push:
+    paths:
+      - 'src/**'
+      - 'examples/**'
+      - 'docs/**'
+      - 'results/**'
+      - 'observatory/**'
+      - 'Cargo.*'
+      - '*.html'
+      - '.github/workflows/observatory.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  edition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 observatory/build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Village-Observatory
+          path: |
+            Observatory.html
+            Village-Chronicle.html
+            results/m*/runs.csv
+      - name: Check published files
+        run: |
+          git diff --exit-code --stat
+          test -z "$(git ls-files --others --exclude-standard results)"
