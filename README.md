@@ -1,4 +1,5 @@
 # The Living Village
+**[Open the Village Observatory](https://zackharley.github.io/living-village/)** · [Read the Chronicle](https://zackharley.github.io/living-village/Village-Chronicle.html)
 
 **[Read the Village Observatory](observatory/README.md)** · [Interactive offline edition](Observatory.html) · [Study and publishing guide](observatory/guide.md)
 
