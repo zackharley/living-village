@@ -4,6 +4,11 @@ use super::*;
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Intent {
+    pub ask_after: u64,
+    pub give_after: u64,
+    pub social: String,
+    pub requests: u64,
+    pub help: u64,
     pub quoted: u64,
     pub budget: i64,
     pub meal_due: u64,

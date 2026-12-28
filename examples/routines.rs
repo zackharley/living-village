@@ -8,6 +8,8 @@ struct Record {
     id: usize,
     job: usize,
     turns: u64,
+    requests: i64,
+    help: i64,
     reserves: u64,
     paid_market: u64,
     replans: u64,
@@ -155,6 +157,8 @@ fn run(seed: u64, physical: bool, trace: Option<usize>) -> Vec<Record> {
             seed,
             id,
             job: p.job,
+            requests: -w.intents.get(&id).map_or(0, |m| m.requests as i64),
+            help: -w.intents.get(&id).map_or(0, |m| m.help as i64),
             prior_replans: w.intents.get(&id).map_or(0, |m| m.replans),
             cash_start: p.coins,
             ..Default::default()
@@ -195,6 +199,10 @@ fn run(seed: u64, physical: bool, trace: Option<usize>) -> Vec<Record> {
         let p = &w.people[r.id];
         r.interval(p, SPAN);
         r.replans = w.intents.get(&r.id).map_or(0, |m| m.replans) - r.prior_replans;
+        if let Some(m) = w.intents.get(&r.id) {
+            r.requests += m.requests as i64;
+            r.help += m.help as i64;
+        }
         r.cash_end = p.coins;
         assert_eq!(
             r.sleep + r.work + r.visit + r.travel + r.waiting + r.other,

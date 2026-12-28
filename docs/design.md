@@ -135,3 +135,7 @@ Reconsider work after three failures. Check shared openings on arrival, pay at m
 ## M30 • Does buying bread early help everyone?
 
 Plan for the next meal using private inventory, hunger and a six-hour price memory. Save towards the expected cost or pack one spare loaf. Recheck the actual price on arrival and keep enough cash for another loaf. Reserve.tla checks a bounded purchase.
+
+## M31 • Who will share their last loaf?
+
+Let obligation, affection, loyalty, empathy and personal need shape local requests and refusals. Preserve stronger commitments when relationship memory fills. Risk tolerance changes how early people buy reserves. Share.tla and Ties.tla model consent, conservation and bounded retention.

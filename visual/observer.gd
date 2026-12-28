@@ -156,7 +156,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M30    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M31    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -172,6 +172,7 @@ func details():
         lines+="\nHunger %d   ·   Fatigue %d\nLast decision   %s\n%s   ·   %s\nGoal   %s\nPlan   %s\nWhy   %s\nReview   %s\n"%[c[8],c[9],stamp(m.at),m.need,m.urgency,m.goal,m.strategy,m.reason,m.review]
     if c[7]!=null and c[7].previous!="":lines+="Last work change   "+c[7].previous+"\n"
     if c[7]!=null and c[7].budget>0:lines+="Meal estimate   "+stamp(c[7].meal_due)+"\nBudget   %d coins   ·   Packed %d loaves\n"%[c[7].budget,c[7].stored]
+    if c[7]!=null and c[7].social!="":lines+="Last request or gift   "+c[7].social+"\n"
     lines+="\nRecent events (last 10)\n"
     for event in world.events:
         lines+="\n%02d:%02d   %s   ·   %s"%[int(event.at/60)%24,int(event.at)%60,world.cast[event.actor][0],event.kind]

@@ -7,6 +7,7 @@ pub use plane::*;
 mod needs;
 mod reserve;
 mod situation;
+mod solidarity;
 pub mod space;
 mod strategy;
 mod tasks;
@@ -88,6 +89,8 @@ pub struct Memory {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Person {
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub remember_duties: bool,
     pub name: String,
     pub age: u8,
     pub home: Id,
@@ -120,7 +123,19 @@ impl Person {
             return &mut self.ties[k];
         }
         if self.ties.len() >= 24 {
-            self.ties.remove(0);
+            // Prefer the oldest uncommitted acquaintance. Historical studies
+            // keep their original insertion-order eviction.
+            let forget = if self.remember_duties {
+                self.ties
+                    .iter()
+                    .enumerate()
+                    .min_by_key(|(_, link)| link.obligation)
+                    .unwrap()
+                    .0
+            } else {
+                0
+            };
+            self.ties.remove(forget);
         }
         self.ties.push(Tie {
             other: j,
@@ -270,6 +285,7 @@ impl World {
                 ),
             };
             let mut p = Person {
+                remember_duties: false,
                 name,
                 age: 16 + (r(3) % 52) as u8,
                 home,
@@ -653,6 +669,9 @@ impl World {
                 );
             }
             return true;
+        }
+        if field {
+            self.ask_food(i);
         }
         let interrupt = field
             && self

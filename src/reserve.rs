@@ -11,7 +11,7 @@ impl Intent {
         self.saving = p.inventory[0] == 0 && p.coins < self.budget && self.meal_due <= t + 480;
         self.provision = p.inventory[0] == 0
             && p.coins >= 2 * self.budget
-            && self.meal_due <= t + 360
+            && self.meal_due <= t + 300 + (100 - p.traits[8]) as u64 * 2
             && t >= self.retry_food
             && p.hunger < 75;
     }

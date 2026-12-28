@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M31 — Who will share their last loaf?
+
+- Let obligation, affection, loyalty, empathy and personal need shape local requests and refusals. Preserve stronger commitments when relationship memory fills. Risk tolerance changes how early people buy reserves. Share.tla and Ties.tla model consent, conservation and bounded retention.
+- In 200 villages, 126 people made 594 requests for bread. Only four requests ended in a gift. Trust helps someone decide whom to ask. The neighbour also needs bread to spare and a reason to give it up.
+- [Compare all editions](https://zackharley.github.io/living-village/#needs)
+
 ## M30 — Does buying bread early help everyone?
 
 - Plan for the next meal using private inventory, hunger and a six-hour price memory. Save towards the expected cost or pack one spare loaf. Recheck the actual price on arrival and keep enough cash for another loaf. Reserve.tla checks a bounded purchase.

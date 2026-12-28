@@ -106,6 +106,9 @@ impl World {
     /// Share the playable opening and its warmup with offline behaviour audits.
     pub fn playable(seed: u64, control: bool) -> Self {
         let mut w = World::new(seed, 50);
+        for p in &mut w.people {
+            p.remember_duties = true;
+        }
         w.advance(179 * DAY + 600);
         w.enable_field();
         w.advance(DAY);

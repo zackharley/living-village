@@ -325,6 +325,9 @@ fn free([x, z]: Point, closed: bool) -> bool {
 
 impl World {
     pub fn enable_field(&mut self) {
+        for p in &mut self.people {
+            p.remember_duties = true;
+        }
         // Retain the seeded history but start trips still in flight on metre-based routes.
         for i in 1..self.people.len() {
             self.needs_at.insert(i, self.clock.now);

@@ -1,0 +1,369 @@
+{
+  "flags": [
+    {
+      "by_scenario": {
+        "control": 842,
+        "credit": 72,
+        "empty": 708,
+        "witness": 289
+      },
+      "episodes": 1911,
+      "examples": [
+        {
+          "id": 39,
+          "job": "carpenter",
+          "name": "Edith 39",
+          "scenario": "control",
+          "seed": 0,
+          "turns": [
+            {
+              "action": "waiting for bench",
+              "block": null,
+              "coins": 5,
+              "holder": "Agnes 41",
+              "hunger": 18,
+              "kit_user": null,
+              "minute": 2022,
+              "plane": {
+                "actor": 41,
+                "kind": "Using"
+              },
+              "price": 1,
+              "site": "Workshop",
+              "stock": 449
+            },
+            {
+              "action": "waiting for bench",
+              "block": null,
+              "coins": 5,
+              "holder": "Agnes 41",
+              "hunger": 36,
+              "kit_user": null,
+              "minute": 2195,
+              "plane": {
+                "actor": 41,
+                "kind": "Using"
+              },
+              "price": 1,
+              "site": "Workshop",
+              "stock": 470
+            },
+            {
+              "action": "waiting for bench",
+              "block": null,
+              "coins": 5,
+              "holder": "Peter 37",
+              "hunger": 54,
+              "kit_user": null,
+              "minute": 2377,
+              "plane": {
+                "actor": 37,
+                "kind": "Using"
+              },
+              "price": 1,
+              "site": "Workshop",
+              "stock": 500
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "job": "carpenter",
+          "name": "Hugh 45",
+          "scenario": "control",
+          "seed": 1,
+          "turns": [
+            {
+              "action": "waiting for bench",
+              "block": null,
+              "coins": 0,
+              "holder": "Thomas",
+              "hunger": 18,
+              "kit_user": null,
+              "minute": 653,
+              "plane": {
+                "actor": 1,
+                "kind": "Using"
+              },
+              "price": 1,
+              "site": "Workshop",
+              "stock": 434
+            },
+            {
+              "action": "waiting for bench",
+              "block": null,
+              "coins": 0,
+              "holder": "Agnes 37",
+              "hunger": 36,
+              "kit_user": null,
+              "minute": 836,
+              "plane": {
+                "actor": 37,
+                "kind": "Using"
+              },
+              "price": 1,
+              "site": "Workshop",
+              "stock": 466
+            },
+            {
+              "action": "waiting for bench",
+              "block": null,
+              "coins": 0,
+              "holder": "Agnes 37",
+              "hunger": 54,
+              "kit_user": null,
+              "minute": 992,
+              "plane": {
+                "actor": 37,
+                "kind": "Using"
+              },
+              "price": 1,
+              "site": "Workshop",
+              "stock": 500
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "job": "carpenter",
+          "name": "Edith 42",
+          "scenario": "control",
+          "seed": 2,
+          "turns": [
+            {
+              "action": "waiting for bench",
+              "block": null,
+              "coins": 1,
+              "holder": "Thomas",
+              "hunger": 18,
+              "kit_user": null,
+              "minute": 670,
+              "plane": {
+                "actor": 1,
+                "kind": "Using"
+              },
+              "price": 1,
+              "site": "Workshop",
+              "stock": 473
+            },
+            {
+              "action": "waiting for bench",
+              "block": null,
+              "coins": 1,
+              "holder": "Thomas",
+              "hunger": 36,
+              "kit_user": null,
+              "minute": 831,
+              "plane": {
+                "actor": 1,
+                "kind": "Using"
+              },
+              "price": 1,
+              "site": "Workshop",
+              "stock": 500
+            },
+            {
+              "action": "waiting for bench",
+              "block": null,
+              "coins": 1,
+              "holder": "Thomas",
+              "hunger": 54,
+              "kit_user": null,
+              "minute": 989,
+              "plane": {
+                "actor": 1,
+                "kind": "Using"
+              },
+              "price": 1,
+              "site": "Workshop",
+              "stock": 499
+            }
+          ]
+        }
+      ],
+      "kind": "blocked shifts",
+      "omitted": 1908
+    },
+    {
+      "by_scenario": {
+        "control": 627,
+        "credit": 682,
+        "empty": 4900,
+        "witness": 513
+      },
+      "episodes": 6722,
+      "examples": [
+        {
+          "id": 46,
+          "job": "carpenter",
+          "name": "Hugh 46",
+          "scenario": "control",
+          "seed": 0,
+          "turns": [
+            {
+              "action": "no food",
+              "block": null,
+              "coins": 0,
+              "holder": null,
+              "hunger": 144,
+              "kit_user": null,
+              "minute": 1231,
+              "plane": {
+                "kind": "Bench"
+              },
+              "price": 1,
+              "site": "Market",
+              "stock": 472
+            },
+            {
+              "action": "no food",
+              "block": null,
+              "coins": 0,
+              "holder": "Agnes 41",
+              "hunger": 150,
+              "kit_user": null,
+              "minute": 1937,
+              "plane": {
+                "actor": 41,
+                "kind": "Using"
+              },
+              "price": 1,
+              "site": "Market",
+              "stock": 451
+            },
+            {
+              "action": "no food",
+              "block": null,
+              "coins": 0,
+              "holder": "Peter 37",
+              "hunger": 150,
+              "kit_user": null,
+              "minute": 2618,
+              "plane": {
+                "actor": 37,
+                "kind": "Using"
+              },
+              "price": 1,
+              "site": "Market",
+              "stock": 474
+            }
+          ]
+        },
+        {
+          "id": 45,
+          "job": "carpenter",
+          "name": "Hugh 45",
+          "scenario": "control",
+          "seed": 1,
+          "turns": [
+            {
+              "action": "no food",
+              "block": null,
+              "coins": 0,
+              "holder": null,
+              "hunger": 72,
+              "kit_user": null,
+              "minute": 1188,
+              "plane": {
+                "kind": "Bench"
+              },
+              "price": 1,
+              "site": "Market",
+              "stock": 480
+            },
+            {
+              "action": "no food",
+              "block": null,
+              "coins": 0,
+              "holder": "Alan 24",
+              "hunger": 144,
+              "kit_user": null,
+              "minute": 1929,
+              "plane": {
+                "actor": 24,
+                "kind": "Using"
+              },
+              "price": 1,
+              "site": "Market",
+              "stock": 431
+            },
+            {
+              "action": "no food",
+              "block": null,
+              "coins": 0,
+              "holder": null,
+              "hunger": 150,
+              "kit_user": null,
+              "minute": 2707,
+              "plane": {
+                "kind": "Bench"
+              },
+              "price": 1,
+              "site": "Market",
+              "stock": 467
+            }
+          ]
+        },
+        {
+          "id": 30,
+          "job": "carpenter",
+          "name": "John 30",
+          "scenario": "control",
+          "seed": 2,
+          "turns": [
+            {
+              "action": "no food",
+              "block": null,
+              "coins": 0,
+              "holder": null,
+              "hunger": 150,
+              "kit_user": null,
+              "minute": 1309,
+              "plane": {
+                "kind": "Bench"
+              },
+              "price": 1,
+              "site": "Market",
+              "stock": 470
+            },
+            {
+              "action": "no food",
+              "block": null,
+              "coins": 0,
+              "holder": "Agnes 29",
+              "hunger": 150,
+              "kit_user": null,
+              "minute": 2107,
+              "plane": {
+                "actor": 29,
+                "kind": "Using"
+              },
+              "price": 1,
+              "site": "Market",
+              "stock": 479
+            },
+            {
+              "action": "no food",
+              "block": null,
+              "coins": 0,
+              "holder": null,
+              "hunger": 150,
+              "kit_user": null,
+              "minute": 2966,
+              "plane": {
+                "kind": "Bench"
+              },
+              "price": 1,
+              "site": "Market",
+              "stock": 459
+            }
+          ]
+        }
+      ],
+      "kind": "missed meals",
+      "omitted": 6719
+    }
+  ],
+  "runs": 400,
+  "turns": 1659988
+}
