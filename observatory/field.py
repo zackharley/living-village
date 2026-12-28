@@ -12,6 +12,26 @@ def send(child, frames=0, x=0, z=0, run=False, verb="", target=0):
     return json.loads(child.stdout.read(size))
 
 
+def observe(p):
+    import math
+    from collections import Counter
+    first = send(p)["cast"]
+    moved, changed = set(), set()
+    samples = []
+    for minute in range(1, 61):
+        cast = send(p, 300)["cast"]
+        for i, (a, b) in enumerate(zip(first, cast)):
+            if i and math.dist(a[1:3], b[1:3]) > .3:
+                moved.add(i)
+            if i and a[3] != b[3]:
+                changed.add(i)
+        if minute in (1, 5, 18, 60):
+            samples.append(dict(minutes=minute, moved=len(moved), changed=len(changed),
+                                activities=Counter(b[3] for b in cast[1:]),
+                                stationary=[a[0] for i,a in enumerate(first) if i and i not in moved]))
+    return samples
+
+
 def trial():
     with subprocess.Popen(["target/release/village", "field", "7", "control"],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as p:
@@ -25,7 +45,13 @@ def trial():
         p.stdin.write(b"quit\n")
         p.stdin.flush()
         assert p.wait(timeout=5) == 0
-    return {"walk": rows}
+    with subprocess.Popen(["target/release/village", "field", "7", "control"],
+                          stdin=subprocess.PIPE, stdout=subprocess.PIPE) as p:
+        samples = observe(p)
+        p.stdin.write(b"quit\n")
+        p.stdin.flush()
+        assert p.wait(timeout=5) == 0
+    return {"walk": rows, "watch": samples}
 
 
 if __name__ == "__main__":

@@ -326,15 +326,26 @@ fn free([x, z]: Point, closed: bool) -> bool {
 impl World {
     pub fn enable_field(&mut self) {
         // Retain the seeded history but start trips still in flight on metre-based routes.
+        for i in 1..self.people.len() {
+            self.needs_at.insert(i, self.clock.now);
+        }
         self.body = Some(self.waypoints(0)[0][..2].try_into().unwrap());
         self.clock.entries = self
             .clock
             .entries
             .iter()
             .map(|&(t, k, i)| {
-                let eta = self.people[i]
-                    .destination
-                    .map_or(t, |s| self.clock.now + self.trip_minutes(i, s));
+                let eta = self.people[i].destination.map_or_else(
+                    || {
+                        let cap = match self.people[i].activity.as_str() {
+                            "eat" | "no food" | "work" | "visit" | "waiting for bench"
+                            | "waiting for work" => self.task_delay(i),
+                            _ => return t,
+                        };
+                        t.min(self.clock.now + 1 + draw(self.seed, self.clock.now, i, 504) % cap)
+                    },
+                    |s| self.clock.now + self.trip_minutes(i, s),
+                );
                 (eta, k, i)
             })
             .collect();
@@ -374,13 +385,12 @@ impl World {
             .is_some_and(|p| distance(p, point) <= r && !obstructed(p, point, self.door_closed))
     }
     pub fn near_person(&self, i: Id) -> bool {
-        let a = self.waypoints(i)[0];
-        self.within([a[0], a[1]], 2.0)
+        self.within(self.duty(i, 0.).0, 2.0)
     }
     fn metre_route(&self, i: Id, to: Id) -> Vec<[f64; 3]> {
         let from = self.people[i].site;
-        let mut line = spoke(i, from, self.door_closed);
-        let mut end = spoke(i, to, self.door_closed);
+        let mut line = field_spoke(i, from, self.door_closed);
+        let mut end = field_spoke(i, to, self.door_closed);
         end.reverse();
         line.extend(end.into_iter().skip(1));
         line.dedup();
@@ -400,5 +410,70 @@ impl World {
             pt[2] = duration - pt[2];
         }
         path
+    }
+}
+
+// Spread workers around the site entrance and use the same approach on
+// arrival and departure. Keep clearance from the baked architecture.
+fn field_spoke(i: Id, site: Id, closed: bool) -> Vec<Point> {
+    let mut line = spoke(i, site, closed);
+    if site > 1 {
+        let home = MAP.roads[site][0];
+        let index = (i * 17) % 49;
+        let delta = [(index % 7) as f64 - 3., (index / 7) as f64 - 3.];
+        let offset = |scale: f64| [home[0] + delta[0] * scale, home[1] + delta[1] * scale];
+        let mut step = 0;
+        for k in 1..=9 {
+            if !free(offset(k as f64 * 0.084), closed) {
+                break;
+            }
+            step = k;
+        }
+        line[0] = home;
+        if step > 0 {
+            line.insert(0, offset(step as f64 * 0.084));
+        }
+    }
+    line
+}
+impl World {
+    pub fn duty(&self, i: Id, phase: f64) -> (Point, &str) {
+        let p = &self.people[i];
+        let base = field_spoke(i, p.site, self.door_closed)[0];
+        if p.activity != "work" || p.site <= 1 || p.destination.is_some() {
+            return (base, &p.activity);
+        }
+        // A short hand-carry trip to the supply point between batches.
+        let due = self
+            .clock
+            .entries
+            .iter()
+            .find(|e| e.2 == i)
+            .map_or(0, |e| e.0 - self.clock.now);
+        let cycle = 8 + i % 6;
+        let seconds = ((due as f64 - phase) * 5.).rem_euclid(cycle as f64 * 5.);
+        let supply = MAP.roads[p.site][0];
+        let metres = distance(base, supply);
+        let d = metres / WALK_SPEED;
+        if metres < 0.35 || seconds < 1. || seconds > 2. * d + 3. {
+            return (base, &p.activity);
+        }
+        let fraction = ((seconds - 1.) / d)
+            .min((2. * d + 3. - seconds) / d)
+            .min(1.);
+        let point = [
+            base[0] + (supply[0] - base[0]) * fraction,
+            base[1] + (supply[1] - base[1]) * fraction,
+        ];
+        (
+            point,
+            if seconds < 1. + d {
+                "carrying supplies"
+            } else if seconds < 3. + d {
+                "collecting supplies"
+            } else {
+                "fetching supplies"
+            },
+        )
     }
 }

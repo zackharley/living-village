@@ -28,5 +28,10 @@ func exercise():
     s.inspector.show()
     s.details()
     assert(s.info.text.contains("Seed 7"))
+    var actor=s.agents[1]
+    actor.perform("eat","smith",1,1)
+    assert(actor.loaf.visible)
+    actor.perform("work","smith",1,1)
+    assert(actor.mallet.visible and not actor.loaf.visible)
     print("Observer checks passed")
     quit()

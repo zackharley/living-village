@@ -68,3 +68,7 @@ In the [seed 7 replay](../results/m22/interaction.json), closing the partition a
 ## M24 • Physical movement
 
 Village 7 took 310 input steps to reach the bread stall in the [recorded walk](../results/m24/field.json). Next, break long idle intervals into tasks. Investigate avoidance between pedestrians and camera clearance near walls.
+
+## M25 • Who moves?
+
+In [the opening hour](../results/m25/field.json) of village 7, 30 of 49 villagers moved more than 30 cm from their opening positions within 90 real seconds. By five minutes, 31 had moved and 46 had changed activity at least once. Once-per-village-minute sampling misses short trips. Workers can overlap at the supply point. How many of the trips can a player see from the market? Test that separately from village-wide movement.

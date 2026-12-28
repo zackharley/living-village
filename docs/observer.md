@@ -1,4 +1,4 @@
-# Village Observer • M24
+# Village Observer • M25
 
 Unzip the download and open **Village Observer.app**. Keep the app intact. It includes Godot and the Rust simulation for Apple Silicon and Intel Macs running macOS 11 or later. It runs offline. This development build is ad hoc signed without Apple notarization. If blocked, use System Settings → Privacy & Security → Open Anyway only if you trust the source.
 
@@ -15,3 +15,7 @@ F3 pauses for read-only inspection. Choose a name to see activity, position and 
 Build with Rust 1.85.1 or newer using `cargo build --release --locked`. Open visual/project.godot with Godot 4.4.1. User arguments after `--` include `seed=7 scenario=control`. Use `scenario=lost` for a loose plane. The local helper uses `village field 7 control`. Each line is a JSON array of frame count (0–3600), X, Z, run boolean, action name and target ID. Replies have a little-endian four-byte length and JSON payload. See observatory/field.py. Use `village observer` for legacy experiments.
 
 Godot Engine license and third-party notices https://godotengine.org/license/
+
+## Watching a shift
+
+Look beyond the workshop for workers leaving their station empty-handed, collecting a bundle and carrying it back. F3 shows the current task. A shift can include several trips. Thomas and William stay near the bench while working. Meals, breaks and visits also have their own poses. Some people can spend the entire opening hour in one place.

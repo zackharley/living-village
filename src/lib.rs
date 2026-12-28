@@ -6,6 +6,7 @@ mod plane;
 pub use plane::*;
 mod situation;
 pub mod space;
+mod tasks;
 use serde::{Deserialize, Serialize};
 pub use situation::*;
 use std::collections::{BTreeSet, VecDeque};
@@ -164,6 +165,8 @@ pub struct Body {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct World {
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub needs_at: std::collections::BTreeMap<Id, u64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub body: Option<[f64; 2]>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -205,6 +208,7 @@ impl World {
         .collect();
         places.extend((0..houses).map(|x| format!("Cottage {}", x + 1)));
         let mut w = Self {
+            needs_at: Default::default(),
             body: None,
             drop_point: None,
             seed,
@@ -583,7 +587,15 @@ impl World {
         let t = self.clock.now;
         let r = |k| draw(self.seed, t, i, k);
         let noise = (r(61) % 36) as i32;
-        let delay = 155 + r(62) % 55;
+        let field = self.body.is_some();
+        let delay = if field {
+            52 + r(62) % 31
+        } else {
+            155 + r(62) % 55
+        };
+        if field {
+            self.update_needs(i);
+        }
         let arrived = self.people[i].destination;
         if let Some(s) = arrived {
             self.place(i, s)
@@ -616,6 +628,7 @@ impl World {
                 }
             }
             self.people[i].activity = "visit".into();
+            let delay = if field { self.task_delay(i) } else { delay };
             self.clock.add(t + delay, i);
             return true;
         }
@@ -626,6 +639,21 @@ impl World {
             return true;
         }
         let blocked = self.work_block(i);
+        let task = self.people[i].activity.as_str();
+        let completing = field
+            && matches!(
+                task,
+                "preparing meal" | "gathering materials" | "looking for company"
+            );
+        if field
+            && arrived.is_none()
+            && !escaped
+            && blocked.is_none()
+            && matches!(task, "work" | "market labour")
+        {
+            self.schedule_task(i, "taking a break", 5 + draw(self.seed, t, i, 505) % 7);
+            return true;
+        }
         let mut changed = false;
         if let Some(state) = self.situations.get_mut(&i) {
             changed = state.work_reason.as_deref() != blocked;
@@ -641,10 +669,10 @@ impl World {
             .map(|(_, end)| ((end - t) as i32 * (100 - self.people[i].traits[8]) / DAY as i32))
             .unwrap_or(0);
         let p = &mut self.people[i];
-        if arrived.is_none() || escaped || (p.plan == 2 && blocked.is_some()) {
+        if (arrived.is_none() && !completing) || escaped || (p.plan == 2 && blocked.is_some()) {
             p.beliefs
                 .retain(|m| t - m.at < DAY * (7 + m.confidence as u64));
-            if !escaped && arrived.is_none() {
+            if !field && !escaped && arrived.is_none() {
                 p.hunger = (p.hunger + 18).min(150);
                 p.fatigue = (p.fatigue + 14).min(150);
                 for x in &mut p.emotions {
@@ -714,6 +742,9 @@ impl World {
             }
         }
         let a = self.people[i].plan;
+        if field && !completing && self.prepare(i, a) {
+            return true;
+        }
         ACTIONS[a].clone_into(&mut self.people[i].activity);
         match a {
             0 => self.people[i].fatigue = 0,
@@ -752,6 +783,7 @@ impl World {
             _ => self.social(i),
         }
         if self.people[i].health > 0 {
+            let delay = if field { self.task_delay(i) } else { delay };
             self.clock.add(t + delay, i);
         }
         true

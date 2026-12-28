@@ -121,7 +121,7 @@ func controls():
     pause_box=button(layer,"Paused    ·    Resume",514,326,252,toggle_pause)
     pause_box.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M24    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M25    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -228,6 +228,7 @@ func draw_field(dt):
         var c=world.cast[i]
         var pos=ground(Vector2(c[1],c[2]))
         a.pose(pos,scene_time,dt if a.last.distance_to(pos)<.85 else 0)
+        a.perform(c[3] if i and c[4]>0 else "",c[5],scene_time,i)
         a.rotation.z=PI/2 if c[4]<=0 else 0
     position_tool()
     var center=agents[0].position+Vector3.UP*1.1

@@ -1,18 +1,18 @@
-# Village Observatory · M24
+# Village Observatory · M25
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
 ## Walking to the bread stall
 
-[Current play guide](../docs/observer.md) · [Input replay](../results/m24/field.json). Walk out of the workshop, turn toward the striped awning and buy bread. The studies below preserve the earlier village rules.
+[Current play guide](../docs/observer.md) · [Input replay](../results/m25/field.json). Walk out of the workshop, turn toward the striped awning and buy bread. The studies below preserve the earlier village rules.
 
 ## Does speeding up the clock change the village?
 
-[Compare four walks to market](https://zackharley.github.io/living-village/#clock) · [Results](../results/m24/timing.json)
+[Compare four walks to market](https://zackharley.github.io/living-village/#clock) · [Results](../results/m25/timing.json)
 
 ## Why could the player reach Thomas but not William?
 
-[Follow a visit to the workshop](https://zackharley.github.io/living-village/#reach) · [Recorded actions](../results/m24/interaction.json) · [Player guide](../docs/observer.md)
+[Follow a visit to the workshop](https://zackharley.github.io/living-village/#reach) · [Recorded actions](../results/m25/interaction.json) · [Player guide](../docs/observer.md)
 
 ## Walk to market
 
@@ -20,7 +20,7 @@
 
 ## Why did Hugh go hungry in a full market?
 
-[Read the behaviour checks](https://zackharley.github.io/living-village/#audit) · [Hugh and Edith](../docs/audit.md) · [Recorded turns](../results/m24/audit.json)
+[Read the behaviour checks](https://zackharley.github.io/living-village/#audit) · [Hugh and Edith](../docs/audit.md) · [Recorded turns](../results/m25/audit.json)
 
 ## Why did Peter miss dinner?
 
@@ -35,7 +35,7 @@
 | Small bread reserve | 6.03 | 6.51 | 46 |
 | Small tool reserve | 7.78 | 6.5 | 46 |
 
-Each figure is an average across 100 pairs of villages. Buyers count once if they purchased in either version. [Study design and limitations](../docs/investigation.md) · [Resource comparisons](../results/m24/resources.csv) · [Individual evidence](../results/m24/evidence.json)
+Each figure is an average across 100 pairs of villages. Buyers count once if they purchased in either version. [Study design and limitations](../docs/investigation.md) · [Resource comparisons](../results/m25/resources.csv) · [Individual evidence](../results/m25/evidence.json)
 
 ## When the stall runs out · Seed 6
 
@@ -64,7 +64,7 @@ Margaret’s trust in the smith changes from 59 to 60. At 60 she lends one coin.
 
 Each count covers distinct bystanders whose activity, destination or location differed at least once across 720 hourly samples. The trust comparisons exclude the player, lender and both applicants (46 bystanders). The murder comparison excludes the player and victim (48). The reserve raises market stock to at least 150 before each hour, changing both availability and prices. These are controlled scenarios. Timing differences count and do not establish lasting hardship.
 
-[All samples at 1 hour and 1, 7 and 30 days](../results/m24/runs.csv) · [How to reproduce](guide.md)
+[All samples at 1 hour and 1, 7 and 30 days](../results/m25/runs.csv) · [How to reproduce](guide.md)
 
 ## Research library
 
@@ -75,7 +75,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M24](../docs/observer.md)
+- [Village Observer • M25](../docs/observer.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
 - [What changed after Thomas died?](../docs/results.md)
@@ -132,3 +132,10 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m24 · resources.csv](../results/m24/resources.csv)
 - [m24 · runs.csv](../results/m24/runs.csv)
 - [m24 · timing.json](../results/m24/timing.json)
+- [m25 · audit.json](../results/m25/audit.json)
+- [m25 · evidence.json](../results/m25/evidence.json)
+- [m25 · field.json](../results/m25/field.json)
+- [m25 · interaction.json](../results/m25/interaction.json)
+- [m25 · resources.csv](../results/m25/resources.csv)
+- [m25 · runs.csv](../results/m25/runs.csv)
+- [m25 · timing.json](../results/m25/timing.json)

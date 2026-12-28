@@ -1,4 +1,7 @@
 extends Node3D
+var loaf
+var bundle
+var mallet
 var legs=[]
 var shins=[]
 var arms=[]
@@ -92,6 +95,15 @@ func dress(i:int):
         form(elbow,0,-.114,0,.052,.072,.243,wool)
         form(elbow,0,-.216,0,.056,.064,.105,leather)
         form(elbow,0,-.31,0,.049,.056,.112,skin)
+    var hand=arms[1].get_child(1)
+    loaf=form(hand,0,-.37,0,.086,.067,.11,"cf8739",1.25)
+    bundle=form(chest,0,.21,.42,.23,.25,.23,"916338",.8)
+    mallet=form(hand,0,-.31,.09,.019,.019,.36,"754939")
+    mallet.rotation.x=PI/2
+    form(mallet,0,.16,0,.05,.05,.16,"4c4a46").rotation.x=PI/2
+    loaf.hide()
+    bundle.hide()
+    mallet.hide()
     face=i*2.38
     phase=i
 func pose(p:Vector3,t:float,dt:float):
@@ -115,3 +127,40 @@ func pose(p:Vector3,t:float,dt:float):
         shins[j].rotation.x=maxf(0,-sin(cycle))*stride*.83
         arms[j].rotation.x=cos(cycle)*stride*.57+.03*sin(t+face)
         arms[j].get_child(1).rotation.x=-.21-stride*.88
+
+func perform(activity,job,t,i):
+    var beat=sin(t*(2.3+.17*(i%9))+i)
+    loaf.visible=activity=="eat"
+    bundle.visible=activity=="carrying supplies"
+    mallet.visible=activity=="work" and job=="smith"
+    for j in 2:
+        var arm=arms[j]
+        var elbow=arm.get_child(1)
+        arm.rotation.z=(2*j-1)*.1
+        match activity:
+            "eat":
+                if j==1:
+                    var bite=maxf(0,sin(t*1.3+i))
+                    arm.rotation.z=-.31
+                    arm.rotation.x=-.55-.45*bite
+                    elbow.rotation.x=-1.38-.55*bite
+            "carrying supplies":
+                arm.rotation.x=-.39
+                elbow.rotation.x=-1.16
+            "collecting supplies","gathering materials","preparing meal":
+                chest.rotation.x=.44+.18*beat
+                arm.rotation.x=-.92-.21*beat
+            "work","market labour":
+                var stroke=beat if j==1 or job=="baker" else -beat
+                chest.rotation.x=.19+.09*beat
+                chest.rotation.y=.12*beat
+                arm.rotation.x=-.68-.29*stroke
+                elbow.rotation.x=-.53-.21*stroke
+                if mallet.visible and j==1:
+                    arm.rotation.x=-1.18-.74*beat
+            "visit","report","looking for company":
+                if j==1:elbow.rotation.x=-.95-.58*beat
+                neck.rotation.y=.44*sin(t+i)
+            "taking a break":
+                arm.rotation.z=(2*j-1)*(.54+.2*beat)
+                elbow.rotation.x=-1.35

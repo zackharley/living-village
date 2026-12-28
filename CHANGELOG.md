@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M25 — Living routines
+
+- Watch workers fetch supplies, stop for breaks and prepare for work. Meals and visits take time too.
+- See villagers use their hands while working, eating and carrying supplies. Preparation can be interrupted before work pays out.
+- Check the opening hour in the Observatory. Earlier headless studies retain their original timing.
+
 ## M24 — Walk the village
 
 - Move with WASD and hold Shift to run. NPCs follow measured roads. The game clock stays at 12×.

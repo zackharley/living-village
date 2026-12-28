@@ -1,0 +1,259 @@
+{
+  "walk": [
+    {
+      "input": [],
+      "position": [
+        -7.55,
+        -1.05
+      ],
+      "place": "Bench room",
+      "seconds": 15588000,
+      "coins": 7,
+      "bread": 2,
+      "outcome": ""
+    },
+    {
+      "input": [
+        30,
+        0,
+        1
+      ],
+      "position": [
+        -7.55,
+        -0.35
+      ],
+      "place": "Bench room",
+      "seconds": 15588006,
+      "coins": 7,
+      "bread": 2,
+      "outcome": ""
+    },
+    {
+      "input": [
+        150,
+        1,
+        0
+      ],
+      "position": [
+        -4.05,
+        -0.35
+      ],
+      "place": "Market",
+      "seconds": 15588036,
+      "coins": 7,
+      "bread": 2,
+      "outcome": ""
+    },
+    {
+      "input": [
+        130,
+        0,
+        -1
+      ],
+      "position": [
+        -4.05,
+        -3.383
+      ],
+      "place": "Market",
+      "seconds": 15588062,
+      "coins": 7,
+      "bread": 2,
+      "outcome": ""
+    },
+    {
+      "input": [
+        0,
+        0,
+        0,
+        false,
+        "bread",
+        1
+      ],
+      "position": [
+        -4.05,
+        -3.383
+      ],
+      "place": "Market",
+      "seconds": 15588122,
+      "coins": 6,
+      "bread": 3,
+      "outcome": "Bought one loaf"
+    }
+  ],
+  "watch": [
+    {
+      "minutes": 1,
+      "moved": 6,
+      "changed": 7,
+      "activities": {
+        "work": 36,
+        "fetching supplies": 2,
+        "gathering materials": 1,
+        "taking a break": 5,
+        "eat": 1,
+        "waiting for bench": 2,
+        "market labour": 1,
+        "collecting supplies": 1
+      },
+      "stationary": [
+        "Thomas",
+        "William",
+        "Margaret",
+        "Matilda 4",
+        "Alan 5",
+        "Rose 7",
+        "Matilda 8",
+        "Alan 9",
+        "Alan 10",
+        "Rose 11",
+        "Alan 12",
+        "Hugh 13",
+        "Hugh 14",
+        "Rose 15",
+        "John 16",
+        "Rose 17",
+        "Rose 18",
+        "Rose 19",
+        "John 20",
+        "Alan 21",
+        "Agnes 22",
+        "Rose 23",
+        "Edith 24",
+        "Rose 26",
+        "Edith 27",
+        "John 30",
+        "Rose 31",
+        "Alan 32",
+        "Hugh 33",
+        "Agnes 34",
+        "Matilda 35",
+        "Peter 36",
+        "Agnes 37",
+        "John 38",
+        "Agnes 39",
+        "Matilda 40",
+        "Hugh 41",
+        "Rose 42",
+        "Matilda 43",
+        "Matilda 44",
+        "John 45",
+        "Matilda 47",
+        "Matilda 48"
+      ]
+    },
+    {
+      "minutes": 5,
+      "moved": 18,
+      "changed": 26,
+      "activities": {
+        "work": 31,
+        "taking a break": 6,
+        "gathering materials": 5,
+        "fetching supplies": 4,
+        "eat": 1,
+        "travel": 1,
+        "market labour": 1
+      },
+      "stationary": [
+        "Thomas",
+        "William",
+        "Margaret",
+        "Matilda 4",
+        "Alan 5",
+        "Rose 7",
+        "Matilda 8",
+        "Alan 9",
+        "Alan 10",
+        "Alan 12",
+        "Hugh 13",
+        "Hugh 14",
+        "Rose 15",
+        "John 16",
+        "Rose 17",
+        "Rose 18",
+        "Alan 21",
+        "Agnes 22",
+        "Edith 24",
+        "Rose 26",
+        "Edith 27",
+        "Hugh 33",
+        "Agnes 34",
+        "Matilda 35",
+        "John 38",
+        "Agnes 39",
+        "Matilda 40",
+        "Matilda 43",
+        "Matilda 44",
+        "John 45",
+        "Matilda 48"
+      ]
+    },
+    {
+      "minutes": 18,
+      "moved": 30,
+      "changed": 37,
+      "activities": {
+        "gathering materials": 5,
+        "taking a break": 4,
+        "work": 32,
+        "fetching supplies": 6,
+        "collecting supplies": 2
+      },
+      "stationary": [
+        "Thomas",
+        "William",
+        "Margaret",
+        "Matilda 8",
+        "Alan 9",
+        "Alan 10",
+        "Alan 12",
+        "Rose 15",
+        "John 16",
+        "Rose 17",
+        "Rose 18",
+        "Alan 21",
+        "Agnes 22",
+        "Edith 24",
+        "Edith 27",
+        "Hugh 33",
+        "Agnes 39",
+        "John 45",
+        "Matilda 48"
+      ]
+    },
+    {
+      "minutes": 60,
+      "moved": 31,
+      "changed": 46,
+      "activities": {
+        "waiting for bench": 3,
+        "work": 35,
+        "taking a break": 4,
+        "gathering materials": 2,
+        "preparing meal": 1,
+        "fetching supplies": 3,
+        "rest": 1
+      },
+      "stationary": [
+        "Thomas",
+        "William",
+        "Margaret",
+        "Matilda 8",
+        "Alan 9",
+        "Alan 10",
+        "Alan 12",
+        "Rose 15",
+        "John 16",
+        "Rose 17",
+        "Rose 18",
+        "Agnes 22",
+        "Edith 24",
+        "Edith 27",
+        "Hugh 33",
+        "Agnes 39",
+        "John 45",
+        "Matilda 48"
+      ]
+    }
+  ]
+}

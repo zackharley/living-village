@@ -10,9 +10,22 @@ struct Field {
 }
 impl Field {
     fn new(seed: u64, case: &str) -> Self {
-        let mut w = start(seed, case);
+        let mut w = if matches!(case, "control" | "free") {
+            let mut w = World::new(seed, 50);
+            w.advance(179 * DAY + 600);
+            w.enable_field();
+            w.advance(DAY);
+            if case == "control" {
+                w.scenario("control");
+                w.body = Some([-7.55, -1.05]);
+            }
+            w
+        } else {
+            let mut w = start(seed, case);
+            w.enable_field();
+            w
+        };
         w.advance(0);
-        w.enable_field();
         Self { w, frame: 0 }
     }
     fn step(&mut self, n: u64, axis: [f64; 2], run: bool) {
@@ -27,6 +40,9 @@ impl Field {
     fn position(&self, i: usize) -> [f64; 2] {
         if i == 0 {
             return self.w.body.unwrap();
+        }
+        if self.w.people[i].destination.is_none() {
+            return self.w.duty(i, (self.frame % 300) as f64 / 300.).0;
         }
         let path = self.w.waypoints(i);
         if path.len() > 1 {
@@ -45,6 +61,9 @@ impl Field {
         [x, z]
     }
     fn action(&mut self, verb: &str, id: usize) -> String {
+        if verb == "give" && (id >= 50 || !self.w.within(self.position(id), 2.)) {
+            return "Out of reach".into();
+        }
         interact(&mut self.w, verb, id).unwrap_or_else(|e| e).into()
     }
     fn view(&self, message: String) -> Value {
@@ -57,6 +76,9 @@ impl Field {
             }
         };
         for i in 1..50 {
+            if !w.within(self.position(i), 2.) {
+                continue;
+            }
             offer("give", i, format!("Give {} one coin", w.people[i].name));
         }
         offer(
@@ -94,7 +116,7 @@ impl Field {
                     a.name,
                     x,
                     z,
-                    a.activity,
+                    self.w.duty(i, (self.frame % 300) as f64 / 300.).1,
                     a.health,
                     JOBS[a.job],
                     a.destination.is_some()
