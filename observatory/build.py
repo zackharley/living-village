@@ -97,6 +97,10 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
+## Walk to market
+
+[Mac release](https://github.com/zackharley/living-village/releases/tag/m21) · [Player controls](../docs/observer.md). Press W to leave the workshop. At the market press F3 to inspect the same village.
+
 ## Why did Hugh go hungry in a full market?
 
 [Read the behaviour checks](https://zackharley.github.io/living-village/#audit) · [Hugh and Edith](../docs/audit.md) · [Recorded turns](../{results}/audit.json)

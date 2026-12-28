@@ -9,6 +9,39 @@ func exercise():
     root.add_child(s)
     s.set_process(false)
     assert(s.world.seed=="7")
+    assert(s.walking_mode and s.selected==0 and not s.observer_layer.visible)
+    var ui=s.walk_ui
+    assert(ui.destination.selected==0 and ui.place.text=="Workshop")
+    ui.cycle(1)
+    assert(ui.destination.selected==2)
+    ui.cycle(-1)
+    var start=s.agents[0].position
+    var t=s.world.time
+    var market=s.world.routes[0]
+    var end=s.ground(Vector2(market[0],market[1]))
+    s.yaw=.6
+    s.distance=10
+    s.update_scene(0)
+    ui.click_road(s.camera.unproject_position(end))
+    assert(s.world.person.destination==0 and s.world.nearby.is_empty())
+    s.switch_mode()
+    assert(s.walking_mode)
+    s._process(market[2]/4.0)
+    assert(s.agents[0].position.distance_to(start)>.5 and s.target==s.agents[0].position)
+    ui.toggle_time()
+    var halfway=s.world.time
+    s._process(1)
+    assert(s.world.time==halfway)
+    ui.toggle_time()
+    s._process(market[2])
+    assert(s.world.time==t+market[2] and s.world.person.site==0)
+    assert(s.agents[0].position.distance_to(end)<.001)
+    s.switch_mode()
+    assert(s.observer_layer.visible and not s.walking_mode)
+    s.rewind()
+    s.locate()
+    s.update_scene(0)
+    assert(s.world.time==t)
     s.show_tab(3)
     assert(s.world.plane.location.kind=="Using" and s.world.plane.owner==1)
     s.show_tab(0)

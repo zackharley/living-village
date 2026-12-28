@@ -1,6 +1,16 @@
-# Village Observer • M20
+# Village Observer • M21
 
 Unzip the download and open **Village Observer.app**. Keep the app intact. It includes Godot and the Rust simulation for Apple Silicon and Intel Macs running macOS 11 or later. It runs offline. This development build is ad hoc signed without Apple notarization. If blocked, use System Settings → Privacy & Security → Open Anyway only if you trust the source.
+
+## Walk to market
+
+You start in the workshop as the person in blue with a gold hood. The clock runs at two village minutes per second. Press **W** to walk to the market. Leave immediately at 10:00 in village 7 and you arrive at 10:18. Wait a minute first and you arrive at 10:19. The villagers continue their own journeys as you walk.
+
+Use **A / D** or the list to choose another destination, then **W** or **Walk** to set out. You can also click a location when its walking time appears under your pointer. Drag to orbit, scroll to zoom and press **Space** to pause or resume. Hover over someone at your location to see their name.
+
+You follow the village roads to one of 30 locations. Once you set out you must finish the trip. This first version has no free steering, collision avoidance, conversation or trading controls. Movement is the only player action in this mode.
+
+At a stop, click **Observer** or press **F3** to pause and inspect this same village. Choose a different seed or setup there. Use **Play** or **F3** to return to your character. The experiments below use Observer mode.
 
 ## Follow two workers at market
 

@@ -4,6 +4,9 @@ extends "res://valley.gd"
 var child={}
 var world={}
 var selected=2
+var observer_layer
+var walking_mode=false
+var walk_ui=preload("res://walk.gd").new()
 var speed=0
 var fraction=0.0
 var target=SHOP
@@ -166,6 +169,8 @@ func _ready():
         npc.dress(i)
         agents.append(npc)
     interface_setup()
+    add_child(walk_ui)
+    walk_ui.setup(self)
     var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
     if OS.has_feature("editor"):
         path=ProjectSettings.globalize_path("res://../target/release/village").simplify_path()
@@ -175,8 +180,34 @@ func _ready():
         return
     highlight(rates[0],true)
     status.text="Paused   •   Select a villager or run the clock"
-    locate()
+    switch_mode()
     update_scene(0)
+
+func switch_mode():
+    if walking_mode and world.person.destination!=null:return
+    seed_field.release_focus()
+    pause()
+    walking_mode=not walking_mode
+    observer_layer.visible=not walking_mode
+    walk_ui.visible=walking_mode
+    dragging=false
+    fraction=0
+    selected=0 if walking_mode else 2
+    preview.button_pressed=false
+    locate()
+    if walking_mode:
+        speed=2
+        yaw=.12
+        distance=6.2
+        tilt=.43
+        walk_ui.destination.clear()
+        walk_ui.origin=-1
+    request("view")
+    if walking_mode and world.person.site==1:
+        tilt=.69
+        distance=6.6
+    update_scene(0)
+
 func _exit_tree():
     if child.has("stdio"):
         child.stdio.close()
@@ -272,10 +303,12 @@ func highlight(b,on):
     b.add_theme_stylebox_override("normal",style("784827","cb9254") if on else style("223638"))
 func interface_setup():
     var layer=CanvasLayer.new()
+    observer_layer=layer
     add_child(layer)
+    button(layer,"F3   ·   Play",783,94,117,switch_mode)
     var top=panel(layer,18,16,882,66)
     label(top,"The Living Village",18,7,225,32,26,IVORY,true)
-    label(top,"O B S E R V E R     /     M 2 0",19,38,210,18,11,GOLD)
+    label(top,"O B S E R V E R     /     M 2 1",19,38,210,18,11,GOLD)
     label(top,"Seed",250,15,48,34,14,DIM)
     seed_field=put(top,LineEdit.new(),294,15,108,35)
     seed_field.text="7"
@@ -543,6 +576,12 @@ func details():
     return text
 func refresh():
     if world.is_empty():return
+    if walking_mode:
+        route_marks.visible=false
+        shop.set_shut(world.closed)
+        walk_ui.refresh()
+        daylight_update()
+        return
     back_button.disabled=world.undo==0
     draw_path()
     shop.set_shut(world.closed)
@@ -581,6 +620,9 @@ func refresh():
     actions[0].disabled=p.destination!=null or p.site==world.cast[0][1]
     actions[5].disabled=world.stock==0
     pointer.text=p.name+"   ·   "+p.activity.capitalize()
+    daylight_update()
+
+func daylight_update():
     var daylight=clampf((sin((world.time/1440.-.25)*TAU)+.1)*1.8,0,1)
     sun_light.light_energy=.12+.81*daylight
     sun_light.rotation_degrees=V(-18-18*daylight,55,0)
@@ -627,13 +669,16 @@ func update_scene(dt):
     if track_tool:target=tool.global_position-Vector3.UP*1.10
     var right=V(cos(yaw),0,-sin(yaw))
     var forward=V(sin(yaw),0,cos(yaw))
-    var center=target+V(0,1.12,0)+right*distance*.216
+    var center=target+V(0,1.12,0)+right*distance*(0.0 if walking_mode else .216)
     camera.position=center+(forward*cos(tilt)+Vector3.UP*sin(tilt))*distance
     camera.look_at(center)
     terrain_material.set_shader_parameter("eye",camera.position)
     terrain_material.set_shader_parameter("toward",-camera.global_basis.z)
     terrain_material.set_shader_parameter("clip_depth",maxf(0,distance-2.55))
 
+    if walking_mode:
+        walk_ui.frame()
+        return
     var head=agents[selected].position+V(0,2.16 if world.person.health>0 else .7,0)
     if track_tool:
         head=tool.global_position+Vector3.UP*.78
@@ -649,9 +694,11 @@ func _process(dt):
         if fraction>=1:
             var advance=mini(43200,int(fraction))
             fraction-=advance
-            request(("step " if new_run else "tick ")+str(advance))
+            if walking_mode and world.person.destination!=null:
+                advance=mini(advance,int(world.cast[0][3]))
+            request(("step " if new_run and not walking_mode else "tick ")+str(advance))
             new_run=false
-    if not seed_field.has_focus() and not dialog.visible:
+    if not walking_mode and not seed_field.has_focus() and not dialog.visible:
         var move=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
         if move.length()>0:
             tracking=false
@@ -666,6 +713,16 @@ func _unhandled_input(e):
     if world.is_empty() or dialog.visible:return
     if seed_field.has_focus() and e is InputEventKey:return
     if e is InputEventKey and e.pressed and not e.echo:
+        if e.keycode==KEY_F3:
+            switch_mode()
+            return
+        if walking_mode:
+            match e.keycode:
+                KEY_SPACE:walk_ui.toggle_time()
+                KEY_A,KEY_LEFT:walk_ui.cycle(-1)
+                KEY_D,KEY_RIGHT:walk_ui.cycle(1)
+                KEY_W,KEY_ENTER,KEY_UP:walk_ui.depart()
+            return
         if e.keycode==KEY_SPACE:toggle()
         if e.keycode==KEY_F:locate()
         if e.keycode==KEY_O:overview()
@@ -677,11 +734,14 @@ func _unhandled_input(e):
         if e.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
             dragging=e.pressed
             if dragging:dragged=0
-            elif dragged<5 and e.button_index==MOUSE_BUTTON_LEFT:pick(e.position)
+            elif dragged<5 and e.button_index==MOUSE_BUTTON_LEFT:
+                if walking_mode:walk_ui.click_road(e.position)
+                else:pick(e.position)
     if e is InputEventMouseMotion and dragging and e.button_mask:
         dragged+=e.relative.length()
         yaw-=.006*e.relative.x
         tilt=clampf(tilt+.005*e.relative.y,.08,1.48)
+    if walking_mode:distance=clampf(distance,3.5,10)
 func pick(pos):
     seed_field.release_focus()
     if not camera.is_position_behind(tool.global_position) and pos.distance_to(camera.unproject_position(tool.global_position))<14:

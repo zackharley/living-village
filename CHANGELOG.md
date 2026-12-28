@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M21 — Walk to market
+
+- Start as the traveller in a blue coat and gold hood. Press **W** to leave the workshop for the market. Villagers continue their routines during the trip.
+- Choose another destination with **A / D**, or click a visible destination. Drag to orbit, scroll to zoom and press **Space** to pause.
+- Open Observer with **F3** at a stop to check the same village. This version follows roads between sites. Free steering and conversations remain future work.
+
 ## M20 — Behaviour checks
 
 - Follow Hugh’s three failed attempts to buy bread and Edith’s wait for the carpenter’s plane in [Behaviour](https://zackharley.github.io/living-village/#audit).

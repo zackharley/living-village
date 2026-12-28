@@ -4,6 +4,10 @@
 
 Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
 
+**M21 · Walk to market** · [Player controls](docs/observer.md)
+
+Start in the workshop wearing a gold hood. Press **W** to walk to market. Use **A / D** to choose another destination. Press **F3** at a stop to inspect the same world.
+
 **[Behaviour checks · Why did Hugh go hungry?](https://zackharley.github.io/living-village/#audit)** · [Method](docs/audit.md)
 
 **[M19 · Investigate the loan](https://zackharley.github.io/living-village/#investigate)** · [Replay methods and findings](docs/investigation.md)

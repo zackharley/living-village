@@ -52,3 +52,7 @@ The [replay study](investigation.md) tests immediate causes against paired alter
 ## M20 • Behaviour checks
 
 [Review Hugh and Edith](audit.md). Across 1,659,988 turns we found 6,722 meal episodes (4,900 in the forced shortage) and 1,911 work delays. Neither outcome check failed. Investigate income opportunities between failed meals.
+
+## M21 • Walk through the village
+
+[Walk to market](observer.md) and inspect the same village after arrival. Seed 7 takes 18 village minutes from the workshop to market. Open questions include turning around on a road, passing another traveller, camera obstruction and how to approach people for conversation. M22 should prioritize local interactions.

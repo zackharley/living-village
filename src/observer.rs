@@ -20,6 +20,7 @@ fn start(seed: u64, case: &str) -> World {
 }
 struct Session {
     world: World,
+    arrival: Option<u64>,
     saves: [Option<World>; 6],
     undo: std::collections::VecDeque<World>,
 }
@@ -32,6 +33,26 @@ impl Session {
         arg: Option<u64>,
         case: &str,
     ) -> Result<&'static str, &'static str> {
+        // The player has no NPC calendar ticket. Only keep checkpoints at rest.
+        if let Some(due) = self.arrival {
+            if cmd == "view" {
+                return Ok("");
+            }
+            if cmd != "tick" || !matches!(arg, Some(1..=43200)) {
+                return Err("Finish the walk first");
+            }
+            let w = &mut self.world;
+            let elapsed = arg.unwrap().min(due - w.clock.now);
+            w.advance(elapsed);
+            if w.clock.now == due {
+                let to = w.people[0].destination.expect("active journey");
+                w.place(0, to);
+                w.people[0].activity = "present".into();
+                self.arrival = None;
+                return Ok("Arrived");
+            }
+            return Ok("");
+        }
         if cmd == "back" {
             self.world = self.undo.pop_back().ok_or("No earlier point")?;
             return Ok("Earlier state restored");
@@ -115,6 +136,19 @@ impl Session {
                 w.events.back_mut().unwrap().site = 0;
                 return Ok("Market bread lost • private stores remain");
             }
+            "walk" => {
+                if id != 0
+                    || n >= w.places.len() as u64
+                    || n as usize == w.people[0].site
+                    || w.people[0].destination.is_some()
+                    || w.people[0].health <= 0
+                {
+                    return Err("Choose another destination");
+                }
+                let minutes = w.travel(0, n as usize);
+                self.arrival = Some(w.clock.now + minutes);
+                return Ok("Walking");
+            }
             "go" => {
                 let site = w.people[id].site;
                 if w.people[id].destination.is_some() {
@@ -147,6 +181,21 @@ impl Session {
         for &(time, _, i) in &w.clock.entries {
             due[i] = time - w.clock.now
         }
+        if let Some(due_at) = self.arrival {
+            due[0] = due_at - w.clock.now;
+        }
+        let nearby: Vec<_> = (1..w.people.len()).filter(|&i| w.local(0, i)).collect();
+        let routes: Vec<_> = if id == 0 && self.arrival.is_none() {
+            (0..w.places.len())
+                .map(|to| {
+                    let path = w.path_to(0, Some(to));
+                    (*path.last().unwrap(), path[0][2])
+                })
+                .map(|(point, minutes)| [point[0], point[1], minutes])
+                .collect()
+        } else {
+            vec![]
+        };
         let cast: Vec<_> = w
             .people
             .iter()
@@ -187,7 +236,7 @@ impl Session {
         } else {
             None
         };
-        json!({"tools":w.stock[9],"tool_output":w.output[9],"tool_price":w.price(9),"job_open":w.job_open(),"last_job":w.planning.market.last_job,"advance":w.planning.market.advances.get(&id),"wear":w.planning.market.wear.get(&id),"hammer_life":HAMMER_LIFE,"recovery":w.planning.plans.get(&id),"kit_user":w.planning.kit_user,"sighting":w.planning.sightings.get(&id),"plane":w.plane,"floor":w.floor_anchor(),
+        json!({"routes":routes,"nearby":nearby,"tools":w.stock[9],"tool_output":w.output[9],"tool_price":w.price(9),"job_open":w.job_open(),"last_job":w.planning.market.last_job,"advance":w.planning.market.advances.get(&id),"wear":w.planning.market.wear.get(&id),"hammer_life":HAMMER_LIFE,"recovery":w.planning.plans.get(&id),"kit_user":w.planning.kit_user,"sighting":w.planning.sightings.get(&id),"plane":w.plane,"floor":w.floor_anchor(),
         "handling":[w.can_take_plane(id),w.can_set_plane(id),w.can_return_plane(id)],
         "boards":w.output[1],"home_path":home,"room":w.room(id),"closed":w.door_closed,"undo":self.undo.len(),"ok":result.is_ok(),"message":result.unwrap_or_else(|msg|msg),"seed":w.seed.to_string(),
  "time":w.clock.now,"cast":cast,"roads":w.roads,"places":w.places,"person":p,"job":JOBS[p.job],
@@ -198,6 +247,7 @@ impl Session {
 pub fn run() {
     let mut s = Session {
         world: start(7, "control"),
+        arrival: None,
         saves: Default::default(),
         undo: Default::default(),
     };
@@ -255,9 +305,70 @@ mod tests {
         w.check();
     }
     #[test]
+    fn every_player_route_has_a_continuous_timed_path() {
+        let mut w = start(7, "control");
+        for from in 0..w.places.len() {
+            w.place(0, from);
+            for to in 0..w.places.len() {
+                if to == from {
+                    continue;
+                }
+                let path = w.path_to(0, Some(to));
+                assert_eq!(path[0][2], w.trip_minutes(0, to) as f64);
+                assert_eq!(path[0][..2], w.waypoints(0)[0][..2]);
+                assert!(path.windows(2).all(|ab| ab[0][2] > ab[1][2]));
+                w.place(0, to);
+                assert_eq!(path.last().unwrap(), &w.waypoints(0)[0]);
+                w.place(0, from);
+            }
+        }
+    }
+    #[test]
+    fn walking_uses_the_same_clock_and_presence_as_an_npc_trip() {
+        let mut s = Session {
+            world: start(7, "control"),
+            arrival: None,
+            saves: Default::default(),
+            undo: Default::default(),
+        };
+        assert!(s.world.local(0, 1));
+        let before = s.world.hash();
+        for (id, dest) in [(1, 0), (0, 1), (0, 999)] {
+            assert!(s.command(id, "walk", Some(dest), "").is_err());
+            assert_eq!(before, s.world.hash());
+        }
+        for dest in [0, 2, 1] {
+            let mut reference = s.world.clone();
+            let minutes = reference.travel(0, dest);
+            assert_eq!(
+                s.view(0, Ok(""))["routes"][dest][2].as_f64(),
+                Some(minutes as f64)
+            );
+            s.command(0, "walk", Some(dest as u64), "").unwrap();
+            assert!(!s.world.local(0, 1));
+            for cmd in ["save", "back", "walk", "kill", "step", "new"] {
+                assert!(s.command(0, cmd, Some(2), "control").is_err());
+            }
+            s.command(0, "tick", Some(minutes - 1), "").unwrap();
+            assert_eq!(s.view(0, Ok(""))["cast"][0][3], 1);
+            assert!(s.view(0, Ok(""))["nearby"].as_array().unwrap().is_empty());
+            s.command(0, "tick", Some(5), "").unwrap();
+            reference.advance(minutes);
+            reference.place(0, dest);
+            reference.people[0].activity = "present".into();
+            assert_eq!(s.world.hash(), reference.hash());
+            s.world.check();
+        }
+        for _ in 0..3 {
+            s.command(0, "back", None, "").unwrap();
+        }
+        assert_eq!(before, s.world.hash());
+    }
+    #[test]
     fn branch_and_restore() {
         let mut s = Session {
             world: start(7, "control"),
+            arrival: None,
             saves: Default::default(),
             undo: Default::default(),
         };

@@ -77,3 +77,9 @@ The [investigation](investigation.md) replays isolated turns from cloned worlds.
 ## M20 • Behaviour checks
 
 The [audit](audit.md) reads scheduled turns outside the engine, even when the narrative log omits a routine action. Suspicious streaks are review material. Impossible outcomes fail verification. Each actor retains at most three observations per detector.
+
+## M21 • One player on the shared roads
+
+The existing player occupies person 0. Walk starts a Rust journey using the same travel and path calculations as NPCs. The session holds one arrival deadline because the player has no autonomous calendar ticket. A tick stops at that deadline, after processing all NPC turns due then. Placement restores local presence. Only view and tick are accepted in transit. A checkpoint before departure allows rewind after arrival. The inspector is still a trusted local tool with full state. The player HUD uses locations, travel times and nearby names, never private reasoning.
+
+Walk.tla abstracts one journey of one to three ticks. It checks location exclusion in transit, arrival time and eventual completion under fair ticks. It does not model paused time, geometry, NPC schedules or rendering. Rust tests exercise all 870 directed journeys for village 7 and compare three live trips with reference world hashes. Godot tests exercise walking, pausing, camera tracking, mode switching and rewind.

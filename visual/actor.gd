@@ -39,6 +39,9 @@ func dress(i:int):
     var skin=["c88c62","a86847","db9f70","ae7352"][i%4]
     var coat="ba3520" if hero else ["456467","805234","806040","6a7751","755045","5c6669","ac7744"][i%7]
     var hood="912513" if hero else ["4e4231","4e614e","663f35","286566","80553e"][i%5]
+    if i==0:
+        coat="275193"
+        hood="efaa32"
     var leather="442f26"
     var wool="d6bc8d"
     var hair=["563b23","38291e","804621","403126"][i%4]

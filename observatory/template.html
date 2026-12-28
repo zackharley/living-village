@@ -45,7 +45,7 @@ const tales=[
 function story(){
  main.innerHTML='<div class="cover"><div><small>Stories from a simulated village</small><h1>One village, two ways a day can unfold</h1><p>What does a loan to a smith have to do with a fisherman’s supper? We replayed the same day in a village of 50 people to see how one decision affected the neighbours.</p></div>'+D.art+'</div>'+
  '<div class="shelf">'+tales.map(([tag,title,desc],i)=>'<button class="tale" onclick="readTale('+i+')"><small>0'+(i+1)+' &nbsp; / &nbsp; '+tag+'</small><span>'+title+'</span>'+desc+'<b>Read the story →</b></button>').join('')+'</div>'+
- '<button class="go" onclick="show(5)">Investigate the last loaf · Follow Peter and 45 neighbours →</button><p class="key">The first two stories follow the same market day. The third takes place in a separate village. Each is a retelling of recorded actions. Open the evidence under a story to check what happened.</p>'
+ '<button class="go" onclick="show(5)">Investigate the last loaf · Follow Peter and 45 neighbours →</button><p class="key">The first two stories follow the same market day. The third takes place in a separate village. Each is a retelling of recorded actions. Open the evidence under a story to check what happened.</p><p><b>Walk to market in M21</b> · <a href="https://github.com/zackharley/living-village/releases/tag/m21">Mac release</a> · In the workshop, press W to follow the road to market. Press F3 after arrival to see what the villagers did while you walked.</p>'
 }
 function readTale(i){
  if(i===2){show(3);return}
