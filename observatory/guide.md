@@ -23,3 +23,5 @@ In runs.csv the first branch is trust 60 or murder. Output differences subtract 
 ## Story review
 
 Lead with a person's problem, the choice they faced and the result. Distinguish staged conditions from observed actions. The market stories are hand-written against the seed 6 logs. If the build flags an evidence change, inspect target/actions-6-trust-0 (loan) and target/actions-6-trust-1 (refusal), the cast and the 30-day comparisons. Update or replace the stories, evidence links and tests before recording the reviewed digest in observatory/reviewed.sha256. Keep the workshop introduction tied to the active timeline.
+
+Write for someone meeting these villagers for the first time. Introduce each person by role. When two people could be “he”, “she” or “they”, name the person doing the action. Use the same name throughout a scene. Distinguish a journey from a delay and a decision from its outcome. Read each version on its own, including the event summaries, before publishing.
