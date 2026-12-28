@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M29 — What can William do when the bench is busy?
+
+- Reconsider work after three failures. Check shared openings on arrival, pay at most one applicant per six-hour window and remember unsuccessful bids. Retry.tla covers the bounded change of plan. The existing market model covers competing claims.
+- After three delays a worker can ask about a market shift or take a break. The time labelled waiting fell by 59% across all 200 villages. A break also ends a waiting streak, so this alone cannot tell us whether people earned more.
+- [Compare all editions](https://zackharley.github.io/living-village/#needs)
+
 ## M28 — When should hunger interrupt work?
 
 - Prioritize immediate danger, urgent food and exhaustion before routine tasks. Sleep restores energy and ends by dawn when close. Stress recovery counts elapsed 40-minute boundaries. F3 explains the last decision. Priority.tla checks abstract preemption. The 200-village study measures the combined changes.

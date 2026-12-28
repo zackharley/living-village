@@ -100,6 +100,21 @@ impl World {
             }
         });
     }
+    pub(crate) fn pay_labour(&mut self, i: Id, plan: &mut Plan) {
+        assert!(
+            self.job_open()
+                && self.people[i].health > 0
+                && self.people[i].site == 0
+                && self.people[i].destination.is_none()
+        );
+        let t = self.clock.now;
+        self.planning.market.last_job = Some((t, i));
+        self.treasury -= 1;
+        self.people[i].coins += 1;
+        plan.labour += 1;
+        plan.note(t, "Accepted market work for one coin.");
+        self.settle_advance(i, plan);
+    }
     pub(crate) fn market_choice(
         &mut self,
         i: Id,
@@ -165,12 +180,7 @@ impl World {
             plan.note(t, format!("Paid {price} for a {item}."));
             (Phase::Return, Some(SITES[job]), "bringing tools back", 0)
         } else if choice == "Day labour" && self.job_open() {
-            self.planning.market.last_job = Some((t, i));
-            self.treasury -= 1;
-            self.people[i].coins += 1;
-            plan.labour += 1;
-            plan.note(t, "Accepted market work for one coin.");
-            self.settle_advance(i, plan);
+            self.pay_labour(i, plan);
             (Phase::Idle, None, "market labour", delay)
         } else {
             plan.note(t, "No worthwhile work. End the search.");

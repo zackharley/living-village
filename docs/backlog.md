@@ -84,3 +84,7 @@ In [the opening hour](../results/m25/field.json) of village 7, 30 of 49 villager
 ## M28 • When should hunger interrupt work?
 
 In M27, 229 villagers went two days without food. After we changed how villagers respond to urgent hunger and recover from stress, none did. Yet 1,188 people still ran into at least 20 consecutive work delays. What else could they do while the bench is occupied?
+
+## M29 • What can William do when the bench is busy?
+
+After three delays a worker can ask about a market shift or take a break. The time labelled waiting fell by 59% across all 200 villages. A break also ends a waiting streak, so this alone cannot tell us whether people earned more.

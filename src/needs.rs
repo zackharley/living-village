@@ -2,7 +2,13 @@
 use super::*;
 
 #[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
 pub struct Intent {
+    pub failures: u8,
+    pub replans: u64,
+    pub seeking: bool,
+    pub retry_job: u64,
+    pub previous: String,
     pub at: u64,
     pub need: String,
     pub urgency: String,

@@ -7,6 +7,7 @@ pub use plane::*;
 mod needs;
 mod situation;
 pub mod space;
+mod strategy;
 mod tasks;
 pub use needs::Intent;
 use serde::{Deserialize, Serialize};
@@ -639,6 +640,7 @@ impl World {
         }
         if self.react(i) || self.regroup(i) {
             if field {
+                self.intents.entry(i).or_default().seeking = false;
                 self.intents.entry(i).or_default().explain(
                     t,
                     "Safety",
@@ -659,6 +661,9 @@ impl World {
                 .interrupt(&self.people[i], t);
         if interrupt {
             self.stop_search(i, "Urgent need");
+        }
+        if field && self.resolve_bid(i, interrupt) {
+            return true;
         }
         if !interrupt && self.continue_search(i, delay) {
             return true;
@@ -817,6 +822,9 @@ impl World {
                     if self.start_search(i) {
                         return true;
                     }
+                    if field && self.delay_shift(i) {
+                        return true;
+                    }
                     self.people[i].activity = if self.people[i].job == 1 {
                         "waiting for bench"
                     } else {
@@ -932,6 +940,9 @@ impl World {
         }
         let p = &mut self.people[i];
         let amount = if job == 0 { 14 } else { 2 };
+        if let Some(m) = self.intents.get_mut(&i) {
+            m.failures = 0;
+        }
         self.output[job] += amount;
         // Outside merchants buy one unit per shift and any overflow at one coin.
         let produced = self.stock[job] + amount as i64;
