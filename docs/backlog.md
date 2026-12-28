@@ -36,3 +36,7 @@ The [plane experiment](plane.md) links one physical object to shifts, wages, dea
 ## M17 • Goal-directed work
 
 The [missing plane study](planning.md) tests local search, testimony, borrowing, temporary equipment and paid fallback work. A next experiment could give a second profession the same choices and test competition for limited work, tools and wages. Track any promised return of borrowed property separately from title.
+
+## M18 • Shared market
+
+The [market experiment](market.md) connects smiths and carpenters through shared stock, paid work and individual wage advances. Open questions include who posts jobs, how payroll should handle a disputed debt and how often credit forms outside staged encounters. The inherited production table still associates tools with the reeve. Test a supply chain linking iron and wood to toolmaking before assigning real economic significance to the observed replenishment rate.

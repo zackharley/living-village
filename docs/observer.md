@@ -1,6 +1,18 @@
-# Village Observer • M17
+# Village Observer • M18
 
 Unzip the download and open **Village Observer.app**. Keep the app intact. It includes Godot and the Rust simulation for Apple Silicon and Intel Macs running macOS 11 or later. It runs offline. This development build is ad hoc signed without Apple notarization. If blocked, use System Settings → Privacy & Security → Open Anyway only if you trust the source.
+
+## Follow two workers at market
+
+Choose **A trusted smith**, seed **7**, then **New village**. Press **Next** three times. In the four market experiments Next follows whichever of the two workers is due first when you have one selected. Other villagers continue acting. Scroll through Decisions for scores and the time-stamped history.
+
+1. At 10:05 Alan 5, the smith, needs three coins for tools and has two. Margaret lends him one. Watch the obligation appear in Decisions.
+2. At 10:10 William finds the tool stall empty and accepts a one-coin market job.
+3. At 10:11 Alan reaches the forge, produces two iron and repays Margaret. Press **Back** to inspect the outstanding advance again.
+
+Repeat with **Credit refused**. Only Margaret’s trust in Alan changes. Compare who buys the kit and who earns a day wage. **Last tool kit** gives both workers enough money. **One day job** starts with no tools for sale. Other villagers can replenish stock while the two wait.
+
+The scenarios set up the queue, preferences and resources. The simulation resolves purchases, jobs, travel and repayment. See the [100-seed comparison](market.md).
 
 ## Watch William change plans
 
@@ -37,7 +49,7 @@ Start on seed 7 with Workshop • calm. Select Thomas, open Plane and press Loca
 
 ## Controls
 
-- Enter a nonnegative seed up to 18 digits, choose a setup, then click New village. Daily life starts without the workshop staging. Eight setups recreate the M12 experiments. Closed door adds a tenth setup. Three more setups stage a failed carpentry shift. The 50-person world starts after 180 days of preparation.
+- Enter a nonnegative seed up to 18 digits, choose a setup, then click New village. Daily life starts without the workshop staging. Eight setups recreate the M12 experiments. Closed door adds a tenth setup. Three setups stage a failed carpentry shift and four stage a market queue. The 50-person world starts after 180 days of preparation.
 - Space toggles the clock. Each real second advances 1, 5 or 30 simulation minutes. The jump buttons pause and advance by a minute, hour, day or 30 days.
 - Click a villager or select a name. F follows the selection, O shows the village, WASD pans, dragging orbits and scrolling zooms. If a building obstructs your view, rotate or zoom. The painted village is shared by all seeds. Rust sends timed paths. The workshop has two rooms. Other destinations use exterior points. People can overlap and pass through scenery.
 - Profile shows condition, beliefs and ties. Decisions shows the last reaction, routine scores and up to 12 personal events. Village shows bread, reports and the latest 16 events. Each event number refers to the current branch. The world retains 2,048 events and displays an expiry count.

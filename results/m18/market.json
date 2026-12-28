@@ -1,0 +1,4123 @@
+{
+  "counts": {
+    "kit_race": {
+      "restocked": {
+        "false": 74,
+        "true": 26
+      },
+      "first": {
+        "smith": 47,
+        "carpenter": 53
+      },
+      "kit": {
+        "smith": 36,
+        "carpenter": 38,
+        "carpenter+smith": 26
+      },
+      "job": {
+        "carpenter": 36,
+        "smith": 38,
+        "unclaimed": 26
+      },
+      "advance": {
+        "false": 100
+      },
+      "repaid": {
+        "false": 100
+      },
+      "smith_returned": {
+        "true": 62,
+        "false": 38
+      }
+    },
+    "job_race": {
+      "restocked": {
+        "false": 74,
+        "true": 26
+      },
+      "first": {
+        "smith": 47,
+        "carpenter": 53
+      },
+      "kit": {
+        "none": 74,
+        "smith": 11,
+        "carpenter": 15
+      },
+      "job": {
+        "smith": 51,
+        "carpenter": 49
+      },
+      "advance": {
+        "false": 100
+      },
+      "repaid": {
+        "false": 100
+      },
+      "smith_returned": {
+        "false": 89,
+        "true": 11
+      }
+    },
+    "credit": {
+      "restocked": {
+        "false": 78,
+        "true": 22
+      },
+      "first": {
+        "smith": 100
+      },
+      "kit": {
+        "smith": 78,
+        "carpenter+smith": 22
+      },
+      "job": {
+        "carpenter": 78,
+        "unclaimed": 22
+      },
+      "advance": {
+        "true": 100
+      },
+      "repaid": {
+        "true": 100
+      },
+      "smith_returned": {
+        "true": 100
+      }
+    },
+    "refused": {
+      "restocked": {
+        "false": 78,
+        "true": 22
+      },
+      "first": {
+        "smith": 100
+      },
+      "kit": {
+        "carpenter": 100
+      },
+      "job": {
+        "smith": 100
+      },
+      "advance": {
+        "false": 100
+      },
+      "repaid": {
+        "false": 100
+      },
+      "smith_returned": {
+        "false": 100
+      }
+    }
+  },
+  "runs": {
+    "kit_race": [
+      {
+        "restocked": false,
+        "seed": 0,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 1,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 2,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 3,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 4,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 5,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 6,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 7,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 8,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 9,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 10,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 11,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 12,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 13,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 14,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 15,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 16,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 17,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 18,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 19,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 20,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 21,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 22,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 23,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 24,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 25,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 26,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 27,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 28,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 29,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 30,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 31,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 32,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 33,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 34,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 35,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 36,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 37,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 38,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 39,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 40,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 41,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 42,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 43,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 44,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 45,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 46,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 47,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 48,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 49,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 50,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 51,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 52,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 53,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 54,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 55,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 56,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 57,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 58,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 59,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 60,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 61,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 62,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 63,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 64,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 65,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 66,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 67,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 68,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 69,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 70,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 71,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 72,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 73,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 74,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 75,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 76,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 77,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 78,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 79,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 80,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 81,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 82,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 83,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 84,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 85,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 86,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 87,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 88,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 89,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 90,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 91,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 92,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 93,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 94,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 95,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 96,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 97,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 98,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 99,
+        "first": "carpenter",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      }
+    ],
+    "job_race": [
+      {
+        "restocked": false,
+        "seed": 0,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 1,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 2,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 3,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 4,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 5,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 6,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 7,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 8,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 9,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 10,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 11,
+        "first": "carpenter",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 12,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 13,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 14,
+        "first": "carpenter",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 15,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 16,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 17,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 18,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 19,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 20,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 21,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 22,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 23,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 24,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 25,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 26,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 27,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 28,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 29,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 30,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 31,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 32,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 33,
+        "first": "carpenter",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 34,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 35,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 36,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 37,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 38,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 39,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 40,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 41,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 42,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 43,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 44,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 45,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 46,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 47,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 48,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 49,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 50,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 51,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 52,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 53,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 54,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 55,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 56,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 57,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 58,
+        "first": "carpenter",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 59,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 60,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 61,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 62,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 63,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 64,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 65,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 66,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 67,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 68,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 69,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 70,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 71,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 72,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 73,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 74,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 75,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 76,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 77,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 78,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 79,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 80,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 81,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 82,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 83,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 84,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 85,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 86,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 87,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 88,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 89,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 90,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 91,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 92,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 93,
+        "first": "carpenter",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 94,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 95,
+        "first": "carpenter",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 96,
+        "first": "smith",
+        "kit": "none",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 97,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 98,
+        "first": "carpenter",
+        "kit": "none",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 99,
+        "first": "carpenter",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": true
+      }
+    ],
+    "credit": [
+      {
+        "restocked": false,
+        "seed": 0,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 1,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 2,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 3,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 4,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 5,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 6,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 7,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 8,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 9,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 10,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 11,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 12,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 13,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 14,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 15,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 16,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 17,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 18,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 19,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 20,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 21,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 22,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 23,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 24,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 25,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 26,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 27,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 28,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 29,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 30,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 31,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 32,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 33,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 34,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 35,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 36,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 37,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 38,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 39,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 40,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 41,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 42,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 43,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 44,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 45,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 46,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 47,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 48,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 49,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 50,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 51,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 52,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 53,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 54,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 55,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 56,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 57,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 58,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 59,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 60,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 61,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 62,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 63,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 64,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 65,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 66,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 67,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 68,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 69,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 70,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 71,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 72,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 73,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 74,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 75,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 76,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 77,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 78,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 79,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 80,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 81,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 82,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 83,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 84,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 85,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 86,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 87,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 88,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 89,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 90,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 91,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 92,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 93,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 94,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 95,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 96,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 97,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": false,
+        "seed": 98,
+        "first": "smith",
+        "kit": "smith",
+        "job": "carpenter",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      },
+      {
+        "restocked": true,
+        "seed": 99,
+        "first": "smith",
+        "kit": "carpenter+smith",
+        "job": "unclaimed",
+        "advance": true,
+        "repaid": true,
+        "smith_returned": true
+      }
+    ],
+    "refused": [
+      {
+        "restocked": false,
+        "seed": 0,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 1,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 2,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 3,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 4,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 5,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 6,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 7,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 8,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 9,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 10,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 11,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 12,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 13,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 14,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 15,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 16,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 17,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 18,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 19,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 20,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 21,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 22,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 23,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 24,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 25,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 26,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 27,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 28,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 29,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 30,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 31,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 32,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 33,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 34,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 35,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 36,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 37,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 38,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 39,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 40,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 41,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 42,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 43,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 44,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 45,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 46,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 47,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 48,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 49,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 50,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 51,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 52,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 53,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 54,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 55,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 56,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 57,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 58,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 59,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 60,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 61,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 62,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 63,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 64,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 65,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 66,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 67,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 68,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 69,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 70,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 71,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 72,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 73,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 74,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 75,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 76,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 77,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 78,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 79,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 80,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 81,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 82,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 83,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 84,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 85,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 86,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 87,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 88,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 89,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 90,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 91,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 92,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 93,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 94,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 95,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 96,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 97,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": false,
+        "seed": 98,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      },
+      {
+        "restocked": true,
+        "seed": 99,
+        "first": "smith",
+        "kit": "carpenter",
+        "job": "smith",
+        "advance": false,
+        "repaid": false,
+        "smith_returned": false
+      }
+    ]
+  }
+}

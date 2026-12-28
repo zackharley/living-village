@@ -29,16 +29,18 @@ pub struct Plan {
     pub bought: u64,
     pub labour: u64,
     pub borrowed: u64,
+    #[serde(default)]
+    pub repaid: u64,
 }
 impl Plan {
-    fn note(&mut self, t: u64, text: impl Into<String>) {
+    pub(crate) fn note(&mut self, t: u64, text: impl Into<String>) {
         if self.trace.len() == 12 {
             self.trace.pop_front();
             self.omitted += 1
         }
         self.trace.push_back((t, text.into()));
     }
-    fn choose(&mut self, options: Vec<(&str, i32)>) -> String {
+    pub(crate) fn choose(&mut self, options: Vec<(&str, i32)>) -> String {
         self.options = options
             .into_iter()
             .map(|(name, n)| (name.to_owned(), n))
@@ -48,6 +50,8 @@ impl Plan {
 }
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Planning {
+    #[serde(default)]
+    pub market: Market,
     pub plans: BTreeMap<Id, Plan>,
     pub sightings: BTreeMap<Id, Lead>,
     pub kit_user: Option<Id>,
@@ -111,7 +115,7 @@ impl World {
         self.people[i].activity = label.to_owned();
         self.clock.add(self.clock.now + delay.max(1), i);
     }
-    fn travel_plan(&mut self, i: Id, site: Id, phase: Phase, label: &str) {
+    pub(crate) fn travel_plan(&mut self, i: Id, site: Id, phase: Phase, label: &str) {
         let delay = self.travel(i, site);
         self.schedule_plan(i, phase, label, delay);
     }
@@ -189,9 +193,12 @@ impl World {
         let plan = self.planning.plans.get_mut(&i).unwrap();
         if ok {
             plan.recovered += 1;
-            plan.note(t, "Back at work. Two boards produced.");
+            plan.note(
+                t,
+                format!("Back at work. Produced 2 {}.", GOODS[self.people[i].job]),
+            );
         } else {
-            plan.note(t, "Bench unavailable on return. End this attempt.");
+            plan.note(t, "Work unavailable on return. End this attempt.");
         }
         self.schedule_plan(
             i,
@@ -229,7 +236,7 @@ impl World {
         }
         let t = self.clock.now;
         let p = &self.people[i];
-        if p.job != 1
+        if !matches!(p.job, 1 | 2)
             || self.work_block(i).is_some()
             || (p.hunger >= 95 && p.inventory[0] > 0)
             || p.fatigue >= 95
@@ -240,14 +247,14 @@ impl World {
         let site = p.site;
         let mut plan = self.planning.plans.remove(&i).unwrap();
         let next = match phase {
-            Phase::Search | Phase::Ask | Phase::Return if site == 1 => {
-                if phase == Phase::Return
-                    || self.can_take_plane(i)
-                    || self.plane.holder() == Some(i)
-                {
-                    if phase != Phase::Return {
-                        plan.note(t, "The plane is here. Retry the bench.")
-                    }
+            Phase::Return if site == SITES[p.job] => {
+                self.planning.plans.insert(i, plan);
+                self.resume_shift(i, delay);
+                return true;
+            }
+            Phase::Search | Phase::Ask if site == 1 && p.job == 1 => {
+                if self.can_take_plane(i) || self.plane.holder() == Some(i) {
+                    plan.note(t, "The plane is here. Retry the bench.");
                     self.planning.plans.insert(i, plan);
                     self.resume_shift(i, delay);
                     return true;
@@ -315,7 +322,7 @@ impl World {
                     (Phase::Check, Some(goal), "looking for plane", 0)
                 }
             }
-            Phase::Check => {
+            Phase::Check if p.job == 1 || site == 0 => {
                 if site == 0
                     && self.people[i].hunger >= 95
                     && self.people[i].inventory[0] == 0
@@ -325,7 +332,9 @@ impl World {
                     self.people[i].hunger = 0;
                     plan.note(t, "Bought and ate bread before looking for work.");
                 }
-                if self.plane.holder() == Some(i)
+                if self.people[i].job == 2 && site == 0 {
+                    self.market_choice(i, &mut plan, delay)
+                } else if self.plane.holder() == Some(i)
                     || self.pick_plane(i)
                     || self.try_loan(i, &mut plan)
                 {
@@ -340,38 +349,7 @@ impl World {
                         plan.note(t, "Try the market instead.");
                         (Phase::Check, Some(0), "seeking tools", 0)
                     } else {
-                        let p = &self.people[i];
-                        let price = self.price(9);
-                        let mut scores = vec![("Rest", p.fatigue / 2)];
-                        if self.treasury > 0 {
-                            scores.push((
-                                "Day labour",
-                                38 + p.traits[9] / 3 + if p.coins < 5 { 35 } else { 0 },
-                            ))
-                        }
-                        if self.stock[9] > 0 && p.coins >= price && plan.kits == 0 {
-                            scores.push((
-                                "Buy kit",
-                                40 + p.traits[8] / 3 + (p.coins.min(15) as i32) - price as i32 * 5,
-                            ))
-                        }
-                        let choice = plan.choose(scores);
-                        if choice == "Buy kit" && self.buy(i, 9) {
-                            self.people[i].inventory[9] -= 1;
-                            plan.kits = 1;
-                            plan.bought += 1;
-                            plan.note(t, format!("Paid {price} for a one-shift kit."));
-                            (Phase::Return, Some(1), "bringing tools back", 0)
-                        } else if choice == "Day labour" && self.treasury > 0 {
-                            self.treasury -= 1;
-                            self.people[i].coins += 1;
-                            plan.labour += 1;
-                            plan.note(t, "Accepted market work for one coin.");
-                            (Phase::Idle, None, "market labour", delay)
-                        } else {
-                            plan.note(t, "No worthwhile work. End the search.");
-                            (Phase::Idle, None, "rest", delay)
-                        }
+                        self.market_choice(i, &mut plan, delay)
                     }
                 }
             }

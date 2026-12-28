@@ -1,3 +1,5 @@
+mod market;
+pub use market::*;
 mod recovery;
 pub use recovery::*;
 mod plane;
@@ -353,6 +355,21 @@ impl World {
     }
     pub fn check(&self) {
         self.check_plane();
+        for (&i, &(j, cause)) in &self.planning.market.advances {
+            assert!(
+                i != j
+                    && cause <= self.serial
+                    && self.people[i].health > 0
+                    && self.people[j].health > 0
+            );
+        }
+        assert!(
+            self.planning
+                .market
+                .wear
+                .values()
+                .all(|&v| v <= HAMMER_LIFE)
+        );
         let mut count = vec![0; self.people.len()];
         for (s, v) in self.present.iter().enumerate() {
             for &i in v {
@@ -705,11 +722,19 @@ impl World {
                 }
             }
             2 => {
-                if !self.work(i) && self.people[i].job == 1 {
+                if !self.work(i) {
+                    if self.seek_hammer(i) {
+                        return true;
+                    }
                     if self.start_search(i) {
                         return true;
                     }
-                    self.people[i].activity = "waiting for bench".into();
+                    self.people[i].activity = if self.people[i].job == 1 {
+                        "waiting for bench"
+                    } else {
+                        "waiting for work"
+                    }
+                    .into();
                 }
             }
             4 => {
@@ -800,6 +825,9 @@ impl World {
         if self.treasury < 2 || p.health == 0 || p.destination.is_some() || p.site != SITES[job] {
             return false;
         }
+        if job == 2 && !self.hammer_ready(i) {
+            return false;
+        }
         if job == 1 {
             let busy = self.planning.kit_user.is_some()
                 || matches!(self.plane.location, Location::Using { .. });
@@ -829,6 +857,13 @@ impl World {
         if let Some(j) = employer {
             p.coins -= 1;
             self.people[j].coins += 1
+        }
+        if repayment + i64::from(employer.is_some()) < 2
+            && self.planning.market.advances.contains_key(&i)
+        {
+            let mut plan = self.planning.plans.remove(&i).unwrap();
+            self.settle_advance(i, &mut plan);
+            self.planning.plans.insert(i, plan);
         }
         true
     }
@@ -886,6 +921,7 @@ impl World {
             &[],
         );
         self.stop_search(v, "Died during search.");
+        self.close_advances(v);
         self.drop_plane(v, cause);
         let evidence = a.filter(|_| draw(self.seed, self.clock.now, v, 71) % 100 < 42);
         self.bodies.push(Body {
@@ -1025,7 +1061,10 @@ impl World {
         }
     }
     pub fn stage(&mut self, witness: bool) {
-        self.planning.plans.clear();
+        self.planning.plans.retain(|i, p| {
+            p.phase = Phase::Idle;
+            p.kits > 0 || self.planning.market.advances.contains_key(i)
+        });
         self.planning.sightings.clear();
         for i in self.present[1].clone() {
             if self.people[i].health > 0 {

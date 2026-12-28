@@ -1,6 +1,7 @@
 # The Living Village
 A local Rust research prototype. Start with the [M12 study](docs/m12.md), [original experiment report](docs/results.md), [design record](docs/design.md), [milestones](docs/backlog.md) or original [brief](VISION.md).
-Run the [M17 Observer sandbox](docs/observer.md), compare the [workshop cases](docs/workshop.md) or watch the [seed 7 film](docs/visual.md).
+Run the [M18 Observer sandbox](docs/observer.md), compare the [workshop cases](docs/workshop.md) or watch the [seed 7 film](docs/visual.md).
+Compare how a [one-coin advance changes who works](docs/market.md) in the M18 market study.
 Watch a carpenter [adapt to a missing tool](docs/planning.md) in three matched scenarios.
 Read the [M16 plane experiment](docs/plane.md) to compare custody, inheritance and workshop production.
 

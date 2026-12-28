@@ -34,7 +34,7 @@ var dialog=ConfirmationDialog.new()
 var pointer=Label.new()
 var agents=[]
 var scene_time=0.
-var options=["control","witness","free","depart","discover","group","illness","intimidate","rumour","shut","lost","missing","lender"]
+var options=["control","witness","free","depart","discover","group","illness","intimidate","rumour","shut","lost","missing","lender","kit_race","job_race","credit","refused"]
 const GOLD=Color("f6c27e")
 const IVORY=Color("fff0d5")
 const DIM=Color("a6bcb6")
@@ -275,13 +275,13 @@ func interface_setup():
     add_child(layer)
     var top=panel(layer,18,16,882,66)
     label(top,"The Living Village",18,7,225,32,26,IVORY,true)
-    label(top,"O B S E R V E R     /     M 1 7",19,38,210,18,11,GOLD)
+    label(top,"O B S E R V E R     /     M 1 8",19,38,210,18,11,GOLD)
     label(top,"Seed",250,15,48,34,14,DIM)
     seed_field=put(top,LineEdit.new(),294,15,108,35)
     seed_field.text="7"
     seed_field.max_length=18
     seed_field.text_submitted.connect(func(_x):seed_field.release_focus(); generate())
-    scenario=menu(top,["Workshop • calm","Witnessed killing","Daily life","Killer leaves","Discovery","Group witnesses","Illness","Intimidation","Rumour","Closed door","Plane at market","Plane withheld","Borrow a plane"],412,15,215)
+    scenario=menu(top,["Workshop • calm","Witnessed killing","Daily life","Killer leaves","Discovery","Group witnesses","Illness","Intimidation","Rumour","Closed door","Plane at market","Plane withheld","Borrow a plane","Last tool kit","One day job","A trusted smith","Credit refused"],412,15,215)
     button(top,"New village",638,15,125,generate)
     button(top,"Overview",773,15,94,overview)
     var controls=panel(layer,18,94,500,52)
@@ -386,7 +386,7 @@ func generate():
     if not seed_field.text.is_valid_int() or int(seed_field.text)<0:
         status.text="Enter a positive integer seed"
         return
-    selected=2
+    selected=5 if scenario.selected>=15 else 2
     request("new %d %s"%[int(seed_field.text),options[scenario.selected]])
     if scenario.selected>=10:show_tab(1)
     locate()
@@ -446,7 +446,15 @@ var plan_bar
 var plan_title
 var plan_status
 var next_step
+func next_worker():
+    if active_case>=13 and selected in [2,5]:
+        var other=7-selected
+        if world.cast[other][3]>0 and world.cast[other][3]<world.cast[selected][3]:
+            return other
+    return selected
 func next_decision():
+    var worker=next_worker()
+    if worker!=selected:select_person(worker)
     var wait_minutes=int(world.cast[selected][3])
     if wait_minutes>0:jump(wait_minutes)
 func refresh_plan():
@@ -455,14 +463,28 @@ func refresh_plan():
     if not plan_bar.visible:return
     plan_title.text=world.person.name.to_upper()+"    /    EARN A WAGE    /    "+("FINISHED" if plan.phase=="Idle" else plan.phase.to_upper())
     plan_status.text=plan.trace[-1][1]
-    var due=int(world.cast[selected][3])
+    if plan.trace.size()>1 and plan.trace[-2][0]==plan.trace[-1][0] and plan.trace[-2][1].begins_with("Repaid"):
+        plan_status.text=plan.trace[-2][1]+" Shift restored."
+    var due=int(world.cast[next_worker()][3])
     next_step.disabled=due<=0
     next_step.text="Next   +%d min"%due if due else "No turn"
+func market_details():
+    var txt=heading("MARKET   /   "+("JOB OPEN" if world.job_open else "NO VACANCY"))
+    txt+="Tool kits   %d   ·   Price   %d\n"%[world.tools,world.tool_price]
+    if world.last_job!=null and not world.job_open:
+        txt+="Hired   "+who(world.last_job[1])+"\n"
+    if world.advance!=null:txt+="[color=#efbb78]Owes "+who(world.advance[0])+" one coin[/color]\n"
+    if world.job=="smith":txt+="Hammer   %d shifts left\n"%(world.hammer_life-int(world.wear if world.wear!=null else 0))
+    if active_case>=13:
+        for id in [2,5]:
+            txt+=who(id)+"   ·   "+world.cast[id][6].capitalize()+"\n"
+    return txt+"\n"
 func plan_details():
     var plan=world.recovery
     if plan==null:return ""
-    var txt=heading("CARPENTRY   /   "+("LAST PLAN" if plan.phase=="Idle" else "ACTIVE PLAN"))
-    txt+="%d shifts restored   ·   %d loans\n%d kits bought   ·   %d day jobs\n"%[plan.recovered,plan.borrowed,plan.bought,plan.labour]
+    var txt=market_details()+heading(world.job.to_upper()+"   /   "+("LAST PLAN" if plan.phase=="Idle" else "ACTIVE PLAN"))
+    txt+="Shifts restored   %d   ·   Loans   %d\nKits bought   %d   ·   Day jobs   %d\n"%[plan.recovered,plan.borrowed,plan.bought,plan.labour]
+    if plan.repaid:txt+="[color=#efbb78]Advances repaid   %d[/color]\n"%plan.repaid
     if plan.lead!=null:
         txt+="Lead   "+world.places[plan.lead.site]+" via "+who(plan.lead.source)+"\n"
     if plan.options.size():

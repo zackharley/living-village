@@ -6,7 +6,9 @@ use village::*;
 fn start(seed: u64, case: &str) -> World {
     let mut w = World::new(seed, 50);
     w.advance(180 * DAY + 600);
-    if matches!(case, "missing" | "lost" | "lender") {
+    if MARKET_CASES.contains(&case) {
+        w.stage_market(case)
+    } else if matches!(case, "missing" | "lost" | "lender") {
         w.stage_missing_tool(case)
     } else if case == "shut" {
         w.stage_shut_workshop();
@@ -71,6 +73,7 @@ impl Session {
             "new"
                 if arg.is_some()
                     && (matches!(case, "free" | "shut" | "missing" | "lost" | "lender")
+                        || MARKET_CASES.contains(&case)
                         || STUDY.contains(&case)) =>
             {
                 *w = start(n, case);
@@ -184,7 +187,7 @@ impl Session {
         } else {
             None
         };
-        json!({"recovery":w.planning.plans.get(&id),"kit_user":w.planning.kit_user,"sighting":w.planning.sightings.get(&id),"plane":w.plane,"floor":w.floor_anchor(),
+        json!({"tools":w.stock[9],"tool_output":w.output[9],"tool_price":w.price(9),"job_open":w.job_open(),"last_job":w.planning.market.last_job,"advance":w.planning.market.advances.get(&id),"wear":w.planning.market.wear.get(&id),"hammer_life":HAMMER_LIFE,"recovery":w.planning.plans.get(&id),"kit_user":w.planning.kit_user,"sighting":w.planning.sightings.get(&id),"plane":w.plane,"floor":w.floor_anchor(),
         "handling":[w.can_take_plane(id),w.can_set_plane(id),w.can_return_plane(id)],
         "boards":w.output[1],"home_path":home,"room":w.room(id),"closed":w.door_closed,"undo":self.undo.len(),"ok":result.is_ok(),"message":result.unwrap_or_else(|msg|msg),"seed":w.seed.to_string(),
  "time":w.clock.now,"cast":cast,"roads":w.roads,"places":w.places,"person":p,"job":JOBS[p.job],

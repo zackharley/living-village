@@ -85,5 +85,21 @@ func exercise():
             assert(s.world.recovery.borrowed==1)
         s.rewind()
         assert(s.world.time==259810)
+    for index in [13,14,15,16]:
+        s.scenario.select(index)
+        s.generate()
+        s.next_decision()
+        assert(s.world.time==259805)
+        if index==15:
+            assert(s.selected==5 and s.world.advance[0]==3)
+            assert(s.market_details().contains("Owes Margaret"))
+        s.next_decision()
+        assert(s.world.time==259810 and not s.world.job_open)
+        assert(s.world.last_job[1]==(5 if index in [13,16] else 2))
+        if index==15:
+            s.next_decision()
+            assert(s.selected==5 and s.world.advance==null and s.world.recovery.recovered==1)
+            s.rewind()
+            assert(s.world.advance[0]==3)
     print("Observer checks passed")
     quit()
