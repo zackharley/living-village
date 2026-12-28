@@ -1,3 +1,5 @@
+mod plane;
+pub use plane::*;
 mod situation;
 mod space;
 use serde::{Deserialize, Serialize};
@@ -158,6 +160,8 @@ pub struct Body {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct World {
+    #[serde(default)]
+    pub plane: Plane,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub door_closed: bool,
     pub seed: u64,
@@ -217,6 +221,7 @@ impl World {
             steps: 0,
             situations: Default::default(),
             door_closed: false,
+            plane: Plane::default(),
         };
         for i in 0..n {
             let r = |k| draw(seed, 0, i, k);
@@ -296,6 +301,7 @@ impl World {
         w
     }
     pub fn place(&mut self, i: Id, s: Id) {
+        self.finish_plane(i);
         let p = &mut self.people[i];
         self.present[p.site].retain(|&j| j != i);
         self.present[s].push(i);
@@ -333,6 +339,7 @@ impl World {
         self.serial
     }
     pub fn travel(&mut self, i: Id, s: Id) -> u64 {
+        self.finish_plane(i);
         let cost = self.trip_minutes(i, s);
         let p = &mut self.people[i];
         p.destination = Some(s);
@@ -340,6 +347,7 @@ impl World {
         cost
     }
     pub fn check(&self) {
+        self.check_plane();
         let mut count = vec![0; self.people.len()];
         for (s, v) in self.present.iter().enumerate() {
             for &i in v {
@@ -539,6 +547,7 @@ impl World {
         let Some(i) = self.clock.pop() else {
             return false;
         };
+        self.finish_plane(i);
         self.steps += 1;
         let t = self.clock.now;
         let r = |k| draw(self.seed, t, i, k);
@@ -688,7 +697,9 @@ impl World {
                 }
             }
             2 => {
-                self.work(i);
+                if !self.work(i) && self.people[i].job == 1 {
+                    self.people[i].activity = "waiting for bench".into();
+                }
             }
             4 => {
                 self.report(i);
@@ -778,6 +789,14 @@ impl World {
         if self.treasury < 2 || p.health == 0 || p.destination.is_some() || p.site != SITES[job] {
             return false;
         }
+        if job == 1 {
+            if !self.start_plane(i) {
+                self.plane.missed += 1;
+                return false;
+            }
+            self.plane.shifts += 1;
+        }
+        let p = &mut self.people[i];
         let amount = if job == 0 { 14 } else { 2 };
         self.output[job] += amount;
         // Outside merchants buy one unit per shift and any overflow at one coin.
@@ -849,6 +868,7 @@ impl World {
             },
             &[],
         );
+        self.drop_plane(v, cause);
         let evidence = a.filter(|_| draw(self.seed, self.clock.now, v, 71) % 100 < 42);
         self.bodies.push(Body {
             victim: v,
@@ -900,6 +920,7 @@ impl World {
         if self.people[i].destination.is_some() || self.people[i].health == 0 {
             return;
         }
+        self.notice_plane(i);
         for k in 0..self.bodies.len() {
             let b = &self.bodies[k];
             if b.cleared
@@ -962,7 +983,9 @@ impl World {
                     }
                     let coins = std::mem::take(&mut self.people[v].coins);
                     self.people[h].coins += coins;
-                    self.record(v, Some(h), &format!("estate {coins} coins"), &[cause]);
+                    let settlement =
+                        self.record(v, Some(h), &format!("estate {coins} coins"), &[cause]);
+                    self.inherit_plane(v, h, settlement);
                 }
             }
         }
@@ -996,6 +1019,9 @@ impl World {
                 "present"
             }
             .into();
+        }
+        if self.people[1].job == 1 {
+            self.start_plane(1);
         }
     }
     pub fn scenario(&mut self, case: &str) {
@@ -1097,6 +1123,9 @@ impl World {
         };
         if ok && matches!(cmd, "work" | "steal" | "attack") {
             self.advance(120);
+        }
+        if ok && cmd == "work" {
+            self.finish_plane(0);
         }
         if cmd != "hide" {
             self.observe(0)

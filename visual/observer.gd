@@ -79,6 +79,64 @@ func draw_path():
     for j in markers.size():mm.set_instance_transform(j,markers[j])
     route_marks.multimesh=mm
 
+var tool
+var tool_controls
+var handling=[]
+var tool_caption
+var track_tool=false
+func tool_state():
+    var loc=world.plane.location
+    match loc.kind:
+        "Bench":return "On the workbench"
+        "Using":return "In use by "+who(loc.actor)
+        "Carried":return "Carried by "+who(loc.actor)
+        _:return "Dropped at "+world.places[loc.site]
+func inspect_plane():
+    show_tab(3)
+    tracking=false
+    track_tool=true
+    distance=3.15
+    tilt=1.12
+    yaw=.08
+func tool_details():
+    var p=world.plane
+    var txt=heading("CARPENTER’S PLANE")
+    txt+=tool_state()+"\nOwner    "+who(p.owner)+"\n"
+    if p.found!=null:txt+="Found by    "+who(p.found)+"\n"
+    txt+="\n"+heading("WORKSHOP   /   SINCE DAY 0")
+    txt+="%d boards   ·   %d shifts\n%d attempts blocked by tool access\n\n"%[world.boards,p.shifts,p.missed]
+    txt+=heading("TOOL HISTORY")
+    for j in range(p.log.size()-1,-1,-1):
+        var entry=p.log[j]
+        var cause="   ·   #%d"%entry[3] if entry[3]>0 else ""
+        txt+="[color=#a6bcb6]"+stamp(entry[0])+cause+"[/color]\n"+who(entry[1])+" "+entry[2]+".\n\n"
+    if p.changes>p.log.size():txt+="%d older entries expired"%[p.changes-p.log.size()]
+    return txt
+func position_tool():
+    var loc=world.plane.location
+    tool.rotation=Vector3.ZERO
+    match loc.kind:
+        "Bench":
+            tool.position=V(-7.61,1.081,-3.35)
+            tool.rotation.y=1.28
+        "Floor":
+            tool.position=ground(Vector2(world.floor[0],world.floor[1]))+V(.06,.03,.66)
+            tool.rotation.y=.76
+        _:
+            var a=agents[loc.actor]
+            if loc.kind=="Using":
+                var stroke=sin(scene_time*4.)
+                a.rotation.y=PI
+                a.chest.rotation.x=.19+.09*stroke
+                for j in 2:
+                    a.arms[j].rotation.x=-.62-stroke*.19
+                    a.arms[j].rotation.z=.32 if j==0 else -.32
+                    a.arms[j].get_child(1).rotation.x=-.72
+                tool.global_transform=a.global_transform*Transform3D(Basis.IDENTITY,V(0,.91,.55+.095*stroke))
+            else:
+                var elbow=a.arms[1].get_child(1)
+                tool.global_transform=elbow.global_transform*Transform3D(Basis.IDENTITY,V(0,-.49,.15))
+
 func _ready():
     Engine.max_fps=60
 
@@ -88,6 +146,7 @@ func _ready():
     terrain(int(plan.skip))
     add_child(shop)
     shop.build(plan)
+    tool=shop.make_plane()
     # Warm light under the eaves keeps faces readable in the workshop shade.
     var lamp=OmniLight3D.new()
     add_child(lamp)
@@ -154,6 +213,7 @@ func request(command):
     if world.ok and command.begins_with("save"):
         saved_cases[slots.selected]=active_case
     if world.ok and (command.begins_with("load") or command.begins_with("new")):
+        track_tool=false
         active_case=saved_cases[slots.selected] if command.begins_with("load") else scenario.selected
         scenario.select(active_case)
         seed_field.text=world.seed
@@ -214,7 +274,7 @@ func interface_setup():
     add_child(layer)
     var top=panel(layer,18,16,882,66)
     label(top,"The Living Village",18,7,225,32,26,IVORY,true)
-    label(top,"O B S E R V E R     /     M 1 5",19,38,210,18,11,GOLD)
+    label(top,"O B S E R V E R     /     M 1 6",19,38,210,18,11,GOLD)
     label(top,"Seed",250,15,48,34,14,DIM)
     seed_field=put(top,LineEdit.new(),294,15,108,35)
     seed_field.text="7"
@@ -232,6 +292,12 @@ func interface_setup():
     preview=button(controls,"Route",354,9,134,draw_path)
     preview.toggle_mode=true
     preview.tooltip_text="Preview the route home or the full trip in progress"
+    tool_controls=panel(layer,18,527,434,72)
+    tool_caption=label(tool_controls,"",14,3,408,24,14,GOLD)
+    for j in 3:
+        handling.append(button(tool_controls,["Pick up","Drop","To bench"][j],12+j*103,30,96,act.bind(["pickup","drop","return"][j])))
+    button(tool_controls,"Locate",321,30,100,inspect_plane)
+    tool_controls.visible=false
     sidebar=panel(layer,916,16,346,688)
     label(sidebar,"V I L L A G E R",18,11,160,26,12,GOLD)
     roster=menu(sidebar,[],17,44,212)
@@ -239,8 +305,8 @@ func interface_setup():
     button(sidebar,"Find",238,44,90,locate)
     banner=label(sidebar,"",18,86,312,30,19,IVORY,true)
     stats=label(sidebar,"",18,117,312,27,13,DIM)
-    for i in 3:
-        tabs.append(button(sidebar,["Profile","Decisions","Village"][i],17+i*105,154,100,show_tab.bind(i)))
+    for i in 4:
+        tabs.append(button(sidebar,["Profile","Decisions","Village","Plane"][i],[17,92,184,261][i],154,[70,87,72,68][i],show_tab.bind(i)))
     info=put(sidebar,RichTextLabel.new(),18,202,311,280)
     info.bbcode_enabled=true
     info.add_theme_font_size_override("normal_font_size",14)
@@ -322,12 +388,14 @@ func select_person(id):
     info.scroll_to_line(0)
     locate()
 func view_shop():
+    track_tool=false
     tracking=false
     target=V(-9.875,0,-1.5)
     distance=9.4
     yaw=.24
     tilt=.97
 func locate():
+    track_tool=false
     tracking=true
     distance=6.1
     tilt=.25
@@ -337,12 +405,14 @@ func locate():
         yaw=.22
         tilt=.93
 func overview():
+    track_tool=false
     tracking=false
     target=V(0,0,0)
     distance=37
     yaw=0
     tilt=.98
 func show_tab(i):
+    if i!=3:track_tool=false
     tab=i
     info.scroll_to_line(0)
     refresh()
@@ -365,6 +435,7 @@ func who(id):
 func heading(txt):
     return "[color=#efbb78]"+txt+"[/color]\n"
 func details():
+    if tab==3:return tool_details()
     var p=world.person
     var s=world.situation
     var text=""
@@ -428,7 +499,10 @@ func refresh():
         stats.text=p.activity.capitalize()+" → "+world.places[p.destination]+"   ·   %d min"%world.cast[selected][3]
     else:
         stats.text=p.activity.capitalize()+"   ·   "+world.room
-    for i in 3:highlight(tabs[i],i==tab)
+    for i in 4:highlight(tabs[i],i==tab)
+    tool_controls.visible=tab==3
+    tool_caption.text="Handling as "+p.name+"    /    "+tool_state()
+    for j in 3:handling[j].disabled=not world.handling[j]
     var txt=details()
     if txt!=info.text:
         var scroll=info.get_v_scroll_bar().value
@@ -484,7 +558,9 @@ func update_scene(dt):
         if c[4]==0:
             a.rotation.z=PI/2
             a.position.y+=.23
+    position_tool()
     if tracking:target=position_at(selected)
+    if track_tool:target=tool.global_position-Vector3.UP*1.10
     var right=V(cos(yaw),0,-sin(yaw))
     var forward=V(sin(yaw),0,cos(yaw))
     var center=target+V(0,1.12,0)+right*distance*.216
@@ -495,8 +571,12 @@ func update_scene(dt):
     terrain_material.set_shader_parameter("clip_depth",maxf(0,distance-2.55))
 
     var head=agents[selected].position+V(0,2.16 if world.person.health>0 else .7,0)
+    if track_tool:
+        head=tool.global_position+Vector3.UP*.78
+        pointer.text="Carpenter’s plane"
+    else:pointer.text=world.person.name+"   ·   "+world.person.activity.capitalize()
     var screen=camera.unproject_position(head)
-    pointer.visible=agents[selected].visible and not camera.is_position_behind(head) and Rect2(100,115,723,490).has_point(screen)
+    pointer.visible=(track_tool or agents[selected].visible) and not camera.is_position_behind(head) and Rect2(100,115,723,490).has_point(screen)
     pointer.position=screen-Vector2(pointer.size.x*.5,30)
 func _process(dt):
     if world.is_empty():return
@@ -511,6 +591,7 @@ func _process(dt):
         var move=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
         if move.length()>0:
             tracking=false
+            track_tool=false
             move=move.normalized().rotated(-yaw)*dt*distance*.74
             target+=V(move.x,0,move.y)
             target=target.clamp(V(-45,0,-35),V(45,0,32))
@@ -539,6 +620,9 @@ func _unhandled_input(e):
         tilt=clampf(tilt+.005*e.relative.y,.08,1.48)
 func pick(pos):
     seed_field.release_focus()
+    if not camera.is_position_behind(tool.global_position) and pos.distance_to(camera.unproject_position(tool.global_position))<14:
+        inspect_plane()
+        return
     var best=INF
     var found=-1
     for i in agents.size():

@@ -28,3 +28,7 @@ The [observer experiment](observer.md) covers seed selection, live observation, 
 ## M14 and M15 • Workshop slice
 
 Shared outdoor routes, an indoor partition and workshop perception are available in the [paired experiment](workshop.md). Extend geometry and perception to other interiors, test crowd clearance and attention on roads, and replace fixed stations with usable work objects. M16 can start with a carpenter using a bench, putting down a tool and leaving it behind after interruption.
+
+## M16 • Tool experiment
+
+The [plane experiment](plane.md) links one physical object to shifts, wages, death, estate settlement and observation. M17 can test whether a carpenter who encounters an empty bench forms a short plan using only local evidence. Compare a visible dropped tool, an unseen tool in the next room and a missing tool taken to market. Keep title separate from permission and give up or replan when information goes stale.

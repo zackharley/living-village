@@ -1,0 +1,17 @@
+{
+  "seeds": "0..99",
+  "changed": 49,
+  "first_response": {
+    "open": {
+      "flee": 44,
+      "report immediately": 6,
+      "freeze": 49,
+      "call for help": 1
+    },
+    "shut": {
+      "freeze": 70,
+      "call for help": 29,
+      "flee": 1
+    }
+  }
+}

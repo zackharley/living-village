@@ -94,6 +94,10 @@ impl Session {
                     "Workshop passage open"
                 });
             }
+            "pickup" if w.pick_plane(id) => return Ok("Picked up the plane"),
+            "drop" if w.set_plane(id, false) => return Ok("Set the plane down"),
+            "return" if w.set_plane(id, true) => return Ok("Returned the plane to the bench"),
+            "pickup" | "drop" | "return" => return Err("Plane unavailable or out of reach"),
             "shortage" => {
                 if w.stock[0] == 0 {
                     return Err("Market already out of bread");
@@ -176,7 +180,9 @@ impl Session {
         } else {
             None
         };
-        json!({"home_path":home,"room":w.room(id),"closed":w.door_closed,"undo":self.undo.len(),"ok":result.is_ok(),"message":result.unwrap_or_else(|msg|msg),"seed":w.seed.to_string(),
+        json!({"plane":w.plane,"floor":w.floor_anchor(),
+        "handling":[w.can_take_plane(id),w.can_set_plane(id),w.can_return_plane(id)],
+        "boards":w.output[1],"home_path":home,"room":w.room(id),"closed":w.door_closed,"undo":self.undo.len(),"ok":result.is_ok(),"message":result.unwrap_or_else(|msg|msg),"seed":w.seed.to_string(),
  "time":w.clock.now,"cast":cast,"roads":w.roads,"places":w.places,"person":p,"job":JOBS[p.job],
  "situation":w.situations.get(&id),"slots":slots,"events":events,"history":personal,"serial":w.serial,
  "dropped":w.serial-w.events.len() as u64,"stock":w.stock[0],"price":w.price(0),"reports":w.reports.len(),"local":id!=0&&w.local(0,id)})
@@ -221,7 +227,20 @@ mod tests {
     use super::*;
     #[test]
     fn closed_setup_with_inbound_worker() {
-        let mut w = start(4, "shut");
+        // Stage the inbound trip directly so new economics can change routines.
+        let mut w = start(4, "free");
+        w.place(4, 0);
+        w.clock.cancel(4);
+        let t = w.clock.now + w.travel(4, 1);
+        w.clock.add(t, 4);
+        w.stage_shut_workshop();
+        assert!(
+            w.clock
+                .entries
+                .iter()
+                .any(|&(at, _, id)| id == 4 && at == t + 6)
+        );
+        w.damage(Some(0), 1, 100);
         w.advance(0);
         assert!(w.door_closed && w.situations[&2].noise.is_some());
         assert!(!w.toggle_door());

@@ -1,6 +1,14 @@
-# Village Observer • M15
+# Village Observer • M16
 
 Unzip the download and open **Village Observer.app**. Keep the app intact. It includes Godot and the Rust simulation for Apple Silicon and Intel Macs running macOS 11 or later. It runs offline. This development build is ad hoc signed without Apple notarization. If blocked, use System Settings → Privacy & Security → Open Anyway only if you trust the source.
+
+## Follow the carpenter’s plane
+
+Start on seed 7 with Workshop • calm. Select Thomas, open Plane and press Locate. The camera follows the tool. Click Find or View to leave that camera. The Plane tab shows legal ownership, physical custody, production totals since day zero and the last 16 tool events. Numbers beside events refer to causes in the village chronicle.
+
+- Save the calm workshop. Kill Thomas and inspect Plane. William can find the plane while another person inherits it. Switch to Player and use Pick up, then To bench. Back undoes each action.
+- Load the calm workshop. With Thomas selected, choose To bench. Select Player and pick up the plane. Choose a villager at the market and use Visit site to carry the plane away. Select Player again to Drop it. The original floor location stays fixed when the player travels.
+- Pick up, Drop and To bench act as the selected character. They are developer controls and can be disabled by distance, travel, death or another holder. Reach uses sites, fixed workshop stations and the partition. No action automatically changes the legal owner.
 
 ## Compare two rooms
 

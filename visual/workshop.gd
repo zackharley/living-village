@@ -46,8 +46,6 @@ func build(plan):
         for z in [-3.65,-3.12]:block(x,.52,z,.14,.96,.14,BEAM)
     block(-8.24,1,-3.38,2.43,.15,.84,PINE)
     for j in 3:block(-8.72,1.12+j*.07,-3.53,1.23,.064,.28,OAK)
-    block(-7.56,1.15,-3.38,.45,.15,.23,BEAM)
-    block(-7.45,1.27,-3.38,.085,.18,.16,"6c7471").rotation.z=.45
     for j in 7:
         block(-11.63,.17+j*.145,-3.46,2.26-j*.06,.133,.68,PINE if j%2 else OAK)
     for x in [-12.45,-11.14]:
@@ -63,3 +61,17 @@ func build(plan):
     block(0,1,span-.28,.27,.13,.12,"ffb94c",gate)
 func set_shut(shut):
     gate.visible=shut
+
+func make_plane():
+    var tool=Node3D.new()
+    add_child(tool)
+    # Iron sole, beech stock, angled blade, rear tote and brass pin.
+    block(0,.016,0,.16,.032,.52,"36383a",tool)
+    block(0,.078,0,.155,.107,.51,"d48b39",tool)
+    block(0,.17,.025,.123,.185,.032,"b0bab9",tool).rotation.x=-.56
+    block(0,.15,.085,.11,.085,.072,"65351b",tool).rotation.x=-.56
+    block(0,.183,-.16,.065,.161,.059,"66311c",tool).rotation.x=-.18
+    block(0,.253,-.17,.08,.042,.115,"87451f",tool)
+    block(0,.127,-.021,.169,.032,.044,"ffd47c",tool)
+    block(0,.16,.192,.087,.06,.082,"66311c",tool)
+    return tool

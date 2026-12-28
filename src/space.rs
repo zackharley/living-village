@@ -84,6 +84,9 @@ impl World {
         if site != 1 {
             return true;
         }
+        self.station_sight(i, j)
+    }
+    pub(crate) fn station_sight(&self, i: Id, j: Id) -> bool {
         let (a, b) = (station(i), station(j));
         !MAP.walls.iter().any(|&wall| crosses(a, b, wall))
             && !(self.door_closed && crosses(a, b, MAP.door))
@@ -120,6 +123,9 @@ impl World {
         }
     }
     pub fn toggle_door(&mut self) -> bool {
+        if matches!(self.plane.location,Location::Using{actor} if west(actor)) {
+            return false;
+        }
         // Reserve the chosen route until arrival, including the way round the yard.
         if self.people.iter().enumerate().any(|(i, p)| {
             p.destination
@@ -154,6 +160,12 @@ impl World {
     }
     // Each waypoint carries minutes remaining. Godot interpolates along the
     // same edges, preserving the seeded cost on each side of the market.
+    pub fn floor_anchor(&self) -> Option<[f64; 2]> {
+        if let Location::Floor { site, station } = self.plane.location {
+            return Some(spoke(station, site, self.door_closed)[0]);
+        }
+        None
+    }
     pub fn waypoints(&self, i: Id) -> Vec<[f64; 3]> {
         let p = &self.people[i];
         return self.path_to(i, p.destination);
