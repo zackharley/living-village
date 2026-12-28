@@ -139,3 +139,7 @@ Plan for the next meal using private inventory, hunger and a six-hour price memo
 ## M31 • Who will share their last loaf?
 
 Let obligation, affection, loyalty, empathy and personal need shape local requests and refusals. Preserve stronger commitments when relationship memory fills. Risk tolerance changes how early people buy reserves. Share.tla and Ties.tla model consent, conservation and bounded retention.
+
+## M32 • Where could William earn his dinner?
+
+Compare four mornings in 1,000 villages. Play village 44 before or after the killing from the pause menu. Fix duplicate scheduling during a fatal confrontation and keep checks for immediate danger when seeking alternative work. See docs/crisis.md for the paired test and limits.

@@ -1,0 +1,135 @@
+[
+  {
+    "command": "view",
+    "time": "10:00",
+    "place": "Bench room",
+    "result": "",
+    "ok": true,
+    "coins": 7,
+    "bread": 2,
+    "nearby": [
+      "Thomas",
+      "William"
+    ]
+  },
+  {
+    "command": "interact 1 give",
+    "time": "10:01",
+    "place": "Bench room",
+    "result": "Gave one coin",
+    "ok": true,
+    "coins": 6,
+    "bread": 2,
+    "nearby": [
+      "Thomas",
+      "William"
+    ]
+  },
+  {
+    "command": "interact 0 latch",
+    "time": "10:02",
+    "place": "Bench room",
+    "result": "Closed the workshop door",
+    "ok": true,
+    "coins": 6,
+    "bread": 2,
+    "nearby": [
+      "Thomas"
+    ]
+  },
+  {
+    "command": "interact 2 give",
+    "time": "10:02",
+    "place": "Bench room",
+    "result": "That action is no longer available",
+    "ok": false,
+    "coins": 6,
+    "bread": 2,
+    "nearby": [
+      "Thomas"
+    ]
+  },
+  {
+    "command": "interact 1 latch",
+    "time": "10:03",
+    "place": "Bench room",
+    "result": "Opened the workshop door",
+    "ok": true,
+    "coins": 6,
+    "bread": 2,
+    "nearby": [
+      "Thomas",
+      "William"
+    ]
+  },
+  {
+    "command": "walk 0",
+    "time": "10:03",
+    "place": "On the road",
+    "result": "Walking",
+    "ok": true,
+    "coins": 6,
+    "bread": 2,
+    "nearby": []
+  },
+  {
+    "command": "tick 18",
+    "time": "10:21",
+    "place": "Market",
+    "result": "Arrived",
+    "ok": true,
+    "coins": 6,
+    "bread": 2,
+    "nearby": [
+      "Alan 5",
+      "Rose 6",
+      "Alan 10",
+      "Alan 12",
+      "Rose 15",
+      "Rose 19",
+      "Agnes 22",
+      "Rose 23",
+      "Rose 25",
+      "Edith 27",
+      "Alan 28",
+      "Peter 29",
+      "Alan 32",
+      "Hugh 33",
+      "Peter 36",
+      "Matilda 40",
+      "Matilda 43",
+      "John 45",
+      "Hugh 49"
+    ]
+  },
+  {
+    "command": "interact 1 bread",
+    "time": "10:22",
+    "place": "Market",
+    "result": "Bought one loaf",
+    "ok": true,
+    "coins": 5,
+    "bread": 3,
+    "nearby": [
+      "Alan 5",
+      "Rose 6",
+      "Alan 10",
+      "Alan 12",
+      "Rose 15",
+      "Rose 19",
+      "Agnes 22",
+      "Rose 23",
+      "Rose 25",
+      "Edith 27",
+      "Alan 28",
+      "Peter 29",
+      "Rose 31",
+      "Hugh 33",
+      "Peter 36",
+      "Matilda 40",
+      "Matilda 43",
+      "John 45",
+      "Hugh 49"
+    ]
+  }
+]

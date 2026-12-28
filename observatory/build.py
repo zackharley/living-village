@@ -93,6 +93,14 @@ for n in range(27,int(version[1:])+1):
     agnes=next(r for r in csv.DictReader(content("people.csv").decode().splitlines()) if r["model"]=="current" and r["seed"]=="53" and r["id"]=="33")
     review=json.loads((folder/"review.json").read_text()) if n>27 else {}
     editions.append(dict(version=f"M{n}",metrics=stats["metrics"],agnes=agnes,**review))
+crisis = run("cargo","run","--release","--locked","--example","crisis")
+follow = run("cargo","run","--release","--locked","--example","follow")
+if hashlib.sha256(crisis+follow).hexdigest() != (out / "crisis.sha256").read_text().strip():
+    sys.exit("Review 1,000 matched crises and the four histories before updating crisis.sha256")
+paired = list(map(json.loads,crisis.splitlines()))
+assert [k for k,_ in paired]==list(range(1000)) and all(len(row)==4 for _,row in paired)
+derived[results/"crisis.jsonl"]=crisis
+derived[results/"william.jsonl"]=follow
 summary = []
 for case, title in [("trust", "Normal market"), ("buffer", "Bread reserve"), ("murder", "Witnessed murder")]:
     group = [int(r["ever_activity"]) for r in rows if r["case"] == case and r["hour"] == "720"]
@@ -124,6 +132,8 @@ report = f"""# Village Observatory · {version.upper()}
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
 ## {editions[-1]["title"]}
+
+[Compare 1,000 villages](https://zackharley.github.io/living-village/#crisis) · [Four runs per seed](../{results}/crisis.jsonl) · [William’s turns](../{results}/william.jsonl)
 
 {editions[-1]["review"]}
 
@@ -193,7 +203,7 @@ files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | set(de
 for p in files:
     report += f"- [{p.parent.name} · {p.name}](../{p})\n"
 art = "<svg " + book.decode().split("<svg ",1)[1].split("</svg>",1)[0] + "</svg>"
-payload = dict(editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+payload = dict(crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

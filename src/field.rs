@@ -152,7 +152,16 @@ struct Field {
 }
 impl Field {
     fn new(seed: u64, case: &str) -> Self {
-        let mut w = if matches!(case, "control" | "free") {
+        let mut w = if matches!(case, "audit-threat" | "audit-witness") {
+            let mut w = World::playable(seed, true);
+            w.advance(0);
+            if case == "audit-threat" {
+                assert!(w.threaten(0, 1));
+            } else {
+                assert!(w.damage(Some(0), 1, 100));
+            }
+            w
+        } else if matches!(case, "control" | "free") {
             World::playable(seed, case == "control")
         } else {
             let mut w = start(seed, case);
@@ -296,9 +305,13 @@ pub fn run(seed: u64, case: &str) {
             break;
         }
         let message = match serde_json::from_str::<(u64, f64, f64, bool, String, usize)>(&line) {
-            Ok((0, _, _, _, verb, id @ (7 | 48))) if verb == "restart" => {
+            Ok((0, _, _, _, verb, id @ (7 | 44 | 48))) if verb == "restart" => {
                 game = Field::new(id as u64, "control");
                 String::new()
+            }
+            Ok((0, _, _, _, verb, 44)) if verb == "restart-witness" => {
+                game = Field::new(44, "audit-witness");
+                "You killed Thomas in the workshop. William saw the attack.\nPress F3 and select William to inspect his response.".into()
             }
             Ok((n, x, z, run, verb, id)) if n <= 3600 => {
                 game.step(n, [x, z], run);

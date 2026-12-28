@@ -5,6 +5,9 @@ use std::collections::BTreeMap;
 pub const HAMMER_LIFE: u8 = 24;
 #[derive(Default, Clone, Serialize, Deserialize)]
 pub struct Market {
+    /// Counterfactual switch used by the offline crisis comparison only.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub disable_safe_wage: bool,
     pub last_job: Option<(u64, Id)>,
     pub wear: BTreeMap<Id, u8>,
     // Borrower -> (lender, originating event). Each advance is one coin.

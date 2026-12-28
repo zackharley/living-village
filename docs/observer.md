@@ -1,4 +1,4 @@
-# Village Observer • M31
+# Village Observer • M32
 
 Unzip the download and open **Village Observer.app**. Keep the app intact. It includes Godot and the Rust simulation for Apple Silicon and Intel Macs running macOS 11 or later. It runs offline. This development build is ad hoc signed without Apple notarization. If blocked, use System Settings → Privacy & Security → Open Anyway only if you trust the source.
 
@@ -32,3 +32,7 @@ Try buying bread immediately in the starting village. Then press **Escape** and 
 The headless input [0,0,0,false,"restart",48] restarts in village 48. Substitute 7 for the original opening. Both use the control setup.
 
 F3 shows the selected villager’s hunger and fatigue, the last need they chose to address, their plan and what would make them reconsider. A task can finish or be interrupted between decisions. The inspector exposes private information for testing only.
+
+## Follow William in village 44
+
+Press Escape and choose **Village 44 · Calm** to meet William and his employer Thomas. Escape and **44 · After the killing** start the same morning just after the player killed Thomas. Starting over clears your journal. Press F3 and choose William for his immediate response and subsequent plans. The village clock pauses while inspecting. [Read the full day](https://zackharley.github.io/living-village/#crisis) without waiting through it in the game.

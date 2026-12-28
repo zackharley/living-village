@@ -6,6 +6,7 @@ cargo test --release --locked
 cargo test --release --locked --example investigate
 cargo test --release --locked --example audit
 cargo test --release --locked --example routines
+cargo test --release --locked --example crisis
 scripts/check-models
 cargo bench --bench scale -- --test
 python3 observatory/build.py --check

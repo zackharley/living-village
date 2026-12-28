@@ -56,7 +56,7 @@ impl World {
         if !std::mem::take(&mut m.seeking) {
             return false;
         }
-        if cancel || self.people[i].site != 0 || self.work_block(i).is_some() {
+        if cancel || !self.can_labour_here(i) {
             return false;
         }
         let paid = self.job_open();
@@ -116,5 +116,87 @@ mod tests {
         assert!(open.resolve_bid(1, false));
         assert_eq!(open.people[1].coins, coins + 1);
         assert!(!open.resolve_bid(1, false));
+    }
+}
+
+impl World {
+    // A memory of the workshop applies to that work site. Shock, a visible
+    // threat and an obstructed market still rule out taking a market shift.
+    fn personal_danger(&self, i: Id) -> bool {
+        let t = self.clock.now;
+        self.situations.get(&i).is_some_and(|s| {
+            s.pending.is_some()
+                || s.shock_until > t
+                || s.threat.is_some_and(|(j, end)| end > t && self.local(i, j))
+        }) || self.people[i].beliefs.iter().any(|m| {
+            m.via == "sight"
+                && m.confidence >= 80
+                && t - m.at < 7 * DAY
+                && m.suspect.is_some_and(|j| j != i && self.local(i, j))
+        })
+    }
+    pub fn can_labour_here(&self, i: Id) -> bool {
+        let p = &self.people[i];
+        p.health > 0
+            && p.site == 0
+            && p.destination.is_none()
+            && !self.personal_danger(i)
+            && !self
+                .bodies
+                .iter()
+                .any(|b| b.site == 0 && !b.cleared && (!b.hidden || b.found_at.is_some()))
+    }
+    pub(crate) fn seek_safe_wage(&mut self, i: Id) -> bool {
+        let t = self.clock.now;
+        let p = &self.people[i];
+        if self.planning.market.disable_safe_wage
+            || p.hunger < 95
+            || p.fatigue >= 120
+            || p.inventory[0] > 0
+            || self.work_block(i).is_none()
+            || self.personal_danger(i)
+        {
+            return false;
+        }
+        let m = self.intents.entry(i).or_default();
+        if m.retry_job > t || p.coins >= m.budget.max(1) {
+            return false;
+        }
+        m.explain(
+            t,
+            "Food",
+            "Critical",
+            "Pay for a meal",
+            "Ask for market work",
+            "Usual work is unsafe",
+            "Check local safety and wages",
+        );
+        m.seeking = true;
+        m.replans += 1;
+        m.retry_job = t + 60;
+        if p.site == 0 {
+            return self.resolve_bid(i, false);
+        }
+        let d = self.travel(i, 0);
+        self.clock.add(t + d, i);
+        true
+    }
+}
+
+#[cfg(test)]
+mod refuge {
+    use super::*;
+    #[test]
+    fn shock_or_a_local_threat_still_blocks_a_market_shift() {
+        let mut w = World::new(3, 50);
+        w.enable_field();
+        w.place(1, 0);
+        w.place(2, 0);
+        assert!(w.can_labour_here(1));
+        w.situations.entry(1).or_default().shock_until = w.clock.now + 5;
+        assert!(!w.can_labour_here(1));
+        w.clock.now += 6;
+        assert!(w.threaten(2, 1));
+        assert!(!w.can_labour_here(1));
     }
 }

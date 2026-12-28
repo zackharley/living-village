@@ -1,0 +1,365 @@
+{
+  "walk": [
+    {
+      "input": [],
+      "position": [
+        -7.55,
+        -1.05
+      ],
+      "place": "Bench room",
+      "seconds": 15588000,
+      "coins": 7,
+      "bread": 2,
+      "outcome": ""
+    },
+    {
+      "input": [
+        30,
+        0,
+        1
+      ],
+      "position": [
+        -7.55,
+        -0.35
+      ],
+      "place": "Bench room",
+      "seconds": 15588006,
+      "coins": 7,
+      "bread": 2,
+      "outcome": ""
+    },
+    {
+      "input": [
+        150,
+        1,
+        0
+      ],
+      "position": [
+        -4.05,
+        -0.35
+      ],
+      "place": "Market",
+      "seconds": 15588036,
+      "coins": 7,
+      "bread": 2,
+      "outcome": ""
+    },
+    {
+      "input": [
+        130,
+        0,
+        -1
+      ],
+      "position": [
+        -4.05,
+        -3.383
+      ],
+      "place": "Market",
+      "seconds": 15588062,
+      "coins": 7,
+      "bread": 2,
+      "outcome": ""
+    },
+    {
+      "input": [
+        0,
+        0,
+        0,
+        false,
+        "bread",
+        1
+      ],
+      "position": [
+        -4.05,
+        -3.383
+      ],
+      "place": "Market",
+      "seconds": 15588122,
+      "coins": 6,
+      "bread": 3,
+      "outcome": "You bought one loaf.  Coins  7 \u2192 6    Loaves  2 \u2192 3\nAt the stall  500 \u2192 499 loaves    Price per loaf  1 \u2192 1"
+    }
+  ],
+  "watch": [
+    {
+      "minutes": 1,
+      "moved": 5,
+      "changed": 7,
+      "activities": {
+        "work": 31,
+        "taking a break": 12,
+        "fetching supplies": 2,
+        "gathering materials": 3,
+        "waiting for bench": 1
+      },
+      "stationary": [
+        "Thomas",
+        "William",
+        "Margaret",
+        "Matilda 4",
+        "Alan 5",
+        "Rose 6",
+        "Matilda 8",
+        "Alan 9",
+        "Alan 10",
+        "Rose 11",
+        "Alan 12",
+        "Hugh 13",
+        "Hugh 14",
+        "Rose 15",
+        "John 16",
+        "Rose 17",
+        "Rose 18",
+        "Rose 19",
+        "John 20",
+        "Alan 21",
+        "Agnes 22",
+        "Rose 23",
+        "Edith 24",
+        "Rose 25",
+        "Rose 26",
+        "Edith 27",
+        "Alan 28",
+        "Rose 31",
+        "Hugh 33",
+        "Agnes 34",
+        "Peter 36",
+        "Agnes 37",
+        "John 38",
+        "Agnes 39",
+        "Matilda 40",
+        "Hugh 41",
+        "Rose 42",
+        "Matilda 43",
+        "Matilda 44",
+        "John 45",
+        "John 46",
+        "Matilda 47",
+        "Matilda 48",
+        "Hugh 49"
+      ]
+    },
+    {
+      "minutes": 5,
+      "moved": 12,
+      "changed": 22,
+      "activities": {
+        "work": 27,
+        "taking a break": 11,
+        "fetching supplies": 4,
+        "gathering materials": 5,
+        "waiting for bench": 2
+      },
+      "stationary": [
+        "Thomas",
+        "William",
+        "Margaret",
+        "Matilda 4",
+        "Rose 6",
+        "Matilda 8",
+        "Alan 9",
+        "Alan 10",
+        "Alan 12",
+        "Hugh 13",
+        "Hugh 14",
+        "Rose 15",
+        "John 16",
+        "Rose 17",
+        "Rose 18",
+        "Alan 21",
+        "Agnes 22",
+        "Rose 23",
+        "Edith 24",
+        "Rose 26",
+        "Edith 27",
+        "Alan 28",
+        "Rose 31",
+        "Hugh 33",
+        "Peter 36",
+        "Agnes 37",
+        "John 38",
+        "Agnes 39",
+        "Matilda 40",
+        "Hugh 41",
+        "Rose 42",
+        "Matilda 43",
+        "Matilda 44",
+        "John 45",
+        "John 46",
+        "Matilda 48",
+        "Hugh 49"
+      ]
+    },
+    {
+      "minutes": 18,
+      "moved": 28,
+      "changed": 40,
+      "activities": {
+        "work": 38,
+        "fetching supplies": 5,
+        "taking a break": 5,
+        "gathering materials": 1
+      },
+      "stationary": [
+        "Thomas",
+        "William",
+        "Margaret",
+        "Matilda 8",
+        "Alan 9",
+        "Alan 10",
+        "Alan 12",
+        "Hugh 13",
+        "Rose 15",
+        "John 16",
+        "Rose 17",
+        "Rose 18",
+        "Alan 21",
+        "Agnes 22",
+        "Edith 24",
+        "Edith 27",
+        "Hugh 33",
+        "Agnes 39",
+        "Matilda 40",
+        "John 45",
+        "Matilda 48"
+      ]
+    },
+    {
+      "minutes": 60,
+      "moved": 29,
+      "changed": 49,
+      "activities": {
+        "waiting for bench": 1,
+        "taking a break": 11,
+        "work": 36,
+        "fetching supplies": 1
+      },
+      "stationary": [
+        "Thomas",
+        "William",
+        "Margaret",
+        "Matilda 8",
+        "Alan 9",
+        "Alan 10",
+        "Alan 12",
+        "Hugh 13",
+        "Rose 15",
+        "John 16",
+        "Rose 17",
+        "Rose 18",
+        "Alan 21",
+        "Agnes 22",
+        "Edith 24",
+        "Edith 27",
+        "Hugh 33",
+        "Agnes 39",
+        "John 45",
+        "Matilda 48"
+      ]
+    }
+  ],
+  "gift": {
+    "seed": 7,
+    "at": 259801,
+    "detail": "Thomas\u2019s coins  6 \u2192 7\nTrust in you  40 \u2192 50",
+    "forecast": {
+      "count": 0,
+      "first": null,
+      "minutes": 1440
+    },
+    "live": {
+      "count": 0,
+      "first": null,
+      "minutes": 1440
+    },
+    "target": 1,
+    "text": "You gave Thomas one coin.  Your coins  7 \u2192 6\nThomas: \u201cThank you for the coin.\u201d",
+    "verb": "give"
+  },
+  "plenty": {
+    "seed": 7,
+    "at": 259802,
+    "detail": "Market treasury  21110 \u2192 21111",
+    "forecast": {
+      "count": 0,
+      "first": null,
+      "minutes": 1440
+    },
+    "live": {
+      "count": 0,
+      "first": null,
+      "minutes": 1440
+    },
+    "target": 1,
+    "text": "You bought one loaf.  Coins  7 \u2192 6    Loaves  2 \u2192 3\nAt the stall  500 \u2192 499 loaves    Price per loaf  1 \u2192 1",
+    "verb": "bread"
+  },
+  "scarce": {
+    "seed": 48,
+    "at": 259802,
+    "detail": "Market treasury  16645 \u2192 16648",
+    "forecast": {
+      "count": 3,
+      "first": {
+        "at": 259815,
+        "who": "Matilda 14",
+        "with": {
+          "activity": "no food",
+          "bread": 0,
+          "coins": 515,
+          "destination": null,
+          "health": 100,
+          "hunger": 106,
+          "price": 3,
+          "site": 0,
+          "stock": 0
+        },
+        "without": {
+          "activity": "eat",
+          "bread": 0,
+          "coins": 512,
+          "destination": null,
+          "health": 100,
+          "hunger": 0,
+          "price": 3,
+          "site": 0,
+          "stock": 0
+        }
+      },
+      "minutes": 1440
+    },
+    "live": {
+      "count": 3,
+      "first": {
+        "at": 259815,
+        "who": "Matilda 14",
+        "with": {
+          "activity": "no food",
+          "bread": 0,
+          "coins": 515,
+          "destination": null,
+          "health": 100,
+          "hunger": 106,
+          "price": 3,
+          "site": 0,
+          "stock": 0
+        },
+        "without": {
+          "activity": "eat",
+          "bread": 0,
+          "coins": 512,
+          "destination": null,
+          "health": 100,
+          "hunger": 0,
+          "price": 3,
+          "site": 0,
+          "stock": 0
+        }
+      },
+      "minutes": 1440
+    },
+    "target": 3,
+    "text": "You bought one loaf.  Coins  19 \u2192 16    Loaves  2 \u2192 3\nAt the stall  7 \u2192 6 loaves    Price per loaf  3 \u2192 3",
+    "verb": "bread"
+  }
+}

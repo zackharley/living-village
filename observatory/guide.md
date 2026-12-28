@@ -39,3 +39,5 @@ For the playable sessions, run `python3 observatory/field.py` with the current r
 For M27 and later compare the generated routines.json, people.csv and purchases.json with the prior edition. Replay the selected seeds and actors as described in docs/routines.md. Review the narrative and screens in template.html and the generated Markdown before updating routines.sha256 (SHA-256 of the three files concatenated in that order). Keep the benchmark separate from the historical seven-day audit. The workflow makes no LLM calls.
 
 Starting at M28 add a title and reviewed narrative to the new results folder in review.json. The Needs view compares these editions using the same 200 seeds. The M27 audit and M26 breakfast story use their historical evidence. Keep those editions intact.
+
+For M32 replay `cargo run --release --locked --example crisis` and `cargo run --release --locked --example follow`. Compare the matched cases and the four histories with docs/crisis.md and the website before accepting the SHA-256 of crisis.jsonl followed by william.jsonl. Both examples use the playable constructor. The comparison switch disables only the additional wage strategy.

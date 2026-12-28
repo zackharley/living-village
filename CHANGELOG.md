@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M32 — Where could William earn his dinner?
+
+- Compare four mornings in 1,000 villages. Play village 44 before or after the killing from the pause menu. Fix duplicate scheduling during a fatal confrontation and keep checks for immediate danger when seeking alternative work. See docs/crisis.md for the paired test and limits.
+- After Thomas died, William went a day without eating in 203 of 1,000 villages. Letting hungry villagers seek safe market work brought that number down to ten. Why did those ten still go hungry?
+- [Compare all editions](https://zackharley.github.io/living-village/#needs)
+
 ## M31 — Who will share their last loaf?
 
 - Let obligation, affection, loyalty, empathy and personal need shape local requests and refusals. Preserve stronger commitments when relationship memory fills. Risk tolerance changes how early people buy reserves. Share.tla and Ties.tla model consent, conservation and bounded retention.

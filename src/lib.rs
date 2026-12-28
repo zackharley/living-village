@@ -688,6 +688,9 @@ impl World {
         if !interrupt && self.continue_search(i, delay) {
             return true;
         }
+        if field && !interrupt && self.seek_safe_wage(i) {
+            return true;
+        }
         let blocked = self.work_block(i);
         let task = self.people[i].activity.as_str();
         let completing = field
@@ -868,7 +871,10 @@ impl World {
             }
             _ => self.social(i),
         }
-        if self.people[i].health > 0 {
+        // A fatal confrontation can interrupt its own actor. That interrupt
+        // already replaced the ordinary follow-up with an immediate ticket.
+        let pending = self.situations.get(&i).is_some_and(|s| s.pending.is_some());
+        if self.people[i].health > 0 && !pending {
             let delay = if field { self.task_delay(i) } else { delay };
             self.clock.add(t + delay, i);
         }
@@ -1332,5 +1338,32 @@ impl World {
                 .fold(14695981039346656037u64, |a, b| (a ^ b as u64)
                     .wrapping_mul(1099511628211))
         )
+    }
+}
+
+#[cfg(test)]
+mod calendar_regression {
+    use super::*;
+    #[test]
+    fn fatal_confrontation_only_schedules_the_immediate_response() {
+        let mut w = World::new(7, 50);
+        w.enable_field();
+        for i in [1, 2] {
+            w.place(i, 0);
+        }
+        w.people[1].health = 25;
+        w.learn(2, 3, Some(1), "testimony", 4, 95, 0);
+        let p = &mut w.people[2];
+        p.traits[3] = 100;
+        p.emotions[1] = 90;
+        p.plan = 5;
+        p.activity = "looking for company".into();
+        w.clock.cancel(2);
+        w.clock.add(w.clock.now, 2);
+        w.advance(0);
+        assert_eq!(w.people[1].health, 0);
+        assert_eq!(w.clock.entries.iter().filter(|e| e.2 == 2).count(), 1);
+        assert_eq!(w.intents[&2].need, "Safety");
+        w.check();
     }
 }

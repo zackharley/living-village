@@ -96,3 +96,7 @@ Agnes in village 53 cut her longest meal gap from 26 hours and 30 minutes to 15 
 ## M31 • Who will share their last loaf?
 
 In 200 villages, 126 people made 594 requests for bread. Only four requests ended in a gift. Trust helps someone decide whom to ask. The neighbour also needs bread to spare and a reason to give it up.
+
+## M32 • Where could William earn his dinner?
+
+After Thomas died, William went a day without eating in 203 of 1,000 villages. Letting hungry villagers seek safe market work brought that number down to ten. Why did those ten still go hungry?

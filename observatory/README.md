@@ -1,10 +1,12 @@
-# Village Observatory · M31
+# Village Observatory · M32
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
-## Who will share their last loaf?
+## Where could William earn his dinner?
 
-In 200 villages, 126 people made 594 requests for bread. Only four requests ended in a gift. Trust helps someone decide whom to ask. The neighbour also needs bread to spare and a reason to give it up.
+[Compare 1,000 villages](https://zackharley.github.io/living-village/#crisis) · [Four runs per seed](../results/m32/crisis.jsonl) · [William’s turns](../results/m32/william.jsonl)
+
+After Thomas died, William went a day without eating in 203 of 1,000 villages. Letting hungry villagers seek safe market work brought that number down to ten. Why did those ten still go hungry?
 
 [Compare the milestones](https://zackharley.github.io/living-village/#needs)
 
@@ -15,10 +17,11 @@ In 200 villages, 126 people made 594 requests for bread. Only four requests ende
 | M29 | 0 | 0 | 0 |
 | M30 | 0 | 0 | 0 |
 | M31 | 0 | 0 | 0 |
+| M32 | 0 | 0 | 0 |
 
 ## M27 baseline
 
-[Explore the 200 villages](https://zackharley.github.io/living-village/#routines) · [Read the review](../docs/routines.md) · [Individual records](../results/m31/people.csv) · [Examples](../results/m31/routines.json) · [Purchases](../results/m31/purchases.json)
+[Explore the 200 villages](https://zackharley.github.io/living-village/#routines) · [Read the review](../docs/routines.md) · [Individual records](../results/m32/people.csv) · [Examples](../results/m32/routines.json) · [Purchases](../results/m32/purchases.json)
 
 All 229 villagers with a meal gap of at least two days were carpenters. In village 53, Agnes finally earned two coins but kept trying to work. Her stress prevented her from choosing a meal for hours even though she could afford bread.
 
@@ -26,15 +29,15 @@ All 229 villagers with a meal gap of at least two days were carpenters. In villa
 
 In village 48 we bought one of eight loaves at 10:02. Margaret had 489 coins the next morning, but the stall was empty. When we waited instead, Margaret bought the last loaf and ate. In village 7 the stall had 498 loaves. Buying one changed nobody’s routine in our day-long comparison.
 
-[Current play guide](../docs/observer.md) · [Input replay](../results/m31/field.json). Walk out of the workshop, turn toward the striped awning and buy bread. The studies below preserve the earlier village rules.
+[Current play guide](../docs/observer.md) · [Input replay](../results/m32/field.json). Walk out of the workshop, turn toward the striped awning and buy bread. The studies below preserve the earlier village rules.
 
 ## Does speeding up the clock change the village?
 
-[Compare four walks to market](https://zackharley.github.io/living-village/#clock) · [Results](../results/m31/timing.json)
+[Compare four walks to market](https://zackharley.github.io/living-village/#clock) · [Results](../results/m32/timing.json)
 
 ## Why could the player reach Thomas but not William?
 
-[Follow a visit to the workshop](https://zackharley.github.io/living-village/#reach) · [Recorded actions](../results/m31/interaction.json) · [Player guide](../docs/observer.md)
+[Follow a visit to the workshop](https://zackharley.github.io/living-village/#reach) · [Recorded actions](../results/m32/interaction.json) · [Player guide](../docs/observer.md)
 
 ## Walk to market
 
@@ -42,7 +45,7 @@ In village 48 we bought one of eight loaves at 10:02. Margaret had 489 coins the
 
 ## Why did Hugh go hungry in a full market?
 
-[Read the behaviour checks](https://zackharley.github.io/living-village/#audit) · [Hugh and Edith](../docs/audit.md) · [Recorded turns](../results/m31/audit.json)
+[Read the behaviour checks](https://zackharley.github.io/living-village/#audit) · [Hugh and Edith](../docs/audit.md) · [Recorded turns](../results/m32/audit.json)
 
 ## Why did Peter miss dinner?
 
@@ -57,7 +60,7 @@ In village 48 we bought one of eight loaves at 10:02. Margaret had 489 coins the
 | Small bread reserve | 6.03 | 6.51 | 46 |
 | Small tool reserve | 7.78 | 6.5 | 46 |
 
-Each figure is an average across 100 pairs of villages. Buyers count once if they purchased in either version. [Study design and limitations](../docs/investigation.md) · [Resource comparisons](../results/m31/resources.csv) · [Individual evidence](../results/m31/evidence.json)
+Each figure is an average across 100 pairs of villages. Buyers count once if they purchased in either version. [Study design and limitations](../docs/investigation.md) · [Resource comparisons](../results/m32/resources.csv) · [Individual evidence](../results/m32/evidence.json)
 
 ## When the stall runs out · Seed 6
 
@@ -86,18 +89,19 @@ Margaret’s trust in the smith changes from 59 to 60. At 60 she lends one coin.
 
 Each count covers distinct bystanders whose activity, destination or location differed at least once across 720 hourly samples. The trust comparisons exclude the player, lender and both applicants (46 bystanders). The murder comparison excludes the player and victim (48). The reserve raises market stock to at least 150 before each hour, changing both availability and prices. These are controlled scenarios. Timing differences count and do not establish lasting hardship.
 
-[All samples at 1 hour and 1, 7 and 30 days](../results/m31/runs.csv) · [How to reproduce](guide.md)
+[All samples at 1 hour and 1, 7 and 30 days](../results/m32/runs.csv) · [How to reproduce](guide.md)
 
 ## Research library
 
 - [Why did Hugh go hungry in a full market?](../docs/audit.md)
 - [Acceptance gates](../docs/backlog.md)
+- [M32 • William’s day after the workshop killing](../docs/crisis.md)
 - [M0 review and decision record](../docs/design.md)
 - [M19 • What changed for Peter, Hugh and Edith?](../docs/investigation.md)
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M31](../docs/observer.md)
+- [Village Observer • M32](../docs/observer.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
 - [Who ate the last loaf?](../docs/player-actions.md)
@@ -224,3 +228,16 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m31 · routines.json](../results/m31/routines.json)
 - [m31 · runs.csv](../results/m31/runs.csv)
 - [m31 · timing.json](../results/m31/timing.json)
+- [m32 · audit.json](../results/m32/audit.json)
+- [m32 · crisis.jsonl](../results/m32/crisis.jsonl)
+- [m32 · evidence.json](../results/m32/evidence.json)
+- [m32 · field.json](../results/m32/field.json)
+- [m32 · interaction.json](../results/m32/interaction.json)
+- [m32 · people.csv](../results/m32/people.csv)
+- [m32 · purchases.json](../results/m32/purchases.json)
+- [m32 · resources.csv](../results/m32/resources.csv)
+- [m32 · review.json](../results/m32/review.json)
+- [m32 · routines.json](../results/m32/routines.json)
+- [m32 · runs.csv](../results/m32/runs.csv)
+- [m32 · timing.json](../results/m32/timing.json)
+- [m32 · william.jsonl](../results/m32/william.jsonl)

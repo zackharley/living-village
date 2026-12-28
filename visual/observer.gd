@@ -108,7 +108,7 @@ func start_village(seed,setup):
     residue=0
     scene_time=0
     if child.has("stdio"):
-        exchange([0,0,0,false,"restart",int(seed)])
+        exchange([0,0,0,false,"restart-witness" if setup=="audit-witness" else "restart",int(seed)])
         draw_field(0)
         return
     var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
@@ -143,10 +143,12 @@ func controls():
     menu_box.hide()
     pause_box=button(layer,"Paused    ·    Resume",514,326,252,toggle_pause)
     pause_box.hide()
-    new_game=panel(layer,416,376,448,108)
+    new_game=panel(layer,416,376,448,150)
     label(new_game,"Start over and clear this journal",18,5,408,38,18,IVORY,true)
     button(new_game,"Village 7   ·   Plenty",16,53,200,func():start_village("7","control"))
     button(new_game,"Village 48   ·   Market",232,53,200,func():start_village("48","control"))
+    button(new_game,"Village 44   ·   Calm",16,96,200,func():start_village("44","control"))
+    button(new_game,"44   ·   After the killing",232,96,200,func():start_village("44","audit-witness"))
     new_game.hide()
     diary=panel(layer,22,120,670,510)
     heading=label(diary,"",20,12,600,36,24,GOLD,true)
@@ -156,7 +158,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M31    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M32    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
