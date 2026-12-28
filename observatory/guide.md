@@ -19,3 +19,7 @@ In runs.csv the first branch is trust 60 or murder. Output differences subtract 
 ## Public site
 
 [The Observatory](https://zackharley.github.io/living-village/) serves index.html and Village-Chronicle.html from the root of gh-pages. Keep Pages set to deploy from this branch. After the freshness check passes, the publishing job copies just the two HTML files and requests a Pages build. The Observatory embeds the research library and data. Treat all included material as public. The publishing branches are m18-shared-work and main. For a new release branch, replace the milestone branch in the publish condition. Check both the Observatory and Pages runs after deployment.
+
+## Story review
+
+Lead with a person's problem, the choice they faced and the result. Distinguish staged conditions from observed actions. The market stories are hand-written against the seed 6 logs. If the build flags an evidence change, inspect target/actions-6-trust-0 (loan) and target/actions-6-trust-1 (refusal), the cast and the 30-day comparisons. Update or replace the stories, evidence links and tests before recording the reviewed digest in observatory/reviewed.sha256. Keep the workshop introduction tied to the active timeline.

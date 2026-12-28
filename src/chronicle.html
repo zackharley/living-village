@@ -34,6 +34,8 @@ summary p{margin-top:2px;font-size:20px}
 details div{padding:12px 14px;margin-top:9px;background:#ebe2cd;font-size:16px;border-radius:4px}
 details div p+p{margin-top:8px}footer{padding:18px 0;border-top:1px solid #bfae8d;color:#715d43}
 @media(max-width:780px){header svg{opacity:.18}header .wrap>*:not(svg){position:relative}main{grid-template-columns:1fr;gap:20px}label:first-child{flex-basis:100%}header .wrap{padding:24px 0}label{min-width:130px}summary p{font-size:18px}}
+#intro{max-width:720px;margin:26px auto}#intro p{margin:12px 0 18px;font-size:20px}#intro h2{margin-top:24px}#intro button{width:auto;display:inline-block;margin:3px 5px 3px 0}#intro p:last-child{font:16px/1.55 system-ui}header p{max-width:54%}
+@media(max-width:780px){header p{max-width:none}}
 </style>
 <header><div class="wrap">
 <svg viewBox="0 0 460 195" aria-hidden="true">
@@ -58,7 +60,7 @@ details div p+p{margin-top:8px}footer{padding:18px 0;border-top:1px solid #bfae8
 </svg>
 <small>The Living Village　✦　Chronicles</small><h1 id="title"></h1><p id="subtitle"></p></div></header>
 <div class="wrap">
-<nav><label>Timeline<select id="branch"></select></label>
+<div id="intro"></div><nav><label>Timeline<select id="branch"></select></label>
 <label>Follow<select id="person"></select></label>
 <label>Show<select id="mode"><option>Highlights</option><option>Every entry</option><option>Rumours & reports</option></select></label></nav>
 <main><section id="entries"></section><aside id="notes"></aside></main>
@@ -168,12 +170,45 @@ function show(){
  document.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>{$('person').value=b.dataset.person;$('mode').selectedIndex=1;show();window.scrollTo(0,0)})
  $('foot').textContent='Seed '+s.seed+'　·　'+list.length+' of '+records.length+' retained entries'+(records[0]?.id>1?'　·　Earlier history has expired.':'')+'　·　Illustrative village scene'
 }
+function introduce(){
+ const report=x=>x?.events.find(e=>e.actor===2&&e.kind==='report'&&!e.scores)
+ const first=report(s), exit=report(stories.find(x=>x.case==='depart'))
+ const flight=records.find(e=>e.actor===2&&e.kind==='flee')
+ const witness=records.find(e=>e.actor===2&&e.kind.startsWith('sight about #1'))
+ const scene=records.find(e=>e.target===1&&e.kind==='killing')
+ const intro=$('intro')
+ intro.replaceChildren()
+ if(s.case==='current')return
+ function line(text,tag='p'){let node=document.createElement(tag);node.textContent=text;intro.append(node)}
+ line('Thomas is the village carpenter. William works for him. We replay the same village from the same morning, changing what happens in the workshop. The player is the character we control. The villagers choose their own responses.')
+ if(scene&&witness&&flight&&first&&s.case==='witness'){
+   line('Why did William wait '+(first.at-scene.at)+' minutes?', 'h2')
+   line('At '+clock(scene.at)+' the player kills Thomas in front of William. The killer is still beside him. William abandons his shift and runs for shelter.')
+   const choice=records.find(e=>e.actor===2&&e.kind==='report'&&e.scores&&e.at<first.at)
+   if(choice)line('At '+clock(choice.at)+' William is in '+s.places[choice.site]+'. He decides to report the killing. It takes another '+(first.at-choice.at)+' minutes to reach the hall.')
+   line('At '+clock(first.at)+' he files the report'+(first.target===0?', naming the player as the suspect.':'.'))
+   if(exit)line('What if the killer leaves? William files at '+clock(exit.at)+' in that version. The difference is '+Math.abs(first.at-exit.at)+' minutes.')
+ }else{
+   line(labels[s.case],'h2')
+   if(scene)line('At '+clock(scene.at)+' the player kills Thomas. '+(witness?'William sees the killing.':'William has no recorded eyewitness account of the killing.'))
+   if(first)line('William files his first report at '+clock(first.at)+' on day '+day(first.at)+(first.target===null?' without naming a suspect.':', naming '+name(first.target)+'.'))
+   else line('There is no report from William in the retained record.')
+ }
+ for(const [key,title] of [['witness','The killer stays'],['depart','The killer leaves'],['discover','William finds the body'],['control','Thomas lives']]){
+   const index=stories.findIndex(x=>x.case===key)
+   if(index<0)continue
+   const b=document.createElement('button');b.textContent=title;b.classList.toggle('active',s.case===key)
+   b.onclick=()=>{$('branch').value=index;load()};intro.append(b)
+ }
+ line('Explore the evidence','h2')
+ line('Day 180 is the morning of the experiment. Choose a person to follow, or open any entry below to see the earlier events connected to it. The numbers after names distinguish villagers who share a name.')
+}
 function load(){
  s=stories[+$('branch').value];records=s.events;byId=new Map(records.map(e=>[e.id,e]))
  $('title').textContent=s.case==='current'?'The village ledger':['alive','control'].includes(s.case)?'Thomas the carpenter':'The fate of Thomas'
  $('subtitle').textContent=labels[s.case]+'　·　Through day '+day(s.now)+', '+clock(s.now)
  $('person').replaceChildren(option(-1,'Whole village'),...s.names.map((n,i)=>option(i,n)))
- $('mode').selectedIndex=0;show()
+ $('mode').selectedIndex=0;introduce();show()
 }
 $('branch').onchange=load
 $('person').onchange=()=>{$('mode').selectedIndex=1;show()}

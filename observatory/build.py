@@ -32,6 +32,16 @@ for seed in [6, 7]:
         data[seed][case] = [list(map(json.loads, Path(f"target/actions-{seed}-{case}-{side}").read_text().splitlines()))
                             for side in range(2)]
 
+# Human-authored stories must be reviewed if their underlying observations change.
+import hashlib
+evidence = [data[6]["cast"], [[r for r in turns if r[0] <= 2257 and
+             (r[1] in (2, 5, 22, 38) or r[3] != r[4])] for turns in data[6]["trust"]],
+            [r["ever_activity"] for r in rows if r["seed"] == "6" and
+             r["hour"] == "720" and r["case"] in ("trust", "buffer")]]
+digest = hashlib.sha256(json.dumps(evidence).encode()).hexdigest()
+if digest != (out / "reviewed.sha256").read_text().strip():
+    sys.exit(f"Review the market stories against the new logs before updating reviewed.sha256 to {digest}")
+
 summary = []
 for case, title in [("trust", "Normal market"), ("buffer", "Bread reserve"), ("murder", "Witnessed murder")]:
     group = [int(r["ever_activity"]) for r in rows if r["case"] == case and r["hour"] == "720"]
@@ -87,7 +97,8 @@ report += "\n## Data by milestone\n\n"
 files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | {results / "runs.csv"})
 for p in files:
     report += f"- [{p.parent.name} · {p.name}](../{p})\n"
-payload = dict(data=data, summary=summary, story=story, version=version.upper(), rows=rows,
+art = "<svg " + book.decode().split("<svg ",1)[1].split("</svg>",1)[0] + "</svg>"
+payload = dict(art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(runs if p==results/"runs.csv" else p.read_bytes()).decode() for p in files})
 html = (out / "template.html").read_text().replace("/*DATA*/",json.dumps(payload, ensure_ascii=False, separators=(",",":")).replace("<",r"\u003c"))

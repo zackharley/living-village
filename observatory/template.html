@@ -19,6 +19,15 @@ tr:hover{background:#faf1df}tr.empty{background:#fbe4d8;color:#822d14}
 article{padding:20px;background:#fffdf8;border-top:4px solid #24665e}article:first-child{border-color:#ba6633}
 iframe{width:100%;height:82vh;border:0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:16px/1.65 system-ui}
 a{color:#166457}main{padding-top:34px}summary{cursor:pointer;font-weight:bold}
+.cover{display:grid;grid-template-columns:1.4fr 1fr;align-items:center;gap:28px;padding:35px 4%;background:#173d37;color:#fff9e8;border-radius:10px}
+.cover small{color:#f7c583;letter-spacing:2px}.cover h1{font-size:clamp(34px,4.4vw,57px)}.cover p{color:#e2e7d9;margin-bottom:0}
+.cover svg{width:100%}.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:24px 0}
+.tale{text-align:left;display:flex;flex-direction:column;align-items:flex-start;padding:25px;background:#fffdf7;border:1px solid #dfd9c9;border-top:4px solid #ab5736;line-height:1.55}
+.tale:nth-child(2){border-top-color:#c59442}.tale:last-child{border-top-color:#28655b}
+.tale span{font:29px/1.13 Georgia;display:block;margin:16px 0}.tale b{margin-top:auto;padding-top:24px;font-size:14px;color:#235e56}
+.key{font-size:15px;color:#53665d}.reading{max-width:700px;margin:auto}.reading article{padding:22px 0;border-top:1px solid #cfccbf;background:none}
+.reading article p{font:21px/1.6 Georgia;margin:8px 0}.reading details{background:#ede9de;padding:14px;margin-top:16px}.reading details p{font:16px/1.5 system-ui}.reading hr{margin:30px 0}
+@media(max-width:820px){.cover,.shelf{grid-template-columns:1fr}.cover svg{max-width:300px;margin:auto}.cover{gap:10px;padding:24px}.tale{padding:20px}nav strong{width:100%}nav{gap:3px}nav button{padding:7px}main{padding-top:16px}}
 </style>
 <header><nav><strong>The Living Village</strong></nav></header><main></main>
 <script>
@@ -27,17 +36,47 @@ const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const table=(cols,rows)=>'<section><table><tr>'+cols.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+rows.map(r=>'<tr class="'+(r.join('').includes('stall empty')?'empty':'')+'">'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</table></section>'
 const head=(section,title)=>'<small>Observatory &nbsp; / &nbsp; '+D.version+' &nbsp; / &nbsp; '+section+'</small><h1>'+title+'</h1>'
 const options=arr=>arr.map((x,i)=>'<option value="'+i+'">'+esc(x)+'</option>').join('')
+const tales=[
+ ['The last loaf','Peter had 220 coins. Why did he go hungry?','A fisherman reaches the market just after midnight. The answer starts with a loan to someone else.'],
+ ['The morning queue','Who gets to work today?','A smith and a carpenter need the same tool kit. There’s one for sale and one paid job left.'],
+ ['The workshop killing','Why did William wait an hour?','A carpenter sees his employer killed. Watch what changes when the killer leaves the room.']
+]
 function story(){
- main.innerHTML=head('Seed 6 · Field notes','Who got the last loaf?')+
- '<p>At 10:05 the smith is one coin short. Change Margaret’s trust from 59 to 60 and she funds the purchase. Hours later, the same customer reaches the market at the same minute in both villages. Compare what happens next.</p>'
- if(!D.story.length){main.innerHTML=head('Seed 6','No matched shortage in this run');return}
- main.innerHTML+='<div class="grid">'+[0,1].map(k=>{
- let rows=D.story.filter(r=>r[0]===(k?'Refusal':'Advance'))
- return '<article><small>'+ (k?'59 · Credit refused':'60 · Advance granted')+'</small><h2>'+esc(rows[1][3])+'</h2>'+rows.map(r=>'<p><small>'+r[1]+' &nbsp; '+esc(r[2])+'</small><br>'+esc(r[3])+'<br>Loaves '+r[4]+' · Hunger '+r[6]+'</p>').join('')+'</article>'}).join('')+'</div><p>These turns show how the timelines diverged. They cannot isolate every intermediate cause. Hunger ranges from 0 to 150.</p><button onclick="show(1)">Inspect all turns →</button>'
+ main.innerHTML='<div class="cover"><div><small>Stories from a simulated village</small><h1>The people behind the numbers</h1><p>In this medieval village, 50 people share one market. We set up a situation, then let the villagers decide what to do. Run the same morning twice with one change and see whose day turns out differently.</p></div>'+D.art+'</div>'+
+ '<div class="shelf">'+tales.map(([tag,title,desc],i)=>'<button class="tale" onclick="readTale('+i+')"><small>0'+(i+1)+' &nbsp; / &nbsp; '+tag+'</small><span>'+title+'</span>'+desc+'<b>Read the story →</b></button>').join('')+'</div>'+
+ '<p class="key">The first two stories follow the same market day. The third takes place in a separate village. Each is a retelling of recorded actions. Open the evidence under a story to check what happened.</p>'
+}
+function readTale(i){
+ if(i===2){show(3);return}
+ const peter=i===0
+ const parts=peter?[
+ ['Just after midnight','Peter, a fisherman, has 220 coins. A loaf costs three. He leaves the market without eating because the stall is empty. In a second version of the same night, he arrives at exactly the same minute and buys the last loaf.'],
+ ['That morning · 10:05','What changed? Margaret, the village official, trusted a smith named John just enough to lend him one coin. He bought tools, went back to the forge and repaid her from his wages. We ran the day again with her trust just below the lending threshold. This time she kept the coin.'],
+ ['Evening · Two different customers’ fortunes','When Margaret refused, John took a market job and bought tools later. At 17:22 he found 36 loaves on sale, but had just two coins. In the version where he got the loan, he came to market at 19:44 with five coins and ate.'],
+ ['23:52 · The last sale before midnight','A second smith, also called John, bought a loaf in both villages. That emptied one stall. The other had a single loaf left. The first John was the only villager whose total bread purchases differed before Peter arrived. The bakers had produced the same amount.'],
+ ['00:12 · Peter returns to the story','Twenty minutes later, Peter got that remaining loaf in the village where Margaret had refused the loan. In the other village he went home hungry. At 06:09 he headed to the tavern, then went fishing. His next recorded meal came at 13:37, more than thirteen hours after the empty stall.'],
+ ['How far did this spread?','Across the next month, all 46 bystanders in this village did something different at least once. With a bread reserve, only three did. That counts even small changes in location or routine. Keeping bread plentiful also changes its price. We can’t say that Peter’s missed meal alone caused the wider changes.']
+ ]:[
+ ['10:00 · The market','William is a carpenter. His plane, the tool he uses to smooth boards, is missing. John is a smith with a worn-out hammer. A kit from the market would put either man back to work. We set up the queue with John first, two coins in his pocket and a price of three.'],
+ ['10:05 · Margaret lends a coin','John buys the only kit. Five minutes later, William finds the stall empty and takes a one-coin job at the market. At 10:26 John makes two units of iron and pays Margaret back.'],
+ ['Rewind · Margaret refuses','We lower Margaret’s trust in John by one point. John takes the market job instead. William buys the kit, walks back to the workshop and makes two boards by 10:29.'],
+ ['That afternoon · A second chance','The workers who missed out both try again. With the loan, William buys fresh tools at 16:24 and makes boards at 16:43. Without the loan, John buys a replacement hammer at 13:23 and makes iron at 13:44. Both men get to work in both versions. Their earnings and meal times have already begun to differ.']
+ ]
+ main.innerHTML='<div class="reading"><button onclick="show(0)">← All stories</button><h1>'+tales[i][1]+'</h1>'+parts.map(([when,what],n)=>'<article><small>'+when+'</small><p>'+what+'</p>'+(n===1||peter&&n===4?evidence(n===1?[5,2]:[38,22],n===1?600:1432,n===1?629:1452):'')+'</article>').join('')+
+ '<h2>Check the record</h2><p>The log uses numbers to tell villagers with the same name apart. John 5 borrowed the coin. John 38 made the late purchase. Day 180 is the morning we started watching.</p>'+
+ '<div class=row><button onclick="follow(5,180)">Follow John the borrower</button><button onclick="follow('+(peter?'22,181':'2,180')+')">Follow '+(peter?'Peter':'William')+'</button></div><hr><button onclick="readTale('+(1-i)+')">Next story · '+tales[1-i][0]+' →</button></div>'
+ scrollTo(0,0)
+}
+function evidence(ids,start,end){
+ const d=D.data[6]
+ return '<details><summary>See the recorded turns</summary>'+d.trust.map((turns,k)=>'<h3>'+(k?'Margaret refused':'Margaret lent a coin')+'</h3>'+turns.filter(([t,i])=>t>=start&&t<=end&&ids.includes(i)).map(([t,i,a,x,y,c,e])=>'<p>'+String(Math.floor(t/60)%24).padStart(2,'0')+':'+String(t%60).padStart(2,'0')+' · '+esc(d.cast[i])+'<br>'+esc(a)+'<br>Loaves '+x+' → '+y+' &nbsp; Coins '+c+' → '+e+'</p>').join('')).join('')+'</details>'
+}
+function follow(id,day){
+ show(1);$('#who').value=id;$('#day').value=day;$('#day').dispatchEvent(new Event('input',{bubbles:true}))
 }
 function ledger(){
  main.innerHTML=head('30 days · Two supply conditions','Village actions')+
- '<div class=row><label>Seed<select id=seed><option>6<option>7</select></label><label>Supply<select id=supply><option value=trust>Normal market<option value=buffer>Bread reserve</select></label><label>Follow<select id=who></select></label><label>Day<select id=day><option value="">All days</option>'+Array.from({length:31},(_,i)=>'<option>'+(180+i)+'</option>').join('')+'</select></label><label>Action<input id=q placeholder="bread, sleep, stall…"></label></div><p>Each row is a scheduled turn. Loaves show market stock. Coins and hunger belong to the villager.</p><div id=list></div>'
+ '<div class=row><label>Seed<select id=seed><option>6<option>7</select></label><label>Supply<select id=supply><option value=trust>Normal market<option value=buffer>Bread reserve</select></label><label>Follow<select id=who></select></label><label>Day<select id=day><option value="">All days</option>'+Array.from({length:31},(_,i)=>'<option>'+(180+i)+'</option>').join('')+'</select></label><label>Action<input id=q placeholder="bread, sleep, stall…"></label></div><p>A seed is a number that recreates the same village. Seed 6 is Peter’s village. Each row shows one villager’s turn. Granted and Refused describe Margaret’s decision about John’s loan. Loaves show market stock. Coins and hunger belong to the villager.</p><div id=list></div>'
  let page=0
  function cast(){$('#who').innerHTML='<option value="">Everyone</option>'+options(D.data[$('#seed').value].cast)}
  function draw(){
@@ -51,8 +90,8 @@ function ledger(){
  cast();draw();main.oninput=e=>{if(e.target.id==='seed')cast();page=0;draw()}
 }
 function compare(){
- main.innerHTML=head('100 matched seeds','How far did it spread?')+'<p>Distinct bystanders whose activity, location or destination differed at any hourly check. The trust pairs track 46 people. The murder pair tracks 48. The reserve tops bread up to 150 each hour, affecting prices too.</p>'+table(['30 days','Mean','Median','Maximum'],D.summary)+'<label>Seed<select id=pick>'+options(Array.from({length:100},(_,i)=>i))+'</select></label><p>Output differences are cumulative units in the advance branch minus refusal, or murder minus control. “Now” counts different routines at that hour. “Ever” counts everyone affected so far.</p><div id=results></div>'
- const draw=()=>$('#results').innerHTML=table(['Pair','Hour','Now','Ever','Δ Boards','Δ Iron','Δ Bread'],D.rows.filter(r=>r.seed===$('#pick').value).map(r=>[r.case,r.hour,r.activity_now,r.ever_activity,r.boards,r.iron,r.bread]))
+ main.innerHTML=head('100 matched seeds','How far did it spread?')+'<p>We replayed 100 villages twice. In the first two comparisons Margaret lends a coin in one version and refuses in the other. In the third, Thomas is killed in one version and lives in the other. We counted distinct bystanders whose activity, location or destination differed at any hourly check. The trust pairs track 46 people. The murder pair tracks 48. The reserve tops bread up to 150 each hour, affecting prices too.</p>'+table(['30 days','Mean','Median','Maximum'],D.summary)+'<label>Seed<select id=pick>'+options(Array.from({length:100},(_,i)=>i))+'</select></label><p>Output differences are cumulative units in the advance branch minus refusal, or murder minus control. “Now” counts different routines at that hour. “Ever” counts everyone affected so far.</p><div id=results></div>'
+ const draw=()=>$('#results').innerHTML=table(['Pair','Hour','Now','Ever','Δ Boards','Δ Iron','Δ Bread'],D.rows.filter(r=>r.seed===$('#pick').value).map(r=>[({trust:"Normal market",buffer:"Bread reserve",murder:"Workshop killing"})[r.case],r.hour,r.activity_now,r.ever_activity,r.boards,r.iron,r.bread]))
  $('#pick').value='6';$('#pick').onchange=draw;draw()
 }
 function library(){
@@ -63,6 +102,6 @@ function show(i){
  ;[story,ledger,compare,()=>{main.innerHTML='<iframe title="Seed 7 Chronicle"></iframe>';$('iframe').srcdoc=new TextDecoder().decode(Uint8Array.from(atob(D.book),c=>c.charCodeAt(0)))},library][i]()
  scrollTo(0,0)
 }
-;['Field notes','Actions','Experiments','Chronicle','Library'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>show(i);$('nav').append(b)})
+;['Stories','Action log','Comparisons','Workshop','Library'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>show(i);$('nav').append(b)})
 show(0)
 </script></html>

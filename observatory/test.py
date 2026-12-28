@@ -13,6 +13,16 @@ with sync_playwright() as p:
         page.set_viewport_size({"width": width, "height": 850})
         for i in range(5):
             page.locator("nav button").nth(i).click()
+            if i == 0:
+                page.locator(".tale").first.click()
+                assert "13:37" in page.inner_text("main")
+                page.locator("summary").last.click()
+                assert "Peter 22" in page.inner_text("main")
+                page.get_by_text("Follow Peter").click()
+                assert page.input_value("#who") == "22"
+                page.locator("nav button").first.click()
+                page.locator(".tale").nth(1).click()
+                assert "10:26" in page.inner_text("main")
             if i == 1:
                 page.select_option("#who", "22")
                 page.select_option("#day", "181")
@@ -25,6 +35,10 @@ with sync_playwright() as p:
                 page.select_option("#pick", "7")
                 assert page.locator("#results tr").count() == 13
             if i == 3:
+                frame = page.frame_locator("iframe")
+                assert "11:01" in frame.locator("#intro").inner_text()
+                frame.get_by_role("button", name="The killer leaves").click()
+                assert "10:25" in frame.locator("#intro").inner_text()
                 page.frame_locator("iframe").locator("#person").select_option("2")
             if i == 4:
                 assert page.locator("a[download]").count() > 10
