@@ -5,6 +5,7 @@ pub use recovery::*;
 mod plane;
 pub use plane::*;
 mod needs;
+mod reserve;
 mod situation;
 pub mod space;
 mod strategy;
@@ -785,6 +786,15 @@ impl World {
             }
         }
         let a = self.people[i].plan;
+        if field
+            && a == 1
+            && self.intents.get(&i).is_some_and(|m| m.provision)
+            && self.people[i].site == 0
+            && self.people[i].hunger < 95
+        {
+            self.reserve(i);
+            return true;
+        }
         if field && !completing && self.prepare(i, a) {
             return true;
         }
@@ -801,6 +811,7 @@ impl World {
                         let price = self.price(0);
                         let mind = self.intents.entry(i).or_default();
                         mind.price = price;
+                        mind.quoted = t;
                         mind.retry_food = if self.stock[0] == 0 { t + 60 } else { t };
                     }
                     self.buy(i, 0);

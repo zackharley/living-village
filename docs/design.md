@@ -131,3 +131,7 @@ Prioritize immediate danger, urgent food and exhaustion before routine tasks. Sl
 ## M29 • What can William do when the bench is busy?
 
 Reconsider work after three failures. Check shared openings on arrival, pay at most one applicant per six-hour window and remember unsuccessful bids. Retry.tla covers the bounded change of plan. The existing market model covers competing claims.
+
+## M30 • Does buying bread early help everyone?
+
+Plan for the next meal using private inventory, hunger and a six-hour price memory. Save towards the expected cost or pack one spare loaf. Recheck the actual price on arrival and keep enough cash for another loaf. Reserve.tla checks a bounded purchase.

@@ -88,3 +88,7 @@ In M27, 229 villagers went two days without food. After we changed how villagers
 ## M29 • What can William do when the bench is busy?
 
 After three delays a worker can ask about a market shift or take a break. The time labelled waiting fell by 59% across all 200 villages. A break also ends a waiting streak, so this alone cannot tell us whether people earned more.
+
+## M30 • Does buying bread early help everyone?
+
+Agnes in village 53 cut her longest meal gap from 26 hours and 30 minutes to 15 hours and 55 minutes. Across the villages, time at high hunger fell by 91%, but failed meal attempts rose from 1,469 to 3,453. An empty stall accounted for 3,215 of those failures.

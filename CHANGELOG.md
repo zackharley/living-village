@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M30 — Does buying bread early help everyone?
+
+- Plan for the next meal using private inventory, hunger and a six-hour price memory. Save towards the expected cost or pack one spare loaf. Recheck the actual price on arrival and keep enough cash for another loaf. Reserve.tla checks a bounded purchase.
+- Agnes in village 53 cut her longest meal gap from 26 hours and 30 minutes to 15 hours and 55 minutes. Across the villages, time at high hunger fell by 91%, but failed meal attempts rose from 1,469 to 3,453. An empty stall accounted for 3,215 of those failures.
+- [Compare all editions](https://zackharley.github.io/living-village/#needs)
+
 ## M29 — What can William do when the bench is busy?
 
 - Reconsider work after three failures. Check shared openings on arrival, pay at most one applicant per six-hour window and remember unsuccessful bids. Retry.tla covers the bounded change of plan. The existing market model covers competing claims.

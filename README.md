@@ -4,7 +4,7 @@
 
 Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
 
-**M29 · [What can William do when the bench is busy?](https://zackharley.github.io/living-village/#needs)** · [Controls](docs/observer.md)
+**M30 · [Does buying bread early help everyone?](https://zackharley.github.io/living-village/#needs)** · [Controls](docs/observer.md)
 
 Move with WASD, run with Shift and use E within reach. Drag to look around. J opens your journal. F3 compares the effects of your actions. Escape lets you start over in village 48, where bread is scarce. The village clock runs at a fixed 12×. The experiments below document earlier versions.
 

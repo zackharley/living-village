@@ -8,6 +8,11 @@ struct Record {
     id: usize,
     job: usize,
     turns: u64,
+    reserves: u64,
+    paid_market: u64,
+    replans: u64,
+    #[serde(skip)]
+    prior_replans: u64,
     sleep: u64,
     work: u64,
     travel: u64,
@@ -89,6 +94,12 @@ impl Record {
             self.ate = t;
             self.failures = 0;
         }
+        if act == "packing bread" {
+            self.reserves += 1;
+        }
+        if act == "market labour" {
+            self.paid_market += 1;
+        }
         if act == "no food" {
             self.misses += 1;
             self.failures += 1;
@@ -144,6 +155,7 @@ fn run(seed: u64, physical: bool, trace: Option<usize>) -> Vec<Record> {
             seed,
             id,
             job: p.job,
+            prior_replans: w.intents.get(&id).map_or(0, |m| m.replans),
             cash_start: p.coins,
             ..Default::default()
         })
@@ -173,7 +185,7 @@ fn run(seed: u64, physical: bool, trace: Option<usize>) -> Vec<Record> {
             let p = &w.people[i];
             println!(
                 "{}",
-                serde_json::json!({"decision":decision,"name":p.name,"minute":t,"site":w.places[p.site],"action":p.activity,"coins":p.coins,"before":hunger,"hunger":p.hunger,"stress":p.emotions[4],"fatigue":p.fatigue,"stock":w.stock[0],"price":w.price(0),"bread":p.inventory[0],"holder":w.plane.holder().map(|j|&w.people[j].name),"scores":p.goals,"decisions":p.decisions})
+                serde_json::json!({"intent":w.intents.get(&i),"decision":decision,"name":p.name,"minute":t,"site":w.places[p.site],"action":p.activity,"coins":p.coins,"before":hunger,"hunger":p.hunger,"stress":p.emotions[4],"fatigue":p.fatigue,"stock":w.stock[0],"price":w.price(0),"bread":p.inventory[0],"holder":w.plane.holder().map(|j|&w.people[j].name),"scores":p.goals,"decisions":p.decisions})
             );
         }
     }
@@ -182,6 +194,7 @@ fn run(seed: u64, physical: bool, trace: Option<usize>) -> Vec<Record> {
     for r in &mut rows {
         let p = &w.people[r.id];
         r.interval(p, SPAN);
+        r.replans = w.intents.get(&r.id).map_or(0, |m| m.replans) - r.prior_replans;
         r.cash_end = p.coins;
         assert_eq!(
             r.sleep + r.work + r.visit + r.travel + r.waiting + r.other,

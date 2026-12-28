@@ -4,6 +4,12 @@ use super::*;
 #[derive(Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Intent {
+    pub quoted: u64,
+    pub budget: i64,
+    pub meal_due: u64,
+    pub provision: bool,
+    pub saving: bool,
+    pub stored: u64,
     pub failures: u8,
     pub replans: u64,
     pub seeking: bool,
@@ -39,13 +45,21 @@ impl Intent {
         review.clone_into(&mut self.review);
     }
     fn ready(&self, p: &Person, t: u64) -> bool {
-        p.inventory[0] > 0 || (t >= self.retry_food && p.coins >= self.price.max(1))
+        p.inventory[0] > 0
+            || (t >= self.retry_food
+                && p.coins
+                    >= if t.saturating_sub(self.quoted) < 360 {
+                        self.price.max(1)
+                    } else {
+                        1
+                    })
     }
     pub(crate) fn interrupt(&self, p: &Person, t: u64) -> bool {
         (p.hunger >= 95 && self.ready(p, t) && p.plan != 1)
             || (p.fatigue >= 120 && p.plan != 0 && !(p.hunger >= 95 && self.ready(p, t)))
     }
     pub(crate) fn choose(&mut self, p: &mut Person, t: u64, blocked: bool) -> usize {
+        self.forecast_need(p, t);
         let night = !(6..22).contains(&(t % DAY / 60));
         let ready = self.ready(p, t);
         let urgent = p.hunger >= 95;
@@ -60,7 +74,9 @@ impl Intent {
             1
         } else if tired || (night && p.fatigue >= 15) {
             0
-        } else if urgent && !blocked {
+        } else if self.provision {
+            1
+        } else if (urgent || self.saving) && !blocked {
             2
         } else {
             (0..6)
@@ -86,6 +102,13 @@ impl Intent {
                 },
                 "Wake at dawn or when rested",
             ),
+            1 if self.provision => (
+                "Security",
+                "Keep bread for later",
+                "Buy one spare loaf",
+                "A meal is due within six hours",
+                "Recheck price and keep a meal budget",
+            ),
             1 => (
                 "Food",
                 "Eat a meal",
@@ -103,6 +126,13 @@ impl Intent {
                 "Earn a wage",
                 "No bread or reliable offer",
                 "Recheck after payment or delay",
+            ),
+            2 if self.saving => (
+                "Security",
+                "Save for food",
+                "Earn a wage",
+                "Short of the estimated price",
+                "Review after wages arrive",
             ),
             2 => (
                 "Livelihood",
