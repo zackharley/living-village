@@ -47,6 +47,29 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
+    // M27 diagnostic. When fixing the rounding bug, require equal scores here.
+    #[test]
+    fn short_updates_can_keep_a_hungry_worker_from_choosing_food() {
+        let mut w = World::new(7, 50);
+        w.enable_field();
+        w.people[1].emotions[4] = 83;
+        w.people[1].inventory[0] = 0;
+        w.people[1].hunger = 146;
+        let mut split = w.clone();
+        w.clock.now += 40;
+        w.update_needs(1);
+        for _ in 0..4 {
+            split.clock.now += 10;
+            split.update_needs(1);
+        }
+        let a = &w.people[1];
+        let b = &split.people[1];
+        assert_eq!((a.hunger, b.hunger), (150, 150));
+        assert_eq!((a.emotions[4], b.emotions[4]), (82, 83));
+        assert!(a.evaluate(12, false, 0)[1] > 300);
+        assert_eq!(b.evaluate(12, false, 0)[1], 0);
+    }
+
     fn prepared() -> World {
         let mut w = World::new(7, 50);
         w.stage(true);
@@ -75,5 +98,20 @@ mod tests {
         a.advance(6);
         assert_eq!(a.output[1], 0);
         assert_ne!(a.people[1].activity, "work");
+    }
+}
+
+impl World {
+    /// Share the playable opening and its warmup with offline behaviour audits.
+    pub fn playable(seed: u64, control: bool) -> Self {
+        let mut w = World::new(seed, 50);
+        w.advance(179 * DAY + 600);
+        w.enable_field();
+        w.advance(DAY);
+        if control {
+            w.scenario("control");
+            w.body = Some([-7.55, -1.05]);
+        }
+        w
     }
 }

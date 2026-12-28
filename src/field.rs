@@ -153,15 +153,7 @@ struct Field {
 impl Field {
     fn new(seed: u64, case: &str) -> Self {
         let mut w = if matches!(case, "control" | "free") {
-            let mut w = World::new(seed, 50);
-            w.advance(179 * DAY + 600);
-            w.enable_field();
-            w.advance(DAY);
-            if case == "control" {
-                w.scenario("control");
-                w.body = Some([-7.55, -1.05]);
-            }
-            w
+            World::playable(seed, case == "control")
         } else {
             let mut w = start(seed, case);
             w.enable_field();

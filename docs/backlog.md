@@ -76,3 +76,7 @@ In [the opening hour](../results/m25/field.json) of village 7, 30 of 49 villager
 ## M26 • Does a purchase matter?
 
 [Three physical sessions](../results/m26/field.json) matched their stationary forecasts over 1,440 minutes each. In village 7, giving Thomas a coin or buying a loaf separately changed balances without changing any of the five tracked measures. Village 48 was selected by searching for a meal difference. Buying one of eight loaves at 10:02 left Margaret unable to eat at 07:08 the following day despite 489 coins. Only Margaret differed on the five measures. How often does this happen across an unselected sample? Would players notice a missed meal without opening F3?
+
+## M27 • The carpenter’s day
+
+[200 paired villages](routines.md) produced 229 two-day gaps between meals in the current game, all among carpenters. First test stress recovery over split updates and food choice after receiving wages. Then investigate repeated work delays and fatigue during sleep separately. Track effects against M27 before combining changes.

@@ -11,8 +11,15 @@ with sync_playwright() as p:
     page.set_content(Path("Observatory.html").read_text(), timeout=15000)
     for width in [1280, 375]:
         page.set_viewport_size({"width": width, "height": 850})
-        for i in range(9):
+        for i in range(10):
             page.locator("nav button").nth(i).click()
+            if i == 9:
+                assert "Agnes 33" in page.inner_text("#case27")
+                page.select_option("#pattern", "1")
+                assert "William" in page.inner_text("#case27")
+                page.select_option("#pattern", "3")
+                assert "Peter 21" in page.inner_text("#case27")
+                assert "Alan 11" in page.inner_text("main")
             if i == 8:
                 assert "Hugh 13" in page.inner_text("main")
                 assert page.inner_text("main").count("10:18:30") == 4

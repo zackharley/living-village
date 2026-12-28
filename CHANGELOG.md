@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M27 — Thirty days in 200 villages
+
+- Audit 9,800 neighbours using the same simulation as the Mac app. Compare the older rules, inspect individual turns and replay an outlier by village and actor.
+- Check the effect of one bread purchase across 200 villages. Read the findings in the [Observatory](https://zackharley.github.io/living-village/#routines).
+- This milestone measures behaviour. Gameplay rules remain unchanged.
+
 ## M26 — The consequences of a purchase
 
 - See what changed after an action. Press J for your last 12 actions, including gifts and purchases.

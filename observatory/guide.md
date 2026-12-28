@@ -35,3 +35,5 @@ For the M22 player story, run `python3 observatory/interaction.py` after buildin
 For the clock comparison run `python3 observatory/timing.py` after building the release binary. Review the four responses and the clock story against the new data before updating timing.sha256. Durations are derived from synthetic elapsed intervals.
 
 For the playable sessions, run `python3 observatory/field.py` with the current release binary. Review the walk, stationary samples, transfer and both purchases against the lead story and docs/player-actions.md before changing field.sha256. The script also checks that each stationary forecast agrees with one day of continued play.
+
+For M27 and later compare the generated routines.json, people.csv and purchases.json with the prior edition. Replay the selected seeds and actors as described in docs/routines.md. Review the narrative and screens in template.html and the generated Markdown before updating routines.sha256 (SHA-256 of the three files concatenated in that order). Keep the benchmark separate from the historical seven-day audit. The workflow makes no LLM calls.

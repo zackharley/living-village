@@ -72,7 +72,14 @@ if hashlib.sha256(timing).hexdigest() != (out / "timing.sha256").read_text().str
 field = run(sys.executable, "observatory/field.py")
 if hashlib.sha256(field).hexdigest() != (out / "field.sha256").read_text().strip():
     sys.exit("Review the playable stories against observatory/field.py before updating field.sha256")
-derived = {results / "field.json": field, results / "timing.json": timing, results / "interaction.json": visit, results / "audit.json": audit, results / "runs.csv": runs,
+sys.dont_write_bytecode = True
+from routines import analyze
+routines, people = analyze(run("cargo", "run", "--release", "--locked", "--example", "routines").splitlines())
+purchases = run(sys.executable, "-B", "observatory/purchases.py")
+if hashlib.sha256(routines + people + purchases).hexdigest() != (out / "routines.sha256").read_text().strip():
+    sys.exit("Review the routine outliers, purchases and personal records before updating routines.sha256")
+derived = {results / "routines.json": routines, results / "people.csv": people,
+           results / "purchases.json": purchases, results / "field.json": field, results / "timing.json": timing, results / "interaction.json": visit, results / "audit.json": audit, results / "runs.csv": runs,
            results / "resources.csv": ("\n".join(csv_rows)+"\n").encode(),
            results / "evidence.json": json.dumps(cases, separators=(",", ":")).encode()}
 
@@ -105,6 +112,12 @@ def table(columns, items):
 report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Why did Agnes go six days without a meal?
+
+[Explore the 200 villages](https://zackharley.github.io/living-village/#routines) · [Read the review](../docs/routines.md) · [Individual records](../{results}/people.csv) · [Examples](../{results}/routines.json) · [Purchases](../{results}/purchases.json)
+
+All 229 villagers with a meal gap of at least two days were carpenters. In village 53, Agnes finally earned two coins but kept trying to work. Her stress prevented her from choosing a meal for hours even though she could afford bread.
 
 ## Walking to the bread stall
 
@@ -162,7 +175,7 @@ files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | set(de
 for p in files:
     report += f"- [{p.parent.name} · {p.name}](../{p})\n"
 art = "<svg " + book.decode().split("<svg ",1)[1].split("</svg>",1)[0] + "</svg>"
-payload = dict(field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
+payload = dict(routines=json.loads(routines), purchases=json.loads(purchases), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})
 html = (out / "template.html").read_text().replace("/*DATA*/",json.dumps(payload, ensure_ascii=False, separators=(",",":")).replace("<",r"\u003c"))

@@ -119,3 +119,7 @@ Control and free sessions run the final day of warmup with these rules. Other sc
 For a valid attempt, advance a copy through the same one-minute wait as the checked transition. Compare the resulting balances, custody or latch with the real outcome. Only completed changes enter the 12-entry session journal. Gift replies use templates selected from recipient state. They add no beliefs or decisions.
 
 One continuing copy follows the same movement inputs without the last action. It stops just before another action settles or after one day. Separately, two disposable copies advance one day with no movement. Both comparisons count distinct NPCs whose activity, site, destination, hunger or health differs at a minute boundary and retain the first example. Direct balances and trust are reported separately. Minute checks can miss shorter differences and do not compare every memory or pose. This is observation only. Neither replay changes the world or informs NPC decisions.
+
+## M27 • Behaviour review
+
+Godot and the offline routine audit share the playable constructor. The audit steps the calendar directly with a stationary player. It records counters per person, streams single-person replays on demand and publishes up to 24 selected turns per triggered screen with omitted counts. See [the review](routines.md). The historical simulation remains available for comparison. No change to NPC choices or critical contracts.
