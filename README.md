@@ -4,17 +4,9 @@
 
 Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
 
-**M23 · A clock for live play** · [Four walks to market](https://zackharley.github.io/living-village/#clock) · [Controls](docs/observer.md)
+**M24 · Walk the village** · [Controls](docs/observer.md)
 
-Use **1–4** to change speed, even on the road. **Space** pauses. At the default 12× pace, the first walk to market takes 90 seconds.
-
-**M22 · Within reach** · [Play guide](docs/observer.md) · [Replay a workshop visit](https://zackharley.github.io/living-village/#reach)
-
-Click Thomas to give him a coin. Press **E** for nearby people, the workshop door, the plane or a loaf at the market.
-
-**M21 · Walk to market** · [Player controls](docs/observer.md)
-
-Start in the workshop wearing a gold hood. Press **W** to walk to market. Use **A / D** to choose another destination. Press **F3** at a stop to inspect the same world.
+Move with WASD, run with Shift and use E within reach. Drag to look around. F3 opens the read-only inspector. The village clock runs at a fixed 12×. The experiments below document earlier versions.
 
 **[Behaviour checks · Why did Hugh go hungry?](https://zackharley.github.io/living-village/#audit)** · [Method](docs/audit.md)
 

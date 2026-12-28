@@ -2,6 +2,11 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M24 — Walk the village
+
+- Move with WASD and hold Shift to run. NPCs follow measured roads. The game clock stays at 12×.
+- Use E within reach. Escape pauses. F3 opens a read-only inspector. Experimental controls remain available in headless tools.
+
 ## M23 — A clock for live play
 
 - The day now passes at 12× by default. Choose 1×, 12×, 60× or 120× with keys **1–4**. Press **Space** to pause.

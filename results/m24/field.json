@@ -1,0 +1,83 @@
+{
+  "walk": [
+    {
+      "input": [],
+      "position": [
+        -7.55,
+        -1.05
+      ],
+      "place": "Bench room",
+      "seconds": 15588000,
+      "coins": 7,
+      "bread": 2,
+      "outcome": ""
+    },
+    {
+      "input": [
+        30,
+        0,
+        1
+      ],
+      "position": [
+        -7.55,
+        -0.35
+      ],
+      "place": "Bench room",
+      "seconds": 15588006,
+      "coins": 7,
+      "bread": 2,
+      "outcome": ""
+    },
+    {
+      "input": [
+        150,
+        1,
+        0
+      ],
+      "position": [
+        -4.05,
+        -0.35
+      ],
+      "place": "Market",
+      "seconds": 15588036,
+      "coins": 7,
+      "bread": 2,
+      "outcome": ""
+    },
+    {
+      "input": [
+        130,
+        0,
+        -1
+      ],
+      "position": [
+        -4.05,
+        -3.383
+      ],
+      "place": "Market",
+      "seconds": 15588062,
+      "coins": 7,
+      "bread": 2,
+      "outcome": ""
+    },
+    {
+      "input": [
+        0,
+        0,
+        0,
+        false,
+        "bread",
+        1
+      ],
+      "position": [
+        -4.05,
+        -3.383
+      ],
+      "place": "Market",
+      "seconds": 15588122,
+      "coins": 6,
+      "bread": 3,
+      "outcome": "Bought one loaf"
+    }
+  ]
+}

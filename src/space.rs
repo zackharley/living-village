@@ -4,6 +4,7 @@ use std::sync::LazyLock;
 type Point = [f64; 2];
 #[derive(Deserialize)]
 struct Plan {
+    blocks: Vec<[f64; 5]>,
     roads: Vec<Vec<Point>>,
     door: [f64; 4],
     walls: Vec<[f64; 4]>,
@@ -87,7 +88,14 @@ impl World {
         self.station_sight(i, j)
     }
     pub(crate) fn station_sight(&self, i: Id, j: Id) -> bool {
-        let (a, b) = (station(i), station(j));
+        let point = |id| {
+            if id == 0 {
+                self.body.unwrap_or_else(|| station(id))
+            } else {
+                station(id)
+            }
+        };
+        let (a, b) = (point(i), point(j));
         !MAP.walls.iter().any(|&wall| crosses(a, b, wall))
             && !(self.door_closed && crosses(a, b, MAP.door))
     }
@@ -99,7 +107,11 @@ impl World {
         if p.site != 1 {
             return &self.places[p.site];
         }
-        if west(i) { "Stockroom" } else { "Bench room" }
+        if (i == 0 && self.body.is_some_and(|p| p[0] < MAP.door[0])) || west(i) {
+            "Stockroom"
+        } else {
+            "Bench room"
+        }
     }
     /// Set the initial condition before the first observation. An inbound
     /// stockroom journey from prehistory needs the extra yard leg as well.
@@ -135,6 +147,12 @@ impl World {
         }) {
             return false;
         }
+        if self
+            .body
+            .is_some_and(|p| !self.door_closed && !free(p, true))
+        {
+            return false;
+        }
         self.door_closed = !self.door_closed;
         self.record(
             0,
@@ -158,12 +176,18 @@ impl World {
             }
     }
     pub fn trip_minutes(&self, i: Id, to: Id) -> u64 {
+        if self.body.is_some() && to != self.people[i].site {
+            return self.metre_route(i, to)[0][2] as u64;
+        }
         self.leg(i, self.people[i].site) + self.leg(i, to)
     }
     // Each waypoint carries minutes remaining. Godot interpolates along the
     // same edges, preserving the seeded cost on each side of the market.
     pub fn floor_anchor(&self) -> Option<[f64; 2]> {
         if let Location::Floor { site, station } = self.plane.location {
+            if station == 0 && self.drop_point.is_some() {
+                return self.drop_point;
+            }
             return Some(spoke(station, site, self.door_closed)[0]);
         }
         None
@@ -178,6 +202,9 @@ impl World {
         let Some(dest) = destination.filter(|&d| d != p.site) else {
             return vec![[line[0][0], line[0][1], 0.]];
         };
+        if self.body.is_some() {
+            return self.metre_route(i, dest);
+        }
         let mut end = spoke(i, dest, self.door_closed);
         end.reverse();
         if p.site == 0 {
@@ -264,5 +291,114 @@ impl World {
         self.people[i].emotions[0] = self.people[i].emotions[0].max(38);
         self.situations.entry(i).or_default().noise = Some((self.clock.now, e));
         self.interrupt(i, e);
+    }
+}
+
+// Physical sessions use metres. One calendar minute takes five seconds of play.
+pub const WALK_SPEED: f64 = 1.4;
+pub const STALL: Point = [-4.1, -4.0];
+pub const BENCH: Point = [-7.61, -3.35];
+pub const LATCH: Point = [-9.75, -1.5];
+fn obstructed(a: Point, b: Point, closed: bool) -> bool {
+    MAP.walls.iter().any(|&wall| crosses(a, b, wall)) || (closed && crosses(a, b, MAP.door))
+}
+fn free([x, z]: Point, closed: bool) -> bool {
+    let radius = 0.23;
+    if x.abs() > 40. || !(-27.5..=25.).contains(&z) {
+        return false;
+    }
+    let near = |&[a, b, c, d]: &[f64; 4]| {
+        (x - x.clamp(a.min(c), a.max(c))).hypot(z - z.clamp(b.min(d), b.max(d))) < radius
+    };
+    if MAP.walls.iter().any(near) || closed && near(&MAP.door) {
+        return false;
+    }
+    if (-12.9..-7.).contains(&x) && (-4.0..-2.94).contains(&z) {
+        return false;
+    }
+    !MAP.blocks.iter().any(|&[cx, cz, angle, w, d]| {
+        let (s, c) = angle.sin_cos();
+        let (u, v) = (x - cx, z - cz);
+        (u * c - v * s).abs() < w / 2. + radius && (-d - radius..radius).contains(&(u * s + v * c))
+    })
+}
+
+impl World {
+    pub fn enable_field(&mut self) {
+        // Retain the seeded history but start trips still in flight on metre-based routes.
+        self.body = Some(self.waypoints(0)[0][..2].try_into().unwrap());
+        self.clock.entries = self
+            .clock
+            .entries
+            .iter()
+            .map(|&(t, k, i)| {
+                let eta = self.people[i]
+                    .destination
+                    .map_or(t, |s| self.clock.now + self.trip_minutes(i, s));
+                (eta, k, i)
+            })
+            .collect();
+    }
+    pub fn steer(&mut self, axis: Point, run: bool) {
+        let Some(mut p) = self.body else { return };
+        let length = axis[0].hypot(axis[1]);
+        if !length.is_finite() || length == 0. || self.people[0].health == 0 {
+            return;
+        }
+        for j in 0..2 {
+            let mut next = p;
+            next[j] += axis[j] / length * (if run { 3.2 } else { WALK_SPEED }) / 60.;
+            if free(next, self.door_closed) {
+                p = next
+            }
+        }
+        self.body = Some(p);
+        let site = if (-13.0..=-6.75).contains(&p[0]) && (-4.0..=1.).contains(&p[1]) {
+            1
+        } else if distance(p, STALL) < 2.0 {
+            0
+        } else {
+            (0..self.places.len())
+                .filter(|i| *i != 1)
+                .min_by(|&a, &b| {
+                    distance(p, MAP.roads[a][0]).total_cmp(&distance(p, MAP.roads[b][0]))
+                })
+                .unwrap()
+        };
+        if self.people[0].site != site {
+            self.place(0, site);
+        }
+    }
+    pub fn within(&self, point: Point, r: f64) -> bool {
+        self.body
+            .is_some_and(|p| distance(p, point) <= r && !obstructed(p, point, self.door_closed))
+    }
+    pub fn near_person(&self, i: Id) -> bool {
+        let a = self.waypoints(i)[0];
+        self.within([a[0], a[1]], 2.0)
+    }
+    fn metre_route(&self, i: Id, to: Id) -> Vec<[f64; 3]> {
+        let from = self.people[i].site;
+        let mut line = spoke(i, from, self.door_closed);
+        let mut end = spoke(i, to, self.door_closed);
+        end.reverse();
+        line.extend(end.into_iter().skip(1));
+        line.dedup();
+        let mut metres = 0.;
+        let mut path: Vec<_> = line
+            .iter()
+            .enumerate()
+            .map(|(k, &[x, z])| {
+                if k > 0 {
+                    metres += distance([x, z], line[k - 1]);
+                }
+                [x, z, metres / (WALK_SPEED * 5.)]
+            })
+            .collect();
+        let duration = path.last().unwrap()[2].ceil().max(1.);
+        for pt in &mut path {
+            pt[2] = duration - pt[2];
+        }
+        path
     }
 }

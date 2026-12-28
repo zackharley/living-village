@@ -124,6 +124,9 @@ impl World {
         self.move_plane(Location::Carried { actor: to }, to, "borrowed the plane", 0)
     }
     pub(crate) fn drop_plane(&mut self, i: Id, cause: u64) {
+        if i == 0 && self.plane.holder() == Some(0) {
+            self.drop_point = self.body;
+        }
         if self.planning.kit_user == Some(i) {
             self.planning.kit_user = None
         }

@@ -5,7 +5,7 @@ pub use recovery::*;
 mod plane;
 pub use plane::*;
 mod situation;
-mod space;
+pub mod space;
 use serde::{Deserialize, Serialize};
 pub use situation::*;
 use std::collections::{BTreeSet, VecDeque};
@@ -164,6 +164,10 @@ pub struct Body {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct World {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub body: Option<[f64; 2]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub drop_point: Option<[f64; 2]>,
     #[serde(default)]
     pub plane: Plane,
     #[serde(default)]
@@ -201,6 +205,8 @@ impl World {
         .collect();
         places.extend((0..houses).map(|x| format!("Cottage {}", x + 1)));
         let mut w = Self {
+            body: None,
+            drop_point: None,
             seed,
             clock: Calendar::default(),
             roads: (0..places.len())
@@ -316,6 +322,9 @@ impl World {
         p.destination = None;
     }
     pub fn local(&self, i: Id, j: Id) -> bool {
+        if self.body.is_some() && (i == 0 || j == 0) && !self.near_person(i.max(j)) {
+            return false;
+        }
         let a = &self.people[i];
         let b = &self.people[j];
         a.site == b.site

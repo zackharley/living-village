@@ -38,6 +38,7 @@ jobs:
             results/m*/audit.json
             results/m*/interaction.json
             results/m*/timing.json
+            results/m*/field.json
       - name: Check published files
         run: |
           git diff --exit-code --stat

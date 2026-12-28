@@ -3,7 +3,7 @@ use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
 use village::*;
 
-fn start(seed: u64, case: &str) -> World {
+pub(crate) fn start(seed: u64, case: &str) -> World {
     let mut w = World::new(seed, 50);
     w.advance(180 * DAY + 600);
     if MARKET_CASES.contains(&case) {
@@ -20,10 +20,32 @@ fn start(seed: u64, case: &str) -> World {
 }
 // A player selects a particular person, tool position, door state or quoted price.
 // Recheck the same offer after the approach, before applying the world transition.
-fn available(w: &World, verb: &str, target: usize) -> bool {
+pub(crate) fn available(w: &World, verb: &str, target: usize) -> bool {
     let p = &w.people[0];
     if p.health <= 0 || p.destination.is_some() {
         return false;
+    }
+    if w.body.is_some() {
+        use village::space::*;
+        let point = match verb {
+            "bread" => Some(STALL),
+            "bench" => Some(BENCH),
+            "take" => Some(w.floor_anchor().unwrap_or(BENCH)),
+            "latch" => Some(LATCH),
+            _ => None,
+        };
+        if let Some(mut pos) = point {
+            if verb == "latch" {
+                pos[0] += if w.body.unwrap()[0] < pos[0] {
+                    -0.01
+                } else {
+                    0.01
+                };
+            }
+            if !w.within(pos, 1.9) {
+                return false;
+            }
+        }
     }
     match verb {
         "give" => target > 0 && target < w.people.len() && w.local(0, target) && p.coins > 0,
@@ -45,7 +67,11 @@ fn available(w: &World, verb: &str, target: usize) -> bool {
     }
 }
 
-fn interact(w: &mut World, verb: &str, target: usize) -> Result<&'static str, &'static str> {
+pub(crate) fn interact(
+    w: &mut World,
+    verb: &str,
+    target: usize,
+) -> Result<&'static str, &'static str> {
     if !available(w, verb, target) {
         return Err("That action is no longer available");
     }

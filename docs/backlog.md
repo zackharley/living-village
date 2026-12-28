@@ -64,3 +64,7 @@ In the [seed 7 replay](../results/m22/interaction.json), closing the partition a
 ## M23 • Time in play
 
 [Four replays](../results/m23/timing.json) reached market at 10:18:30 in village 7 with identical final Observer views. The simulated duration equates to 90 real seconds at 12×. Is that too long for such a short street? M24 should address direct movement and spatial scale. Measure latency on actual Macs before choosing a final pace.
+
+## M24 • Physical movement
+
+Village 7 took 310 input steps to reach the bread stall in the [recorded walk](../results/m24/field.json). Next, break long idle intervals into tasks. Investigate avoidance between pedestrians and camera clearance near walls.

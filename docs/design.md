@@ -101,3 +101,9 @@ Live travel, local interactions and time updates use a single pipe worker at a t
 Initial load, switching to Observer, developer commands and shutdown can still block. F3 drains outstanding time before handing the same session to the inspector. This is a simulation clock, not elapsed time while the game is suspended. Engine frame caps or prolonged stalls can slow play. There is no independent physics world or free steering yet.
 
 Pulse.tla checks conservation and fair delivery for eight units with at most one batch in flight. It assumes successful delivery. Rust tests compare world hashes through irregular batches, including overshoot, and check the last unit before arrival and sub-minute saves. Godot smoke tests use synthetic frame deltas, pause, rate changes, an in-flight command, F3 and save/restore. These are not physical Mac frame-rate measurements.
+
+## M24 • Physical sessions
+
+The field protocol uses a 12× calendar and 60 fixed physical inputs per real second. Rust steps the body against metre footprints baked by tools/roads.py and the workshop walls, bench, partition and map edge. Walking follows camera-relative input with sliding. NPCs follow the baked road graph at 1.4 m/s. They wait at the endpoint until the next whole calendar minute. Actors may overlap one another. Small decorative features and camera occlusion remain approximate. Nearest-site labels are approximate outdoors. Local actions additionally check physical reach. The renderer receives authoritative positions over a single ordered worker.
+
+The first 180 days use the historical model. At handoff, journeys still underway restart from their origin on physical roads. Field mode uses the same rules in game and headless. The M23 and earlier scenario protocols preserve their original travel costs. Stride.tla checks a bounded corridor with a fixed gate. Rust tests cover chunking, speed and partition collision. No claim of collision-free crowd simulation.

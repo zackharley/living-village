@@ -51,5 +51,5 @@ def bake(target,houses,skip):
     roads=list(map(route,anchors))
     assert roads[1]==[[-6,0],[0,0]]
     assert len(set(tuple(r[0]) for r in roads))==30
-    data=dict(walls=walls,door=door,roads=roads,skip=skip)
+    data=dict(blocks=blocks[:len(houses)-1]+blocks[len(houses):],walls=walls,door=door,roads=roads,skip=skip)
     (target/'streets.json').write_text(json.dumps(data,indent=1)+'\n')
