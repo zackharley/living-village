@@ -91,3 +91,13 @@ The [player controls](observer.md) send actor 0 and a concrete target through th
 Godot pauses while the menu is open and animates a short approach and return around the Rust transition. Locality still uses the site, stationary presence and workshop sight lines. The animation has no independent collision model. The HUD shows only local offers and the player's own purse and bread. The trusted developer client still receives full state.
 
 Reach.tla checks a bounded choice between payment and pickup when availability can change. It abstracts the guards and does not prove that the executable implements them. Rust regression tests cover lost contact, a closed partition, price mismatch and tool custody. The Godot test covers selection, animation, gifts, latch, pickup, drop, return, buying bread and undo.
+
+## M23 • Two clocks in live play
+
+Godot accrues delivered frame time in fixed 1/60 real-second steps. At 12× each step earns 12 units of 1/60 village second. Sub-step residue stays on the client. Rust owns the committed phase within the minute, the travel countdown and every scheduled decision. Only whole minutes go to the NPC calendar. A pulse that crosses arrival is split there. NPC turns due at the boundary resolve before the player becomes local. Remaining time runs with the player present. Legacy minute ticks still stop at arrival. The session saves and rewinds committed phase alongside world snapshots.
+
+Live travel, local interactions and time updates use a single pipe worker at a time. The main thread collects completed snapshots, interpolates movement and draws the scene. It batches time about four times per real second, also sending at minute and arrival boundaries. A single queued action follows outstanding time. No backlog of per-frame messages accumulates. The UI may briefly show a pending journey while waiting for confirmation. Nearby pauses the clock. A local action still costs exactly one village minute, separate from playback speed.
+
+Initial load, switching to Observer, developer commands and shutdown can still block. F3 drains outstanding time before handing the same session to the inspector. This is a simulation clock, not elapsed time while the game is suspended. Engine frame caps or prolonged stalls can slow play. There is no independent physics world or free steering yet.
+
+Pulse.tla checks conservation and fair delivery for eight units with at most one batch in flight. It assumes successful delivery. Rust tests compare world hashes through irregular batches, including overshoot, and check the last unit before arrival and sub-minute saves. Godot smoke tests use synthetic frame deltas, pause, rate changes, an in-flight command, F3 and save/restore. These are not physical Mac frame-rate measurements.

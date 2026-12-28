@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M23 — A clock for live play
+
+- The day now passes at 12× by default. Choose 1×, 12×, 60× or 120× with keys **1–4**. Press **Space** to pause.
+- Live play sends time, travel and interaction requests to Rust in the background. The clock shows seconds and preserves them through speed changes, saves and rewind.
+- [Compare four walks to market](https://zackharley.github.io/living-village/#clock). All four reached the stall at the same village time.
+
 ## M22 — Within reach
 
 - Click a villager to approach and give one coin. Press **E** for nearby actions, including opening the workshop door and buying bread at market.

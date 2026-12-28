@@ -45,7 +45,7 @@ const tales=[
 function story(){
  main.innerHTML='<div class="cover"><div><small>Stories from a simulated village</small><h1>One village, two ways a day can unfold</h1><p>What does a loan to a smith have to do with a fisherman’s supper? We replayed the same day in a village of 50 people to see how one decision affected the neighbours.</p></div>'+D.art+'</div>'+
  '<div class="shelf">'+tales.map(([tag,title,desc],i)=>'<button class="tale" onclick="readTale('+i+')"><small>0'+(i+1)+' &nbsp; / &nbsp; '+tag+'</small><span>'+title+'</span>'+desc+'<b>Read the story →</b></button>').join('')+'</div>'+
- '<button class="go" onclick="show(5)">Investigate the last loaf · Follow Peter and 45 neighbours →</button><p class="key">The first two stories follow the same market day. The third takes place in a separate village. Each is a retelling of recorded actions. Open the evidence under a story to check what happened.</p><button class="go" onclick="show(7)">M22 · Why could I give Thomas a coin but not William? →</button>'
+ '<button class="go" onclick="show(5)">Investigate the last loaf · Follow Peter and 45 neighbours →</button><p class="key">The first two stories follow the same market day. The third takes place in a separate village. Each is a retelling of recorded actions. Open the evidence under a story to check what happened.</p><button class="go" onclick="show(8)">M23 · Does speeding up the clock change the village? →</button> <button class="go" onclick="show(7)">M22 · Why could I give Thomas a coin but not William? →</button>'
 }
 function readTale(i){
  if(i===2){show(3);return}
@@ -174,12 +174,23 @@ function visit(){
  table(['Time','Action','Can reach William','Coins left','Loaves held'],D.visit.map((r,i)=>[r.time,steps[i],r.nearby.includes('William')?'Yes':'No',r.coins,r.bread]))+
  '<p>When you open the door, William is within reach again. You leave for market instead. Eighteen minutes later you arrive and spend one coin on a loaf.</p><p>We chose these actions in village 7 to test the rules. The simulation determined who was within reach and whether each action succeeded. <a href="https://github.com/zackharley/living-village/releases/tag/m22">Try the Mac app</a> and press E in the workshop.</p>'
 }
+function clockStudy(){
+ const a=D.timing
+ main.innerHTML=head('Village clock','Does speeding up the clock change the village?')+
+ '<p>At 10:00:30, you leave the workshop for market. Hugh is eating. By the time you reach the stall, Hugh is working. Would he still have started work if you had sped through the walk?</p>'+
+ '<p>Yes, in this test. We replayed the same walk four times in village 7. Each time, 18 minutes passed in the village. The simulation returned the same final view of all 50 people.</p>'+
+ table(['Key','Pace','Time you spend walking','Village arrival'],a.map((r,i)=>[i+1,r.speed+'×',r.seconds===1080?'18 minutes':r.seconds+' seconds',r.arrival]))+
+ '<p>We sent the engine a quarter of a second of play at a time. The durations assume uninterrupted play. We did not measure the speed of a particular computer.</p>'+
+ '<h2>Who changed activities on the way?</h2><p>These are the villagers whose activities differed between departure and arrival. Someone who left and returned to the same activity would be missing here. The numbers distinguish neighbours with the same name.</p>'+
+ table(['Villager','At departure','At arrival'],a[0].changes.map(r=>[r.name,r.before,r.after]))+
+ '<p><a href="https://github.com/zackharley/living-village/releases/tag/m23">Open the Mac release</a>. Press W to set out, then use keys 1–4 to change pace. Space pauses the walk.</p>'
+}
 function show(i){
- history.replaceState(null,"",i===5?"#investigate":i===6?"#audit":i===7?"#reach":"#")
+ history.replaceState(null,"",i===5?"#investigate":i===6?"#audit":i===7?"#reach":i===8?"#clock":"#")
  main.oninput=null;document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('active',i===j))
- ;[story,ledger,compare,()=>{main.innerHTML='<iframe title="Seed 7 Chronicle"></iframe>';$('iframe').srcdoc=new TextDecoder().decode(Uint8Array.from(atob(D.book),c=>c.charCodeAt(0)))},library,investigate,audit,visit][i]()
+ ;[story,ledger,compare,()=>{main.innerHTML='<iframe title="Seed 7 Chronicle"></iframe>';$('iframe').srcdoc=new TextDecoder().decode(Uint8Array.from(atob(D.book),c=>c.charCodeAt(0)))},library,investigate,audit,visit,clockStudy][i]()
  scrollTo(0,0)
 }
-;['Stories','Action log','Comparisons','Workshop','Library','Investigate','Behaviour','Within reach'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>show(i);$('nav').append(b)})
-show(location.hash==="#investigate"?5:location.hash==="#audit"?6:location.hash==="#reach"?7:0)
+;['Stories','Action log','Comparisons','Workshop','Library','Investigate','Behaviour','Within reach','Clock'].forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>show(i);$('nav').append(b)})
+show(location.hash==="#investigate"?5:location.hash==="#audit"?6:location.hash==="#reach"?7:location.hash==="#clock"?8:0)
 </script></html>

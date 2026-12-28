@@ -4,6 +4,10 @@
 
 Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
 
+**M23 · A clock for live play** · [Four walks to market](https://zackharley.github.io/living-village/#clock) · [Controls](docs/observer.md)
+
+Use **1–4** to change speed, even on the road. **Space** pauses. At the default 12× pace, the first walk to market takes 90 seconds.
+
 **M22 · Within reach** · [Play guide](docs/observer.md) · [Replay a workshop visit](https://zackharley.github.io/living-village/#reach)
 
 Click Thomas to give him a coin. Press **E** for nearby people, the workshop door, the plane or a loaf at the market.

@@ -8,6 +8,8 @@ var observer_layer
 var walking_mode=false
 var reach=preload("res://reach.gd").new()
 var walk_ui=preload("res://walk.gd").new()
+var pulse=preload("res://pulse.gd").new()
+var pace=12
 var speed=0
 var fraction=0.0
 var target=SHOP
@@ -189,7 +191,9 @@ func _ready():
 
 func switch_mode():
     if walking_mode and (world.person.destination!=null or reach.busy()):return
+    if walking_mode and pulse.locked():return
     reach.close()
+    if walking_mode and not sync_play():return
     reach.remaining=0
     seed_field.release_focus()
     pause()
@@ -203,7 +207,7 @@ func switch_mode():
     preview.button_pressed=false
     locate()
     if walking_mode:
-        speed=2
+        speed=pace
         yaw=.12
         distance=6.2
         tilt=.43
@@ -216,6 +220,7 @@ func switch_mode():
     update_scene(0)
 
 func _exit_tree():
+    if pulse.pending():pulse.collect()
     if child.has("stdio"):
         child.stdio.close()
 func failed():
@@ -230,22 +235,46 @@ func failed():
     alert.dialog_text="Could not start the Rust simulation. Keep the app bundle intact.\nIn the editor, run cargo build --release in the project root first."
     alert.popup_centered()
     return false
+# Live play never waits in _process. F3 is a barrier before developer commands.
+func sync_play():
+    if pulse.pending() and not accept_reply(pulse.collect(),"pulse"):return false
+    if pulse.credit>0:
+        var units=pulse.credit
+        pulse.credit=0
+        if not request("pulse %d"%units):return false
+    return true
+
+func submit_live(command=""):
+    if not child.has("stdio"):return failed()
+    if command!="":
+        if pulse.locked():return false
+        pulse.next_command=command
+    if not pulse.pending() and pulse.due(world,speed):
+        if not pulse.submit(child.stdio):return failed()
+    return true
+
+func poll_live():
+    if pulse.pending() and not pulse.thread.is_alive():
+        var action=pulse.command
+        var reply=pulse.collect()
+        if not reply is Dictionary:
+            failed()
+            return
+        accept_reply(reply,action)
+        if action.begins_with("interact"):reach.resolved()
+        if action.begins_with("walk") and world.ok:
+            speed=pace
+            walk_ui.refresh()
+
 func request(command):
-    if not child.has("stdio"):
-        return failed()
-    var io=child.stdio
-    io.store_line("%d %s"%[selected,command])
-    io.flush()
-    var size=io.get_32()
-    if size<=0 or size>2000000:return failed()
-    var bytes=io.get_buffer(size)
-    while bytes.size()<size:
-        var extra=io.get_buffer(size-bytes.size())
-        if extra.is_empty():return failed()
-        bytes.append_array(extra)
-    var reply=JSON.parse_string(bytes.get_string_from_utf8())
+    if not child.has("stdio"):return failed()
+    if pulse.pending():return false
+    return accept_reply(pulse.exchange(child.stdio,"%d %s"%[selected,command]),command)
+
+func accept_reply(reply,command):
     if not reply is Dictionary:return failed()
     world=reply
+    fraction=world.phase/3600.0
     if world.message!="":
         status.text=world.message
         status.modulate=IVORY if world.ok else Color("ffab89")
@@ -256,7 +285,7 @@ func request(command):
         active_case=saved_cases[slots.selected] if command.begins_with("load") else scenario.selected
         scenario.select(active_case)
         seed_field.text=world.seed
-        fraction=0
+        pulse.residue=0.0
         tracking=true
         info.scroll_to_line(0)
     refresh()
@@ -315,7 +344,7 @@ func interface_setup():
     button(layer,"F3   ·   Play",783,94,117,switch_mode)
     var top=panel(layer,18,16,882,66)
     label(top,"The Living Village",18,7,225,32,26,IVORY,true)
-    label(top,"O B S E R V E R     /     M 2 2",19,38,210,18,11,GOLD)
+    label(top,"O B S E R V E R     /     M 2 3",19,38,210,18,11,GOLD)
     label(top,"Seed",250,15,48,34,14,DIM)
     seed_field=put(top,LineEdit.new(),294,15,108,35)
     seed_field.text="7"
@@ -415,7 +444,7 @@ func toggle():
     else:set_rate(rate)
 func rewind():
     pause()
-    fraction=0
+    pulse.residue=0.0
     request("back")
 func jump(minutes):
     pause()
@@ -642,6 +671,8 @@ func position_at(i):
     var c=world.cast[i]
     var path=c[7]
     var left=maxf(0,c[3]-fraction)
+    if i==0 and world.remaining!=null:
+        left=maxf(0,(world.remaining-pulse.sent-pulse.credit)/3600.0)
     var pos=Vector2(path[-1][0],path[-1][1])
     for j in range(1,path.size()):
         var a=path[j-1]
@@ -697,19 +728,29 @@ func update_scene(dt):
 func _process(dt):
     if world.is_empty():return
     if walking_mode:
+        poll_live()
+        if not child.has("stdio"):return
         var interacting=reach.busy()
         reach.advance(dt)
-        if interacting:
-            update_scene(dt)
-            return
+        if not interacting and speed and not pulse.locked():
+            pulse.accrue(dt,speed)
+        submit_live()
+        # Interpolate only to the next unconfirmed NPC decision boundary.
+        fraction=minf(.999999,(world.phase+pulse.sent+pulse.credit)/3600.0)
+        update_scene(dt)
+        return
     if speed:
+        # Developer playback preserves the sub-minute offset on entry. Send a
+        # partial minute first so NPCs move on the original calendar boundary.
         fraction+=dt*speed
-        if fraction>=1:
-            var advance=mini(43200,int(fraction))
-            fraction-=advance
-            if walking_mode and world.person.destination!=null:
-                advance=mini(advance,int(world.cast[0][3]))
-            request(("step " if new_run and not walking_mode else "tick ")+str(advance))
+        var advance=mini(43200,floori(fraction+1e-8))
+        if advance>0:
+            var rest=maxf(0,fraction-advance)
+            if world.phase>0:
+                request("pulse %d"%(advance*3600-world.phase))
+            else:
+                request(("step " if new_run else "tick ")+str(advance))
+            fraction=rest
             new_run=false
     if not walking_mode and not seed_field.has_focus() and not dialog.visible:
         var move=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W)))
@@ -727,7 +768,7 @@ func _unhandled_input(e):
     if seed_field.has_focus() and e is InputEventKey:return
     if e is InputEventKey and e.pressed and not e.echo:
         if walking_mode:
-            if reach.busy():return
+            if reach.busy() or pulse.locked():return
             if reach.card.visible:
                 if e.keycode in [KEY_ESCAPE,KEY_E]:reach.close()
                 elif e.keycode==KEY_ENTER:reach.commit()
@@ -741,6 +782,7 @@ func _unhandled_input(e):
         if walking_mode:
             match e.keycode:
                 KEY_SPACE:walk_ui.toggle_time()
+                KEY_1,KEY_2,KEY_3,KEY_4:walk_ui.choose_pace(e.keycode-KEY_1)
                 KEY_A,KEY_LEFT:walk_ui.cycle(-1)
                 KEY_D,KEY_RIGHT:walk_ui.cycle(1)
                 KEY_W,KEY_ENTER,KEY_UP:walk_ui.depart()

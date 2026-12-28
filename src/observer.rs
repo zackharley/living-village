@@ -75,11 +75,14 @@ fn interact(w: &mut World, verb: &str, target: usize) -> Result<&'static str, &'
     })
 }
 
+// Integer units of 1/60 village second. The NPC calendar remains minute based.
+const MINUTE: u64 = 3600;
 struct Session {
+    phase: u64,
     world: World,
     arrival: Option<u64>,
-    saves: [Option<World>; 6],
-    undo: std::collections::VecDeque<World>,
+    saves: [Option<(World, u64)>; 6],
+    undo: std::collections::VecDeque<(World, u64)>,
 }
 impl Session {
     // Keep the beginning of each run and periodic points on long runs.
@@ -90,39 +93,23 @@ impl Session {
         arg: Option<u64>,
         case: &str,
     ) -> Result<&'static str, &'static str> {
-        // The player has no NPC calendar ticket. Only keep checkpoints at rest.
-        if let Some(due) = self.arrival {
-            if cmd == "view" {
-                return Ok("");
-            }
-            if cmd != "tick" || !matches!(arg, Some(1..=43200)) {
-                return Err("Finish the walk first");
-            }
-            let w = &mut self.world;
-            let elapsed = arg.unwrap().min(due - w.clock.now);
-            w.advance(elapsed);
-            if w.clock.now == due {
-                let to = w.people[0].destination.expect("active journey");
-                w.place(0, to);
-                w.people[0].activity = "present".into();
-                self.arrival = None;
-                return Ok("Arrived");
-            }
-            return Ok("");
+        if self.arrival.is_some() && !matches!(cmd, "view" | "tick" | "pulse") {
+            return Err("Finish the walk first");
         }
         if cmd == "back" {
-            self.world = self.undo.pop_back().ok_or("No earlier point")?;
+            (self.world, self.phase) = self.undo.pop_back().ok_or("No earlier point")?;
             return Ok("Earlier state restored");
         }
-        let checkpoint = match cmd {
-            "new" | "load" | "save" | "view" => false,
-            "tick" => self
-                .undo
-                .back()
-                .is_none_or(|old| self.world.clock.now >= old.clock.now + 15),
-            _ => true,
-        };
-        let before = checkpoint.then(|| self.world.clone());
+        let checkpoint = self.arrival.is_none()
+            && match cmd {
+                "new" | "load" | "save" | "view" => false,
+                "tick" | "pulse" => self
+                    .undo
+                    .back()
+                    .is_none_or(|(old, _)| self.world.clock.now >= old.clock.now + 15),
+                _ => true,
+            };
+        let before = checkpoint.then(|| (self.world.clone(), self.phase));
         let result = self.apply(id, cmd, arg, case)?;
         // Resolve immediate reactions before rendering the paused minute.
         self.world.advance(0);
@@ -136,6 +123,30 @@ impl Session {
             self.undo.push_back(snapshot);
         }
         Ok(result)
+    }
+    fn advance_clock(&mut self, units: u64) {
+        let total = self.phase + units;
+        let minutes = total / MINUTE;
+        if minutes > 0 {
+            self.world.advance(minutes);
+        }
+        self.phase = total % MINUTE;
+    }
+    fn elapse(&mut self, units: u64) -> &'static str {
+        if let Some(left) = self.arrival {
+            if units >= left {
+                self.advance_clock(left);
+                let to = self.world.people[0].destination.expect("active journey");
+                self.world.place(0, to);
+                self.world.people[0].activity = "present".into();
+                self.arrival = None;
+                self.advance_clock(units - left);
+                return "Arrived";
+            }
+            self.arrival = Some(left - units);
+        }
+        self.advance_clock(units);
+        ""
     }
     fn apply(
         &mut self,
@@ -155,19 +166,23 @@ impl Session {
                         || STUDY.contains(&case)) =>
             {
                 *w = start(n, case);
+                self.phase = 0;
                 return Ok("Village ready");
             }
             "save" if n < 6 => {
-                self.saves[n as usize] = Some(w.clone());
+                self.saves[n as usize] = Some((w.clone(), self.phase));
                 return Ok("Snapshot saved for this session");
             }
             "load" if n < 6 => {
-                *w = self.saves[n as usize].clone().ok_or("Empty snapshot")?;
+                (*w, self.phase) = self.saves[n as usize].clone().ok_or("Empty snapshot")?;
                 return Ok("Snapshot restored");
             }
+            "pulse" if (1..=MINUTE * 43200).contains(&n) => return Ok(self.elapse(n)),
             "step" | "tick" if (1..=43200).contains(&n) => {
-                w.advance(n);
-                return Ok("");
+                // Legacy tick stops at arrival. Live pulses also apply any time
+                // after arrival so frame boundaries cannot change the outcome.
+                let delta = self.arrival.map_or(n * MINUTE, |left| left.min(n * MINUTE));
+                return Ok(self.elapse(delta));
             }
             "door" => {
                 if !w.toggle_door() {
@@ -204,7 +219,7 @@ impl Session {
                     return Err("Choose another destination");
                 }
                 let minutes = w.travel(0, n as usize);
-                self.arrival = Some(w.clock.now + minutes);
+                self.arrival = Some(minutes * MINUTE);
                 return Ok("Walking");
             }
             "go" => {
@@ -240,7 +255,7 @@ impl Session {
             due[i] = time - w.clock.now
         }
         if let Some(due_at) = self.arrival {
-            due[0] = due_at - w.clock.now;
+            due[0] = due_at.div_ceil(MINUTE);
         }
         let nearby: Vec<_> = (1..w.people.len()).filter(|&i| w.local(0, i)).collect();
         let routes: Vec<_> = if id == 0 && self.arrival.is_none() {
@@ -278,7 +293,7 @@ impl Session {
         let slots: Vec<_> = self
             .saves
             .iter()
-            .map(|s| s.as_ref().map(|b| (b.seed.to_string(), b.clock.now)))
+            .map(|s| s.as_ref().map(|(b, _)| (b.seed.to_string(), b.clock.now)))
             .collect();
         let p = &w.people[id];
         let events = w.events.iter().rev().take(16).collect::<Vec<_>>();
@@ -294,18 +309,22 @@ impl Session {
         } else {
             None
         };
-        json!({"routes":routes,"nearby":nearby,"tools":w.stock[9],"tool_output":w.output[9],"tool_price":w.price(9),"job_open":w.job_open(),"last_job":w.planning.market.last_job,"advance":w.planning.market.advances.get(&id),"wear":w.planning.market.wear.get(&id),"hammer_life":HAMMER_LIFE,"recovery":w.planning.plans.get(&id),"kit_user":w.planning.kit_user,"sighting":w.planning.sightings.get(&id),"plane":w.plane,"floor":w.floor_anchor(),
+        let mut view = json!({"routes":routes,"nearby":nearby,"tools":w.stock[9],"tool_output":w.output[9],"tool_price":w.price(9),"job_open":w.job_open(),"last_job":w.planning.market.last_job,"advance":w.planning.market.advances.get(&id),"wear":w.planning.market.wear.get(&id),"hammer_life":HAMMER_LIFE,"recovery":w.planning.plans.get(&id),"kit_user":w.planning.kit_user,"sighting":w.planning.sightings.get(&id),"plane":w.plane,"floor":w.floor_anchor(),
         "handling":[w.can_take_plane(id),w.can_set_plane(id),w.can_return_plane(id)],
         "boards":w.output[1],"home_path":home,"room":w.room(id),"closed":w.door_closed,"undo":self.undo.len(),"ok":result.is_ok(),"message":result.unwrap_or_else(|msg|msg),"seed":w.seed.to_string(),
  "time":w.clock.now,"cast":cast,"roads":w.roads,"places":w.places,"person":p,"job":JOBS[p.job],
  "situation":w.situations.get(&id),"slots":slots,"events":events,"history":personal,"serial":w.serial,
- "dropped":w.serial-w.events.len() as u64,"stock":w.stock[0],"price":w.price(0),"reports":w.reports.len(),"local":id!=0&&w.local(0,id)})
+ "dropped":w.serial-w.events.len() as u64,"stock":w.stock[0],"price":w.price(0),"reports":w.reports.len(),"local":id!=0&&w.local(0,id)});
+        view["phase"] = json!(self.phase);
+        view["remaining"] = json!(self.arrival);
+        view
     }
 }
 pub fn run() {
     let mut s = Session {
         world: start(7, "control"),
         arrival: None,
+        phase: 0,
         saves: Default::default(),
         undo: Default::default(),
     };
@@ -446,6 +465,7 @@ mod tests {
         let mut s = Session {
             world: start(7, "control"),
             arrival: None,
+            phase: 0,
             saves: Default::default(),
             undo: Default::default(),
         };
@@ -483,10 +503,56 @@ mod tests {
         assert_eq!(before, s.world.hash());
     }
     #[test]
+    fn pulse_partition_keeps_departure_phase_and_world() {
+        let mut hashes = vec![];
+        for chunk in [720, 3600, 7109, 30 * MINUTE] {
+            let mut s = Session {
+                world: start(7, "control"),
+                phase: 0,
+                arrival: None,
+                saves: Default::default(),
+                undo: Default::default(),
+            };
+            s.command(0, "pulse", Some(1800), "").unwrap();
+            s.command(0, "save", Some(0), "").unwrap();
+            s.command(0, "walk", Some(0), "").unwrap();
+            let mut left = 25 * MINUTE + 37;
+            while left > 0 {
+                let n = left.min(chunk);
+                s.command(0, "pulse", Some(n), "").unwrap();
+                left -= n;
+            }
+            assert_eq!(s.phase, 1837);
+            assert_eq!(s.world.people[0].site, 0);
+            let mut reference = start(7, "control");
+            reference.player("go 0");
+            reference.people[0].activity = "present".into();
+            reference.advance(7);
+            assert_eq!(s.world.hash(), reference.hash());
+            hashes.push(s.world.hash());
+            s.command(0, "load", Some(0), "").unwrap();
+            assert_eq!(s.phase, 1800);
+            s.command(0, "walk", Some(0), "").unwrap();
+            s.command(0, "pulse", Some(18 * MINUTE - 1), "").unwrap();
+            assert_eq!(s.arrival, Some(1));
+            assert!(!s.world.local(0, 5));
+            s.command(0, "pulse", Some(1), "").unwrap();
+            assert_eq!(s.arrival, None);
+            s.command(0, "back", None, "").unwrap();
+            assert_eq!(s.phase, 1800);
+            assert_eq!(s.world.people[0].site, 1);
+            for n in [0, u64::MAX] {
+                assert!(s.command(0, "pulse", Some(n), "").is_err());
+            }
+        }
+        assert!(hashes.windows(2).all(|pair| pair[0] == pair[1]));
+    }
+    #[test]
     fn branch_and_restore() {
         let mut s = Session {
             world: start(7, "control"),
             arrival: None,
+            phase: 0,
             saves: Default::default(),
             undo: Default::default(),
         };

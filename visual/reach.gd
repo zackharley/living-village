@@ -15,9 +15,9 @@ var focus_point=Vector3.ZERO
 var start=Vector3.ZERO
 var stop=Vector3.ZERO
 var command=""
-var result=""
 var remaining=0.0
 var saved_speed=0
+var waiting=false
 
 func setup(scene):
     game=scene
@@ -43,9 +43,8 @@ func busy():
 func refresh():
     var p=game.world.person
     bag.text="E   ·   Nearby     |     %d coins     ·     %d loaves"%[p.coins,p.inventory[0]]
-    bag.disabled=p.destination!=null or p.health<=0 or busy()
-    if not card.visible:return
-    fill()
+    bag.disabled=p.destination!=null or p.health<=0 or busy() or game.pulse.locked()
+    if card.visible and choices.item_count==0:fill()
 
 func add(title,verb,id,point,label,reason=""):
     entries.append([verb,id,point,label,reason])
@@ -85,6 +84,7 @@ func select(index):
 func open(verb="",id=-1):
     if bag.disabled:return
     if not card.visible:
+        choices.clear()
         saved_speed=game.speed
         game.speed=0
         card.visible=true
@@ -112,7 +112,6 @@ func commit():
     stop=focus_point.move_toward(start,.82)
     duration=maxf(.36,start.distance_to(stop)/3.2)
     elapsed=0
-    game.fraction=0
     card.visible=false
     notice.visible=true
     notice.text=action.text+"…"
@@ -123,12 +122,21 @@ func advance(dt):
     if not busy():
         notice.visible=remaining>0
         return
+    if waiting:return
     var before=elapsed
     elapsed+=dt
     if before<duration and elapsed>=duration:
-        game.request(command)
-        result=game.world.message
-        notice.text=result
+        waiting=true
+        game.submit_live(command)
+        return
+    finish_if_home()
+
+func resolved():
+    waiting=false
+    notice.text=game.world.message
+    finish_if_home()
+
+func finish_if_home():
     if elapsed>=2*duration+.3:
         elapsed=-1
         remaining=3.5

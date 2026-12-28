@@ -24,6 +24,7 @@ jobs:
           persist-credentials: false
       - run: cargo test --release --locked --example investigate
       - run: cargo test --release --locked --example audit
+      - run: cargo test --release --locked --bin village
       - run: python3 observatory/build.py
       - uses: actions/upload-artifact@v5
         with:
@@ -36,6 +37,7 @@ jobs:
             results/m*/evidence.json
             results/m*/audit.json
             results/m*/interaction.json
+            results/m*/timing.json
       - name: Check published files
         run: |
           git diff --exit-code --stat

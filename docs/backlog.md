@@ -60,3 +60,7 @@ The [replay study](investigation.md) tests immediate causes against paired alter
 ## M22 • Local actions
 
 In the [seed 7 replay](../results/m22/interaction.json), closing the partition at 10:02 prevented a gift to William. Reopening restored contact. The player spent two coins in 22 village minutes, giving one to Thomas and buying one loaf. What information should people share when approached, and how should a villager respond when someone takes a tool?
+
+## M23 • Time in play
+
+[Four replays](../results/m23/timing.json) reached market at 10:18:30 in village 7 with identical final Observer views. The simulated duration equates to 90 real seconds at 12×. Is that too long for such a short street? M24 should address direct movement and spatial scale. Measure latency on actual Macs before choosing a final pace.

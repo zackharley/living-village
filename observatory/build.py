@@ -66,7 +66,10 @@ if hashlib.sha256(audit).hexdigest() != (out / "audit.sha256").read_text().strip
 visit = run(sys.executable, "observatory/interaction.py")
 if hashlib.sha256(visit).hexdigest() != (out / "interaction.sha256").read_text().strip():
     sys.exit("Review the workshop visit before updating interaction.sha256")
-derived = {results / "interaction.json": visit, results / "audit.json": audit, results / "runs.csv": runs,
+timing = run(sys.executable, "observatory/timing.py")
+if hashlib.sha256(timing).hexdigest() != (out / "timing.sha256").read_text().strip():
+    sys.exit("Review the clock story before updating timing.sha256")
+derived = {results / "timing.json": timing, results / "interaction.json": visit, results / "audit.json": audit, results / "runs.csv": runs,
            results / "resources.csv": ("\n".join(csv_rows)+"\n").encode(),
            results / "evidence.json": json.dumps(cases, separators=(",", ":")).encode()}
 
@@ -99,6 +102,10 @@ def table(columns, items):
 report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Does speeding up the clock change the village?
+
+[Compare four walks to market](https://zackharley.github.io/living-village/#clock) · [Results](../{results}/timing.json)
 
 ## Why could the player reach Thomas but not William?
 
@@ -146,7 +153,7 @@ files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | set(de
 for p in files:
     report += f"- [{p.parent.name} · {p.name}](../{p})\n"
 art = "<svg " + book.decode().split("<svg ",1)[1].split("</svg>",1)[0] + "</svg>"
-payload = dict(visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
+payload = dict(timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})
 html = (out / "template.html").read_text().replace("/*DATA*/",json.dumps(payload, ensure_ascii=False, separators=(",",":")).replace("<",r"\u003c"))

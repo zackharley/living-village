@@ -14,6 +14,8 @@ var progress
 var total=0
 var origin=-1
 var marker
+var pace_menu
+const PACES=[1,12,60,120]
 
 func setup(scene):
     game=scene
@@ -27,6 +29,10 @@ func setup(scene):
     clock_label=game.label(plaque,"",19,42,267,24,14,game.GOLD)
     leave=game.button(self,"F3   ·   Observer",1106,22,150,game.switch_mode)
     leave.tooltip_text="Developer tools become available at the end of a walk."
+    pace_menu=game.menu(self,["1×   Real time","12×   Normal","60×   Quick","120×   Fast"],925,22,168)
+    pace_menu.select(1)
+    pace_menu.item_selected.connect(choose_pace)
+    pace_menu.tooltip_text="Keys 1–4 change village speed. Space pauses."
     var bar=game.panel(self,340,616,600,84)
     destination=game.menu(bar,[],54,12,223)
     destination.item_selected.connect(func(_i):refresh())
@@ -55,17 +61,23 @@ func cycle(direction):
     destination.select(i)
     refresh()
 
+func choose_pace(index):
+    if pace_menu.disabled:return
+    pace_menu.select(index)
+    game.pace=PACES[index]
+    if game.speed:game.speed=game.pace
+    refresh()
+
 func toggle_time():
-    game.speed=0 if game.speed else 2
+    if pause_button.disabled:return
+    game.speed=0 if game.speed else game.pace
     refresh()
 
 func depart():
     if walk.disabled:return
     var dest=destination.selected
     total=game.world.routes[dest][2]
-    if game.request("walk %d"%dest):
-        game.fraction=0
-        game.speed=2
+    if game.submit_live("walk %d"%dest):
         refresh()
 
 func refresh():
@@ -73,7 +85,8 @@ func refresh():
     var p=w.person
     game.reach.refresh()
     var walking=p.destination!=null
-    var locked=game.reach.card.visible or game.reach.busy()
+    var locked=game.reach.card.visible or game.reach.busy() or game.pulse.locked()
+    pace_menu.disabled=locked
     if destination.item_count==0:
         for name_of_site in w.places:destination.add_item(name_of_site)
     if origin!=int(p.site):
@@ -81,7 +94,7 @@ func refresh():
         origin=int(p.site)
         destination.set_item_disabled(origin,true)
         destination.select(0 if origin!=0 else 1)
-    clock_label.text=game.stamp(w.time)+("   ·   Paused" if not game.speed else "")
+    update_clock()
     place.text="To "+w.places[p.destination] if walking else w.places[origin]
     pause_button.text="Pause" if game.speed else "Resume"
     destination.disabled=walking or locked
@@ -96,13 +109,22 @@ func refresh():
         walk.text="Walk   ·   %d min"%w.routes[destination.selected][2]
         caption.text="A / D   Choose road      W   Walk      Space   Pause      Drag   Orbit      Scroll   Zoom"
 
+func update_clock():
+    var w=game.world
+    var second=int(game.fraction*60)
+    clock_label.text=game.stamp(w.time)+":%02d"%second+("   ·   Paused" if not game.speed else "")
+
 func frame():
+    update_clock()
     var w=game.world
     nearby.visible=false
     marker.visible=false
     if game.reach.busy() or game.reach.card.visible:return
     if w.person.destination!=null:
-        progress.value=100*(1-(w.cast[0][3]-game.fraction)/maxf(total,1))
+        var left=maxf(0,(w.remaining-game.pulse.sent-game.pulse.credit)/3600.0)
+        progress.value=100*(1-left/maxf(total,1))
+        var seconds=ceili(left*60)
+        walk.text="%d:%02d left"%[seconds/60,seconds%60]
         return
     var road=pointed_road(get_viewport().get_mouse_position())
     if road>=0:

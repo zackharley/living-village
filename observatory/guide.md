@@ -31,3 +31,5 @@ The investigation.sha256 check covers the evidence for villages 6 and 69. Review
 Review the Behaviour stories and examples in docs/audit.md and template.html before accepting changed audit.sha256. Run cargo run --locked --release --example audit to inspect the proposed JSON.
 
 For the M22 player story, run `python3 observatory/interaction.py` after building the release binary. Review the timestamped actions in the generated JSON against the story before accepting a new interaction.sha256. The failed gift is a deliberate test through the local protocol. The player menu hides an unreachable recipient.
+
+For the clock comparison run `python3 observatory/timing.py` after building the release binary. Review the four responses and the clock story against the new data before updating timing.sha256. Durations are derived from synthetic elapsed intervals.
