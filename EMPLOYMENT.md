@@ -4,6 +4,8 @@
 
 A worker tries to bring home the most reliable net income the household can earn, given what the worker knows and what the family needs before the next payday. Leave enjoyment of a trade out of this calculation. Workers may take unpleasant jobs, misjudge the market or regret a decision. They have no duty to correct the village’s industrial mix.
 
+**Bread is the only product under investigation.** Keep existing trades and inputs running so we can trace how a missed fuel delivery or a lost wage affects supper. Preserve earlier experiments as controls. Defer new foods, pottery demand and expansion to other products until we review the bread results and explicitly agree to expand.
+
 ## One decision to explain
 
 In village 53 Matilda earned 308 coins over 154 forestry shifts. With 273 coins saved, she encountered six failed attempts in 134 minutes. Peter was the only eligible mentor at market. She switched to milling even though the flour stall held 500 units. In a separate replay where she remained a forester, she worked again the next morning.
@@ -17,11 +19,11 @@ The question is what evidence she had **that afternoon**. An experienced foreste
 | M70.1 | Reconstruct all 116 new apprenticeship starts in the ten ordinary productive runs. Separate older shortage-driven training. | Count unique workers, repeated changes, elapsed interruption, prior earnings, candidates and information available. Compare matched continuations without each switch. |
 | M70.2 | Explain the slow-woodland outlier. Village 2 lost one of 49 residents while seven villages lost all 49. | Trace the first divergence in harvesting, fuel deliveries, shifts, food stocks, consumption and deaths. Exchange one suspected condition at a time. Report unresolved causes. |
 | M70.3 | Add persistent disruptions and bounded personal economic memory. | Replay identical interruptions with different histories and messages. Six rapid retries must not count as six independent days of evidence. |
-| M70.4 | Require a purpose for each production run. Record orders, sales, refusals, inventories, costs and local hiring conditions. | Compare pottery with no customer, household use, a finite paid order, speculative sales and an explicit public contract. |
+| M70.4 | Require a purpose for each production run. Record orders, sales, refusals, inventories, costs and local hiring conditions. | Compare bread baked for household use, a prepaid order, expected walk-up sales and public relief. Include a day with no buyers. |
 | M70.5 | Derive funded offers from sale prospects, labour supply, skill and experience. | Vary one factor at a time. Compare beginners and veterans during a boom, a glut and a shortage of workers. |
 | M70.6 | Compare household earnings from waiting, casual work, investment, staying and changing trade. | Revisit both of Matilda’s decisions with different family reserves, training costs and terms. Compare predicted and realized take-home income. |
-| M70.7 | Add accessible food substitutes and survival responses. | Separate empty shelves from unaffordable food. Test fish, preparation costs, pantry sharing and physical fuel delivery independently. Track who loses access when a resource moves. |
-| M70.8 | Repeat all 82 M70 trials and publish an integrated review. | Preserve seeds and interventions. Compare each new rule alone and together. Show at least one ordinary case, one failure and one player-visible choice in Godot. |
+| M70.7 | Trace access to bread from oven to household. | Separate empty shelves from unaffordable food. Vary bread prices, pay dates, pantry sharing and physical fuel delivery independently. Track who loses access when a resource moves. |
+| M70.8 | Retain the 82 historical trials as a baseline. Repeat the bread and employment comparisons and list exclusions. | Preserve seeds and interventions. Compare each new rule alone and together. Show at least one ordinary case, one failure and one player-visible choice in Godot. |
 
 ## How an offer becomes affordable
 
@@ -33,7 +35,7 @@ The question is what evidence she had **that afternoon**. An experienced foreste
 
 Before independent firms exist, use a bounded job budget funded by an explicit transfer from the treasury or an order deposit. Keep funds attributable to the order. Prevent the same proceeds funding wages twice. Separate public subsidy from earned commercial revenue. Leave full balance sheets, competing employers, credit and insolvency to Batch 2. Run demand tests with finite M63 offers alongside the unlimited-buyer control.
 
-**Illustrative wage test.** A buyer orders six boards at three coins each. The worker can make four this shift, but four boards already sit unsold and fit the order. Only two more boards can earn additional revenue from this order. That leaves at most six coins before expenses. If the deadline makes two more boards essential, the workshop may bid for a novice who can deliver both. Vary the order size and number of available workers independently. These numbers are test fixtures.
+**Illustrative wage test.** A buyer orders six loaves at three coins each. The worker can make four this shift, but four loaves already sit unsold and fit the order. Only two more loaves can earn additional revenue from this order. That leaves at most six coins before expenses. If the deadline makes two more loaves essential, the bakery may bid for a novice who can deliver both. Vary the order size and number of available workers independently. These numbers are test fixtures.
 
 ## How the worker chooses
 
@@ -61,11 +63,24 @@ Give each worker bounded memories keyed by relevant place and trade. Retain obse
 
 Test identical local histories against different hidden recovery schedules. Decisions must agree until observations differ. Test a credible warning, an unreliable rumour, a missed delivery and repeated daily renewal. Save during an interruption and verify identical continuation. Keep history bounded and expose truncation to researchers.
 
+## Recall and reliability in M70.3
+
+A resident can remember buying bread yesterday for two coins perfectly and still have little idea what a loaf costs today. A resident can also remember a sale but forget whether it happened yesterday or last week. Keep both errors observable.
+
+Start with one age calculation per observation from its original timestamp and simulation time. Derive two answers on demand, with separate thresholds by kind of evidence. No per-minute updates or extra mutable decay counters.
+
+1. **What comes to mind?** Retrieve only personal evidence relevant to the decision. Use age, significance and matching cues such as returning to the same stall. A clear recollection retains details. A partial one retains the gist and drops uncertain fields. Below the recall threshold the planner gets nothing. A cue can recover retained details later. Evicted details are gone. A bounded summary can retain a repeated pattern without retaining individual prices or dates.
+2. **How useful is it now?** Weigh recalled evidence by original source confidence, precision, independent observations and how quickly the fact can change. A report heard today about last week’s sale is still old. Preserve uncertainty when the original date is unknown. Recalling, retelling or polling the same evidence never refreshes it. A fresh observation can change the forecast. A price quote can lose relevance much faster than a pattern learned over many mornings.
+
+**A believable mistake.** Matilda remembers that the baker had loaves after work. She forgets that it was market day. She waits to buy until evening and finds the shelves empty. Allow that inference only from what she recalls. Never invent a specific date, price or promise to fill the gap. Recheck stock and price at purchase. Keep the original observation, the recalled details, her prediction and the outcome distinguishable in the bounded research trace. Forgetting a wage agreement cannot cancel the debt.
+
+**Tests before adoption.** Replay the same bakery visit with fresh, partial, inaccessible and evicted evidence. Change only the cue, then only the age of a quote with recall held clear. Compare against the existing expiry rules. Check that a missed recall produces uncertainty, never evidence of an empty shelf. Test repeated queries, source repetition, save/load and unrelated event ordering for identical decisions. Report recall rates by age, forecast errors, wasted trips, missed meals and memory cost per resident. Inspect a case where forgetting helped and one where it hurt if observed. Treat decay rates as hypotheses. Keep crime, duties, skills and existing food leads unchanged while testing the shared idea.
+
 ## Review before Batch 2
 
 - Report denominators per village and scenario. Distinguish residents, trials, decisions, vacancies, successful shifts and elapsed days. Show gaps with food in stock separately from empty hours, hunger damage, deaths and survivor-only income.
 - Publish wage distributions by trade and experience, household net earnings and purchasing power, time to recover, repeated switches, unfilled orders, speculative losses, unpaid obligations and subsidy by industry. Compare forecasts with outcomes without treating hindsight as knowledge.
-- Account for every unit of production and every payment. Verify that an unclaimed pottery recipe cannot draw an automatic public wage. Test a failed speculative venture and an explicitly subsidized one.
+- Reconcile opening loaves, baking, imports, sales, transfers, meals, exports, losses and closing stocks by holder. Trace each wage to a payer. Verify that unsold bread generates no sale income. Test a failed speculative venture and an explicitly subsidized one.
 - Preserve deterministic replay, local knowledge, checked player actions and bounded storage. Update the affected formal models before changing contracts. Include a player-facing account of who offered work, what the family expected and what actually happened.
 - Review remaining failures explicitly. Fewer deaths or career changes alone do not establish that the reasoning improved.
 
