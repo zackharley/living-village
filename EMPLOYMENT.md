@@ -68,3 +68,23 @@ Test identical local histories against different hidden recovery schedules. Deci
 - Account for every unit of production and every payment. Verify that an unclaimed pottery recipe cannot draw an automatic public wage. Test a failed speculative venture and an explicitly subsidized one.
 - Preserve deterministic replay, local knowledge, checked player actions and bounded storage. Update the affected formal models before changing contracts. Include a player-facing account of who offered work, what the family expected and what actually happened.
 - Review remaining failures explicitly. Fewer deaths or career changes alone do not establish that the reasoning improved.
+
+## Memory integration review
+
+[Exploratory review of the 116 decisions and the 90-day forestry experiment](research/employment/README.md)
+
+**Design decision for the next implementation.** Extend the existing private observation and decision path. Keep each established memory type authoritative for its subject. Share evidence handling across domains. Avoid a second global history that workers can query.
+
+| Existing component | Preserve | Change to investigate |
+|---|---|---|
+| [World events and personal beliefs](src/lib.rs#L487-L569) | Event ancestry, source, confidence, testimony and conflicting accounts | Reuse the evidence fields. Work observations must never enter the 16-entry victim and suspect queue or trigger its emotional and trust effects. |
+| [Place imprints](src/situation.rs) | Firsthand experience of danger remains distinct from rumours | A forester may hear that a path is closed without acquiring a firsthand memory of danger. |
+| [Food leads](src/survival.rs) and [equipment leads](src/recovery.rs) | Time, provenance, local exchange and rechecking a lead on arrival | Retain different lifetimes. A stale vacancy and years of skill should not decay on the same schedule. |
+| [Intent](src/needs.rs) and [short-term strategy](src/strategy.rs) | Current need, reason, alternative and review point | A failed attempt can trigger an immediate search. That search cannot erase evidence of a longer interruption. |
+| [Worker](src/production.rs) | Practice by trade, access rights and investment history | Replace the long-term use of the delay count with a bounded summary of observed episodes, earnings and recoveries. Keep practice distinct from forecasts. |
+
+**One observation, several decisions.** Resolve an attempt once. Send its observable result to the worker. The immediate planner can reconsider supper or casual work. The occupational planner evaluates the same evidence at a longer horizon. Key episodes by activity, place and observed obstacle. Keep first and last observation, retries, last success, source, and references to the initiating and latest evidence. Treat an unexplained refusal as unexplained. A worker should not learn the internal cause from the diagnostic code.
+
+When someone last failed at noon and first succeeded at dawn, the worker knows when they regained access. The actual recovery may have been hours earlier. Retain that uncertainty. A report may prompt a visit but cannot create a firsthand success. A repeated report from the same original source must not count as independent corroboration. Summarize completed episodes before evicting details. Keep explicit omission counts and enough evidence to explain a choice after the global event log rolls over.
+
+**Acceptance cases.** Compare a well-provisioned veteran, a novice with identical current offers and a veteran whose household needs food tonight. Hold observed histories fixed while changing hidden recovery times. Then change only the evidence available to one resident. Test source repetition, failed predictions, one-off versus repeated outages, save/load, interrupted travel and cross-domain eviction. A flood of wage quotes must leave testimony, meal plans and legal obligations intact. Replaying an observation must not duplicate a payment or increment a failure twice.
