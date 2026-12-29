@@ -169,6 +169,7 @@ impl Field {
             w
         };
         w.advance(0);
+        w.begin_survival("ordinary");
         Self {
             w,
             frame: 0,

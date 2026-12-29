@@ -143,3 +143,7 @@ Let obligation, affection, loyalty, empathy and personal need shape local reques
 ## M32 • Where could William earn his dinner?
 
 Compare four mornings in 1,000 villages. Play village 44 before or after the killing from the pause menu. Fix duplicate scheduling during a fatal confrontation and keep checks for immediate danger when seeking alternative work. See docs/crisis.md for the paired test and limits.
+
+## M33 — Who saw the bread?
+
+Awake witnesses remember local purchases and meals in live play. Twelve leads per person decay with time.

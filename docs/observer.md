@@ -36,3 +36,7 @@ F3 shows the selected villager’s hunger and fatigue, the last need they chose 
 ## Follow William in village 44
 
 Press Escape and choose **Village 44 · Calm** to meet William and his employer Thomas. Escape and **44 · After the killing** start the same morning just after the player killed Thomas. Starting over clears your journal. Press F3 and choose William for his immediate response and subsequent plans. The village clock pauses while inspecting. [Read the full day](https://zackharley.github.io/living-village/#crisis) without waiting through it in the game.
+
+## M33 — Who saw the bread?
+
+Awake witnesses remember local purchases and meals in live play. Twelve leads per person decay with time.

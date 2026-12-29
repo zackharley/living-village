@@ -1,3 +1,5 @@
+mod survival;
+pub use survival::*;
 mod market;
 pub use market::*;
 mod recovery;
@@ -184,6 +186,8 @@ pub struct Body {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct World {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scarcity: Option<Scarcity>,
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub intents: std::collections::BTreeMap<Id, Intent>,
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
@@ -230,6 +234,7 @@ impl World {
         places.extend((0..houses).map(|x| format!("Cottage {}", x + 1)));
         let mut w = Self {
             intents: Default::default(),
+            scarcity: None,
             needs_at: Default::default(),
             body: None,
             drop_point: None,
@@ -841,7 +846,8 @@ impl World {
                 let p = &mut self.people[i];
                 if p.inventory[0] > 0 {
                     p.inventory[0] -= 1;
-                    p.hunger = 0
+                    self.people[i].hunger = 0;
+                    self.seen_loaf(i);
                 } else {
                     p.emotions[4] = 90;
                     "no food".clone_into(&mut p.activity);
@@ -943,6 +949,9 @@ impl World {
         self.treasury += price;
         p.inventory[g] += 1;
         self.stock[g] -= 1;
+        if g == 0 {
+            self.seen_loaf(i);
+        }
         true
     }
     pub fn work(&mut self, i: Id) -> bool {

@@ -100,3 +100,7 @@ In 200 villages, 126 people made 594 requests for bread. Only four requests ende
 ## M32 • Where could William earn his dinner?
 
 After Thomas died, William went a day without eating in 203 of 1,000 villages. Letting hungry villagers seek safe market work brought that number down to ten. Why did those ten still go hungry?
+
+## M33 — Who saw the bread?
+
+Awake witnesses remember local purchases and meals in live play. Twelve leads per person decay with time.
