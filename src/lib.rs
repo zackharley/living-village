@@ -988,6 +988,13 @@ impl World {
         true
     }
     pub fn work(&mut self, i: Id) -> bool {
+        if self
+            .society
+            .as_ref()
+            .is_some_and(|s| s.training[i].is_some())
+        {
+            return false;
+        }
         if self.work_block(i).is_some() {
             return false;
         }
@@ -1213,8 +1220,10 @@ impl World {
             self.imprint(i, k, observation);
             if i != 0 {
                 let when = *self.bodies[k].found_at.get_or_insert(self.clock.now);
-                if self.clock.now >= when + DAY && self.reports.iter().any(|r| r.1 == v) {
-                    self.clear_scene(v);
+                if self.society.is_none() {
+                    if self.clock.now >= when + DAY && self.reports.iter().any(|r| r.1 == v) {
+                        self.clear_scene(v);
+                    }
                 }
             }
             if i != 0 && self.bodies[k].heir.is_none() {
@@ -1235,6 +1244,18 @@ impl World {
                     let settlement =
                         self.record(v, Some(h), &format!("estate {coins} coins"), &[cause]);
                     self.inherit_plane(v, h, settlement);
+                    if let Some(s) = &mut self.society {
+                        for g in 0..12 {
+                            let units = std::mem::take(&mut self.people[v].inventory[g]);
+                            self.people[h].inventory[g] += units;
+                        }
+                        for d in s.debts.iter_mut().flatten() {
+                            if d.lender == v {
+                                d.lender = h;
+                            }
+                        }
+                        s.debts[v] = None;
+                    }
                 }
             }
         }
@@ -1247,7 +1268,7 @@ impl World {
             if let Some(m) = self.people[i].beliefs.iter().find(|m| m.victim == j) {
                 let e = m.cause;
                 self.people[i].employer = None;
-                if self.people[i].traits[6] < 50 {
+                if self.society.is_none() && self.people[i].traits[6] < 50 {
                     self.people[i].job = 3
                 }
                 self.record(i, Some(j), "left service", &[e]);

@@ -2,6 +2,12 @@
 use super::*;
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Society {
+    pub training: Vec<Option<(Id, u64)>>,
+    pub trainees: u64,
+    pub burials: u64,
+    pub hired: u64,
+    pub hires: [u64; 12],
+
     pub flour_waiting: i64,
     pub wood_waiting: i64,
     pub shipments: u64,
@@ -31,6 +37,8 @@ pub struct Society {
 impl World {
     pub fn settle(&mut self, shock: &str) {
         self.society = Some(Society {
+            training: vec![None; self.people.len()],
+
             closed_until: if shock == "mill" {
                 self.clock.now + 7 * DAY
             } else {
@@ -81,6 +89,8 @@ impl World {
         if self.people[i].site == 0 {
             self.cart();
         }
+
+        self.rebuild(i);
     }
     pub fn exposure(&self, i: Id, j: Id) -> i32 {
         let Some(s) = &self.society else { return 0 };
@@ -361,5 +371,70 @@ impl World {
         self.people[0].coins += 1;
         self.record(0, None, "paid delivery", &[]);
         true
+    }
+}
+
+impl World {
+    fn rebuild(&mut self, i: Id) {
+        let t = self.clock.now;
+        let p = &self.people[i];
+        let site = p.site;
+        if let Some((job, end)) = self.society.as_ref().unwrap().training[i] {
+            if t >= end && site == SITES[job] {
+                self.society.as_mut().unwrap().training[i] = None;
+                self.record(i, None, "training complete", &[]);
+            }
+            return;
+        }
+        if let Some(b) = self.bodies.iter().find(|b| {
+            b.site == site
+                && !b.hidden
+                && !b.cleared
+                && b.found_at.is_some_and(|a| t >= a + DAY)
+                && self.reports.iter().any(|r| r.1 == b.victim)
+        }) {
+            let v = b.victim;
+            if self.work_block(i).is_none_or(|why| why.contains("body")) && self.clear_scene(v) {
+                self.record(i, Some(v), "burial", &[]);
+            }
+        }
+        if site == 0
+            && matches!(self.people[i].job, 5 | 6 | 10 | 11)
+            && self.people[i].traits[6] >= 45
+        {
+            let s = self.society.as_mut().unwrap();
+            if let Some(job) = [3, 4, 7, 0]
+                .into_iter()
+                .find(|&job| self.stock[job] < 15 && s.hires[job] + DAY * 2 <= t)
+            {
+                s.hires[job] = t;
+                s.training[i] = Some((job, t + 360));
+                s.trainees += 1;
+                s.notes[i] = format!("Training as a {}", JOBS[job]);
+                self.people[i].job = job;
+                self.people[i].employer = None;
+                self.record(i, None, "apprenticeship", &[]);
+            }
+        }
+        if self.people[i].job == 1
+            && self.people[i].employer.is_none()
+            && self.people[i].traits[6] >= 20
+        {
+            let o = self.plane.owner;
+            if o != i
+                && o != 0
+                && self.local(i, o)
+                && self.people[o].activity != "sleep"
+                && self.avoid(o, i).is_none()
+                && !self.people[o]
+                    .ties
+                    .iter()
+                    .any(|x| x.other == i && x.resentment > 40)
+            {
+                self.people[i].employer = Some(o);
+                self.society.as_mut().unwrap().hired += 1;
+                self.record(i, Some(o), "joined workshop", &[]);
+            }
+        }
     }
 }

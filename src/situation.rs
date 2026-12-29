@@ -104,6 +104,9 @@ impl World {
         b.cleared = true;
         b.blood = false;
         let e = b.cause;
+        if let Some(s) = &mut self.society {
+            s.burials += 1;
+        }
         self.record(v, None, "scene cleared", &[e]);
         true
     }

@@ -152,3 +152,7 @@ Ask the owner for six hours of permission. Employment also grants use. Taking th
 ## M45 — What keeps the bakery open?
 
 Farmers supply grain. Millers turn grain into flour. Carts carry flour and fuel to the bakery. At market, E offers a paid delivery when supplies and capacity permit.
+
+## M46 — Who reopens the workshop?
+
+An heir receives personal stock, coins and the plane. A reported death can lead to local burial. Carpenters can join the new owner. Market shortages open six-hour apprenticeships.
