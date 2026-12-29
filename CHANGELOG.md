@@ -2,6 +2,10 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M49 — Will anyone share the cost of relief?
+
+A failed harvest interrupts farming for a week. Villagers and the player can contribute loaves at market. The reeve spends finite dues and can import bread at a premium.
+
 ## M48 — What happens at a hearing?
 
 At the Hall the reeve checks independent accounts and closes unsupported cases after a day. An order requires a later encounter with a solvent offender before coins move.

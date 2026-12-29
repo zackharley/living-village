@@ -2,6 +2,13 @@
 use super::*;
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Society {
+    pub aid: u64,
+    pub donated: u64,
+    pub next_help: u64,
+    pub policy: u8,
+    pub bought: u64,
+    pub paid: i64,
+
     pub hearings: u64,
     pub repaid: u64,
     pub dismissed: u64,
@@ -52,6 +59,8 @@ pub struct Society {
 impl World {
     pub fn settle(&mut self, shock: &str) {
         self.society = Some(Society {
+            policy: 2,
+
             reeve: (1..self.people.len())
                 .find(|&j| self.people[j].job == 9 && self.people[j].health > 0),
             dues: vec![0; self.people.len()],
@@ -114,6 +123,8 @@ impl World {
         self.office(i);
 
         self.hearing(i);
+
+        self.relief(i);
     }
     pub fn exposure(&self, i: Id, j: Id) -> i32 {
         let Some(s) = &self.society else { return 0 };
@@ -560,6 +571,78 @@ impl World {
             s.dismissed += 1;
             s.notes[i] = "The Hall closed my case".into();
             self.record(r, Some(i), "case closed", &[c]);
+        }
+    }
+}
+
+impl World {
+    pub fn donate(&mut self, i: Id) -> bool {
+        let Some(s) = &mut self.society else {
+            return false;
+        };
+        let p = &mut self.people[i];
+        if p.site != 0 || p.destination.is_some() || p.health == 0 || p.inventory[0] == 0 {
+            return false;
+        }
+        p.inventory[0] -= 1;
+        s.reserve += 1;
+        s.donated += 1;
+        self.record(i, None, "donated bread", &[]);
+        true
+    }
+    fn relief(&mut self, i: Id) {
+        if self.people[i].site != 0 {
+            return;
+        }
+        let t = self.clock.now;
+        let s = self.society.as_mut().unwrap();
+        if s.policy == 0 {
+            return;
+        }
+        let p = &mut self.people[i];
+        if s.reserve > 0 && p.inventory[0] == 0 && p.hunger >= 110 && t >= s.next_help {
+            s.reserve -= 1;
+            p.inventory[0] += 1;
+            s.aid += 1;
+            s.next_help = t + 10;
+            s.notes[i] = "I received a loaf from the village store".into();
+            self.record(i, None, "relief loaf", &[]);
+            return;
+        }
+        if p.inventory[0] > 0
+            && p.hunger < 45
+            && p.traits[2] > 75
+            && s.reserve < 8
+            && self.stock[0] < 20
+            && p.coins >= 6
+        {
+            self.donate(i);
+            return;
+        }
+        if s.reeve != Some(i) || t < s.next_office || s.fund < 1 || s.reserve >= 8 {
+            return;
+        }
+        if self.stock[0] > 20 && s.fund >= self.price(0) {
+            let price = self.price(0);
+            let s = self.society.as_mut().unwrap();
+            s.fund -= price;
+            s.paid += price;
+            self.treasury += price;
+            self.stock[0] -= 1;
+            s.reserve += 1;
+            s.bought += 1;
+            s.next_office = t + 60;
+            self.record(i, None, "stocked relief", &[]);
+        } else {
+            let s = self.society.as_mut().unwrap();
+            if s.policy == 2 && s.fund >= 3 && self.stock[0] < 5 && s.shock != "famine" {
+                s.fund -= 3;
+                s.paid += 3;
+                s.imports += 2;
+                s.reserve += 2;
+                s.next_office = t + 360;
+                self.record(i, None, "imported bread", &[]);
+            }
         }
     }
 }

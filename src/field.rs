@@ -236,6 +236,14 @@ impl Field {
         [x, z]
     }
     fn action(&mut self, verb: &str, id: usize) -> String {
+        if verb == "donate" {
+            return if self.w.donate(0) {
+                "One loaf added to the village store"
+            } else {
+                "Cannot donate here"
+            }
+            .into();
+        }
         if verb == "haul" {
             return if self.w.haul() {
                 "Delivered supplies for one coin"
@@ -301,6 +309,9 @@ impl Field {
         let mut actions = vec![];
         if w.society.is_some() && p.site == 0 {
             actions.push(json!(["haul", 0, "Deliver bakery supplies for pay"]));
+            if p.inventory[0] > 0 {
+                actions.push(json!(["donate", 0, "Donate a loaf to the store"]));
+            }
         }
         let mut offer = |verb: &str, id: usize, label: String| {
             if available(w, verb, id) {

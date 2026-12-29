@@ -164,3 +164,7 @@ A reeve collects one coin per week from solvent villagers met at the Hall. Servi
 ## M48 — What happens at a hearing?
 
 At the Hall the reeve checks independent accounts and closes unsupported cases after a day. An order requires a later encounter with a solvent offender before coins move.
+
+## M49 — Will anyone share the cost of relief?
+
+A failed harvest interrupts farming for a week. Villagers and the player can contribute loaves at market. The reeve spends finite dues and can import bread at a premium.
