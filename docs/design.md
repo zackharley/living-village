@@ -187,3 +187,7 @@ In Living village, E lets you ask about home. Heads and kin can leave food in a 
 ## M43 — Can William keep a promise?
 
 Offer a tool or coin loan through E. A borrower needs to meet the lender to return it. Late repayment affects the next offer.
+
+## M44 — Who may use the plane?
+
+Ask the owner for six hours of permission. Employment also grants use. Taking the plane without permission can prompt a witness report. Ownership stays with the estate on return.

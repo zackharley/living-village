@@ -48,7 +48,7 @@ pub(crate) fn available(w: &World, verb: &str, target: usize) -> bool {
         }
     }
     match verb {
-        "talk" | "lend" | "credit" => {
+        "permission" | "talk" | "lend" | "credit" => {
             w.society.is_some() && target > 0 && target < w.people.len() && w.local(0, target)
         }
         "give" => target > 0 && target < w.people.len() && w.local(0, target) && p.coins > 0,
@@ -97,7 +97,13 @@ pub(crate) fn interact(
             }
         }
         "latch" => "The passage is in use. Try again later",
-        "take" if w.pick_plane(0) => "Picked up the plane",
+        "take" if w.pick_plane(0) => {
+            if w.plane_right(0) {
+                "Picked up the plane"
+            } else {
+                "Took the plane without permission"
+            }
+        }
         "put" if w.set_plane(0, false) => "Set the plane down",
         "bench" if w.set_plane(0, true) => "Returned the plane to the bench",
         _ => "Could not complete the action",

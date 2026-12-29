@@ -2,6 +2,8 @@
 use super::*;
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Society {
+    pub permit: Option<(Id, Id, u64)>,
+
     pub debts: Vec<Option<Promise>>,
     pub issued: u64,
     pub returned: u64,
@@ -236,5 +238,42 @@ impl World {
                 }
             }
         }
+    }
+}
+
+impl World {
+    pub fn plane_right(&self, i: Id) -> bool {
+        let owner = self.plane.owner;
+        self.society.as_ref().is_none_or(|s| {
+            i == owner
+                || self.people[i].employer == Some(owner)
+                || s.permit
+                    .is_some_and(|(o, b, end)| o == owner && b == i && end > self.clock.now)
+        })
+    }
+    pub fn permission(&mut self, i: Id) -> bool {
+        let o = self.plane.owner;
+        if i == o
+            || !self.local(i, o)
+            || self.avoid(o, i).is_some()
+            || self.people[o].activity == "sleep"
+            || self.people[o]
+                .ties
+                .iter()
+                .any(|x| x.other == i && x.trust < 25)
+        {
+            return false;
+        }
+        let Some(s) = &mut self.society else {
+            return false;
+        };
+        if s.permit
+            .is_some_and(|(owner, b, end)| owner == o && b != i && end > self.clock.now)
+        {
+            return false;
+        }
+        s.permit = Some((o, i, self.clock.now + 360));
+        self.record(o, Some(i), "plane permission", &[]);
+        true
     }
 }

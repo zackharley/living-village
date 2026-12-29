@@ -236,6 +236,14 @@ impl Field {
         [x, z]
     }
     fn action(&mut self, verb: &str, id: usize) -> String {
+        if verb == "permission" && self.w.society.is_some() && id == self.w.plane.owner {
+            return if self.w.permission(0) {
+                "Permission granted for six hours"
+            } else {
+                "Permission unavailable"
+            }
+            .into();
+        }
         if matches!(verb, "lend" | "credit")
             && id > 0
             && id < 50
@@ -294,6 +302,9 @@ impl Field {
             }
             offer("give", i, format!("Give {} one coin", w.people[i].name));
             offer("talk", i, format!("Talk to {}", w.people[i].name));
+            if i == w.plane.owner {
+                offer("permission", i, "Ask to borrow the plane".into());
+            }
             offer("lend", i, format!("Offer {} a tool loan", w.people[i].name));
             offer(
                 "credit",

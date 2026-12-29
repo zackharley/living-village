@@ -97,6 +97,9 @@ impl World {
             return false;
         }
         self.notice_plane(i);
+        if !self.plane_right(i) {
+            self.record(i, Some(self.plane.owner), "theft", &[]);
+        }
         self.move_plane(Location::Carried { actor: i }, i, "picked up the plane", 0);
         true
     }
@@ -151,6 +154,9 @@ impl World {
         }
     }
     pub(crate) fn start_plane(&mut self, i: Id) -> bool {
+        if !self.plane_right(i) && !self.permission(i) {
+            return false;
+        }
         if !self.at_bench(i)
             || !(self.can_take_plane(i) || self.plane.location == (Location::Carried { actor: i }))
         {
