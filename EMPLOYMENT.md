@@ -1,0 +1,70 @@
+# Batch 1.1 · How a family earns a living
+
+**Proposed work before Batch 2.** Keep the [M70 trials](docs/productive.md) reproducible. Develop the rules below together in an experimental mode and review them in one release. This is a design and validation plan. The [single-village boundary](ECONOMY.md) remains in force.
+
+A worker tries to bring home the most reliable net income the household can earn, given what the worker knows and what the family needs before the next payday. Leave enjoyment of a trade out of this calculation. Workers may take unpleasant jobs, misjudge the market or regret a decision. They have no duty to correct the village’s industrial mix.
+
+## One decision to explain
+
+In village 53 Matilda earned 308 coins over 154 forestry shifts. With 273 coins saved, she encountered six failed attempts in 134 minutes. Peter was the only eligible mentor at market. She switched to milling even though the flour stall held 500 units. In a separate replay where she remained a forester, she worked again the next morning.
+
+The question is what evidence she had **that afternoon**. An experienced forester who has repeatedly seen work resume tomorrow can afford to wait. A neighbour with no supper might take a short job today. Either could accept a credible long contract at the mill. Test these as alternatives. Never force Matilda to stay or give her access to the replay.
+
+## M70.1–M70.8 in one review
+
+| Step | Deliverable | Test |
+|---|---|---|
+| M70.1 | Reconstruct all 116 new apprenticeship starts in the ten ordinary productive runs. Separate older shortage-driven training. | Count unique workers, repeated changes, elapsed interruption, prior earnings, candidates and information available. Compare matched continuations without each switch. |
+| M70.2 | Explain the slow-woodland outlier. Village 2 lost one of 49 residents while seven villages lost all 49. | Trace the first divergence in harvesting, fuel deliveries, shifts, food stocks, consumption and deaths. Exchange one suspected condition at a time. Report unresolved causes. |
+| M70.3 | Add persistent disruptions and bounded personal economic memory. | Replay identical interruptions with different histories and messages. Six rapid retries must not count as six independent days of evidence. |
+| M70.4 | Require a purpose for each production run. Record orders, sales, refusals, inventories, costs and local hiring conditions. | Compare pottery with no customer, household use, a finite paid order, speculative sales and an explicit public contract. |
+| M70.5 | Derive funded offers from sale prospects, labour supply, skill and experience. | Vary one factor at a time. Compare beginners and veterans during a boom, a glut and a shortage of workers. |
+| M70.6 | Compare household earnings from waiting, casual work, investment, staying and changing trade. | Revisit both of Matilda’s decisions with different family reserves, training costs and terms. Compare predicted and realized take-home income. |
+| M70.7 | Add accessible food substitutes and survival responses. | Separate empty shelves from unaffordable food. Test fish, preparation costs, pantry sharing and physical fuel delivery independently. Track who loses access when a resource moves. |
+| M70.8 | Repeat all 82 M70 trials and publish an integrated review. | Preserve seeds and interventions. Compare each new rule alone and together. Show at least one ordinary case, one failure and one player-visible choice in Godot. |
+
+## How an offer becomes affordable
+
+1. **Establish an outlet.** Identify the intended user or buyer, quantity, offered price, expiry and evidence. A family may produce for itself. An employer may commission work. A speculative producer needs a reason to expect a sale, capital at risk and a reason to stop as unsold stock accumulates. Practice and public works require an identified sponsor or personal time.
+2. **Estimate the value of another shift.** Count only additional goods likely to be used or sold within the planning period. Deduct materials, wear, transport and other avoidable expenses. Use filled orders, recent sales, refusals and remaining stock together. An empty stall can mean failed delivery. A full stall can have high turnover. Keep unmet need distinct from funded purchases.
+3. **Value the worker’s contribution.** Skill and relevant experience can change expected usable output, errors and time spent supervising. Retain learned skills after leaving a job. Use observed work, references or a trial to estimate ability. Test the same person with an unfamiliar employer. Avoid counting the same productivity advantage twice.
+4. **Form an actual offer.** Consider competing offers, recent acceptances and refusals, qualified applicants and time left on an order. A valuable urgent order can raise even a beginner’s offer when workers are scarce. With many applicants the response may be more hiring at existing rates. An input shortage may prevent hiring altogether. Measure vacancies, paid hours and pay rates separately.
+5. **Fund and settle.** Identify payer, worker, rate or piece price, duration, payment date and deductions. Reserve funds for accepted commitments and release them on cancellation. Reconcile wages, input purchases and revenue separately. Honour agreed wages if sales disappoint. Assign losses or explicit arrears to the responsible account.
+
+Before independent firms exist, use a bounded job budget funded by an explicit transfer from the treasury or an order deposit. Keep funds attributable to the order. Prevent the same proceeds funding wages twice. Separate public subsidy from earned commercial revenue. Leave full balance sheets, competing employers, credit and insolvency to Batch 2. Run demand tests with finite M63 offers alongside the unlimited-buyer control.
+
+**Illustrative wage test.** A buyer orders six boards at three coins each. The worker can make four this shift, but four boards already sit unsold and fit the order. Only two more boards can earn additional revenue from this order. That leaves at most six coins before expenses. If the deadline makes two more boards essential, the workshop may bid for a novice who can deliver both. Vary the order size and number of available workers independently. These numbers are test fixtures.
+
+## How the worker chooses
+
+Compare **expected additional household income over the same period**. Estimate likely paid shifts from personal history, credible offers and known interruptions. Multiply by expected take-home pay and the chance of collection. Include usable payment in kind at the household expense it avoids. Deduct travel, tools, fees, replacement care and earnings lost during training or displacement of another family member’s work. Count each lost shift once. Exclude sunk costs. Skill matters through future opportunities and earnings.
+
+Keep an immediate cash and food check alongside the longer comparison. A job that pays next month may be infeasible if the household has no way to eat tonight. Include only resources the worker can access or reasonably expect from household members. Do not pool every resident of a cottage automatically. Compare a short bridge job followed by returning to the trade against a permanent switch. Avoid counting a family obligation as both lost hours and replacement costs.
+
+When evidence is weak, seeking a quote, asking a neighbour or trying a shift can be worthwhile. Record actual alternatives, expected earnings range, payment dates, confidence, foregone work and the decisive constraint. Reject stock ranking as a worker objective. Do not penalize a switch simply to make careers longer.
+
+## Events, ongoing conditions and beliefs
+
+Keep the event log factual. A delivery failed at noon. The stall remained empty until another delivery arrived. The duration belongs to an ongoing condition, and each observer can have a different estimate.
+
+| Condition | World resolution | Evidence a worker might have |
+|---|---|---|
+| Daily harvest exhausted | Next renewal adds harvest capacity | Previous mornings, a forester’s report |
+| Bakery lacks fuel | A delivery reaches the bakery and work can resume | A cart was seen leaving, with no guaranteed arrival |
+| No paid shifts | A funded vacancy opens | Recent failed searches, an offer or a rumour |
+| Mill damaged | Repair succeeds or another mill becomes reachable | A repair estimate that can slip |
+| Sole smith dies | That person cannot return. Another supplier may appear. | Witnessed death, news of a possible replacement |
+
+Use a condition ID, affected place or resource, cause, start, resolution rule, dependencies and actual end when observed. Support scheduled, recurring, contingent and irreversible changes. **Unknown** describes an observer’s knowledge. Avoid assigning every shortage a recovery timer. A permanent cause can have a temporary consequence.
+
+Give each worker bounded memories keyed by relevant place and trade. Retain observed intervals, successful work, net earnings, failed attempts grouped into episodes, last evidence, source, confidence and a plausible recovery window when justified. Revise estimates as evidence arrives. A missed prediction is evidence too. A rumour does not create a job. A restored resource does not inform distant workers automatically.
+
+Test identical local histories against different hidden recovery schedules. Decisions must agree until observations differ. Test a credible warning, an unreliable rumour, a missed delivery and repeated daily renewal. Save during an interruption and verify identical continuation. Keep history bounded and expose truncation to researchers.
+
+## Review before Batch 2
+
+- Report denominators per village and scenario. Distinguish residents, trials, decisions, vacancies, successful shifts and elapsed days. Show gaps with food in stock separately from empty hours, hunger damage, deaths and survivor-only income.
+- Publish wage distributions by trade and experience, household net earnings and purchasing power, time to recover, repeated switches, unfilled orders, speculative losses, unpaid obligations and subsidy by industry. Compare forecasts with outcomes without treating hindsight as knowledge.
+- Account for every unit of production and every payment. Verify that an unclaimed pottery recipe cannot draw an automatic public wage. Test a failed speculative venture and an explicitly subsidized one.
+- Preserve deterministic replay, local knowledge, checked player actions and bounded storage. Update the affected formal models before changing contracts. Include a player-facing account of who offered work, what the family expected and what actually happened.
+- Review remaining failures explicitly. Fewer deaths or career changes alone do not establish that the reasoning improved.

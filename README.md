@@ -1,6 +1,7 @@
 # The Living Village
 
 [Current plan · Validate one village before expanding trade](ECONOMY.md)
+[Next · Batch 1.1 employment and economic reasoning](EMPLOYMENT.md)
 
 [Roadmap from M40 to a functioning village](ROADMAP.md)
 

@@ -4,7 +4,7 @@
 
 **Decision after [M62](docs/earnings.md)** · Develop and validate one village first. Keep the existing outside buyers and resource assumptions as a reproducible control. Vary what can enter and leave the village in experiments. Move to an abstract external market only after the [readiness review](#readiness-review). Multiple simulated settlements come later.
 
-**Next proposed milestone** · [M63 — Economic boundaries and accounting](#m63). This document records the plan. It changes no simulation rules. The later phases describe research priorities and can move as we learn.
+**Next proposed batch** · [Batch 1.1 — Household earnings, wage offers and recovery expectations](EMPLOYMENT.md). Review these experiments before introducing independent businesses in Batch 2.
 
 [Village research](#eight-questions-for-one-village) · [Experiments](#experiment-matrix) · [World architecture](#how-the-world-could-scale) · [Sequence](#development-sequence) · [Earlier roadmap](ROADMAP.md)
 
