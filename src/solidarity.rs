@@ -17,7 +17,7 @@ impl Person {
     }
 }
 impl World {
-    fn share(&mut self, from: Id, to: Id) -> bool {
+    pub(crate) fn share(&mut self, from: Id, to: Id) -> bool {
         if from == 0
             || to == 0
             || from == to

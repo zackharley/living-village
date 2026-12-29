@@ -44,3 +44,7 @@ Awake witnesses remember local purchases and meals in live play. Twelve leads pe
 ## M34 — Whose story does William trust?
 
 Conversations pass on food leads. Trust limits credibility, old information expires and dishonest speakers can redirect suspicion.
+
+## M35 — What if a neighbour refuses?
+
+Keep the goal until hunger subsides. Try a known local source and remember refusals for eight hours before asking again.

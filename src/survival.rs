@@ -14,6 +14,10 @@ impl LoafLead {
 }
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Mind {
+    pub since: Option<u64>,
+    pub denied: Vec<(Id, u64)>,
+    pub retry: u64,
+    pub failures: u32,
     pub clues: Vec<LoafLead>,
     pub note: String,
 }
@@ -151,4 +155,89 @@ fn hearsay_does_not_overwrite_a_stronger_sighting() {
         12,
     );
     assert_eq!(m.clues[0].source, 3);
+}
+impl World {
+    pub(crate) fn pursue_food(&mut self, i: Id) -> bool {
+        let Some(s) = &mut self.scarcity else {
+            return false;
+        };
+        let t = self.clock.now;
+        let p = &self.people[i];
+        let m = &mut s.minds[i];
+        if p.hunger < 80 {
+            m.since = None;
+            m.denied.clear();
+            m.failures = 0;
+            return false;
+        }
+        m.since.get_or_insert(t);
+        m.denied.retain(|x| t - x.1 < 480);
+        if p.inventory[0] > 0
+            || p.destination.is_some()
+            || p.fatigue >= 120
+            || t < m.retry
+            || p.hunger < 100
+            || i == 0
+        {
+            return false;
+        }
+        let clues = m.clues.clone();
+        let refusals = m.denied.clone();
+        if self.work_block(i).is_some()
+            || self.intents.get(&i).is_some_and(|a| {
+                t < a.ask_after
+                    || (a.retry_food <= t && p.coins >= a.budget.max(1) && p.hunger < 145)
+            })
+        {
+            return false;
+        }
+        let local = |c: &LoafLead| {
+            c.strength(t) >= 20 && self.local(i, c.who) && self.people[c.who].activity != "sleep"
+        };
+        let Some(c) = clues
+            .iter()
+            .copied()
+            .find(|c| local(c) && !refusals.iter().any(|x| x.0 == c.who))
+        else {
+            return false;
+        };
+        let j = c.who;
+        let got = self.share(j, i);
+        let note = format!(
+            "{} {} after {}.",
+            if got {
+                "Received bread from"
+            } else {
+                "No bread from"
+            },
+            self.people[j].name,
+            if c.source == j {
+                "a sighting"
+            } else {
+                "a rumour"
+            }
+        );
+        let m = &mut self.scarcity.as_mut().unwrap().minds[i];
+        m.retry = t + 45;
+        if !got {
+            m.denied.push((j, t));
+            m.failures += 1;
+            self.record(i, Some(j), "request declined", &[]);
+        }
+        let a = self.intents.entry(i).or_default();
+        a.ask_after = t + 45;
+        a.requests += 1;
+        a.social = note.clone();
+        a.explain(
+            t,
+            "Food",
+            "Critical",
+            "Find a meal",
+            "Ask a likely owner",
+            &note,
+            if got { "Eat" } else { "Try another lead" },
+        );
+        self.schedule_task(i, "asking for bread", 8);
+        true
+    }
 }

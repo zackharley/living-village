@@ -676,6 +676,9 @@ impl World {
             return true;
         }
         if field {
+            if self.pursue_food(i) {
+                return true;
+            }
             self.ask_food(i);
         }
         let interrupt = field
