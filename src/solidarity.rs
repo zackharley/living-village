@@ -33,6 +33,10 @@ impl World {
         {
             return false;
         }
+        if let Some(c) = self.avoid(from, to) {
+            self.record(from, Some(to), "withheld bread", &[c]);
+            return false;
+        }
         self.people[from].inventory[0] -= 1;
         self.people[to].inventory[0] += 1;
         let tie = self.people[to].tie(from);

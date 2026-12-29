@@ -45,3 +45,5 @@ For M32 replay `cargo run --release --locked --example crisis` and `cargo run --
 For the M32 shortage study reproduce examples/famine.rs. Review all five supplies in docs/famine.md and village 7 in the Food shortage view before updating famine.sha256.
 
 M39 preserves the M32 study files and adds a combined M33–M39 experiment. Compare examples/shortage.rs and examples/dispute.rs output with docs/shortage.md before accepting the SHA-256 of shortage.csv followed by dispute.txt. The monthly table remains the M27–M32 benchmark. Current live purchases and input replays go into results/m39.
+
+M40 keeps the M39 shortage and dispute examples as controls. Review the totals from examples/justice.rs and the seed 7 event links in docs/justice.md before changing justice.sha256, computed over justice.csv followed by witnesses.txt.

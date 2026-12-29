@@ -180,6 +180,7 @@ impl Field {
         } else {
             w.begin_survival("ordinary")
         };
+        w.enable_justice();
         Self {
             w,
             frame: 0,
@@ -302,7 +303,7 @@ impl Field {
                     w.intents.get(&i),
                     a.hunger,
                     a.fatigue,
-                    w.food_report(i)
+                    format!("{}\n{}", w.food_report(i), w.justice_report(i))
                 ])
             })
             .collect();

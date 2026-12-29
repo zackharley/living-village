@@ -362,7 +362,10 @@ impl World {
             self.people[j].tie(i).resentment = 100;
         }
         if !got {
-            self.record(i, Some(j), "failed theft", &[]);
+            let event = self.record(i, Some(j), "failed theft", &[]);
+            if spotted {
+                self.witness(event, i, j, "attempted theft");
+            }
         }
         let note = format!(
             "{} {}",

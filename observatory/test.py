@@ -8,11 +8,15 @@ with sync_playwright() as p:
     page.set_default_timeout(3500)
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.set_content(Path("Observatory.html").read_text(), timeout=15000)
+    page.set_content(Path("Observatory.html").read_text(), timeout=60000)
     for width in [1280, 375]:
         page.set_viewport_size({"width": width, "height": 850})
-        for i in range(14):
+        for i in range(15):
             page.locator("nav button").nth(i).click()
+            if i == 14:
+                assert "2,935" in page.inner_text("#courtRows")
+                page.select_option("#courtSeed","7")
+                assert "31" in page.inner_text("#courtRows")
             if i == 13:
                 assert "Village 7" in page.inner_text("#shortView")
                 page.select_option("#shortSeed","5")

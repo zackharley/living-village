@@ -1,3 +1,5 @@
+mod justice;
+pub use justice::*;
 mod survival;
 pub use survival::*;
 mod market;
@@ -187,6 +189,8 @@ pub struct Body {
 #[derive(Clone, Serialize, Deserialize)]
 pub struct World {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub justice: Option<Justice>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scarcity: Option<Scarcity>,
     #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
     pub intents: std::collections::BTreeMap<Id, Intent>,
@@ -235,6 +239,7 @@ impl World {
         let mut w = Self {
             intents: Default::default(),
             scarcity: None,
+            justice: None,
             needs_at: Default::default(),
             body: None,
             drop_point: None,
@@ -384,7 +389,13 @@ impl World {
             blocked: None,
             intimidation: 0,
         });
-        self.serial
+        let id = self.serial;
+        if matches!(kind, "attack" | "threat" | "theft") {
+            if let Some(v) = j {
+                self.witness(id, i, v, kind);
+            }
+        }
+        id
     }
     pub fn travel(&mut self, i: Id, s: Id) -> u64 {
         self.finish_plane(i);
@@ -679,6 +690,10 @@ impl World {
             return true;
         }
         if field {
+            self.household(i);
+            if self.complain(i) {
+                return true;
+            }
             if self.pursue_food(i) {
                 return true;
             }
@@ -911,6 +926,10 @@ impl World {
             && self.people[i].traits[3] + self.people[i].emotions[1] > 120
         {
             self.damage(Some(i), j, 25);
+            return;
+        }
+        if let Some(c) = self.avoid(i, j) {
+            self.record(i, Some(j), "avoided conversation", &[c]);
             return;
         }
         self.pass_word(i, j);

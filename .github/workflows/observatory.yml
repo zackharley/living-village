@@ -50,6 +50,8 @@ jobs:
             results/m*/famine.csv
             results/m*/shortage.csv
             results/m*/dispute.txt
+            results/m*/justice.csv
+            results/m*/witnesses.txt
       - name: Check published files
         run: |
           git diff --exit-code --stat

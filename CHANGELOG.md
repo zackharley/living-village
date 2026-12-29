@@ -2,6 +2,10 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M40 — Who spoke up for William?
+
+Witnesses can warn housemates, withdraw help and report at the Hall. Employers can dismiss a worker they see strike someone. F3 shows recent accounts and filings. Compare the 100 pairs in the Observatory.
+
 ## M39 — Why did Thomas try to steal from William?
 
 Compare nine versions of 100 villages. Press Escape in Godot to start a village 7 shortage and F3 to read food beliefs. All five information experiments give the same ten people six loaves each.

@@ -64,6 +64,7 @@ func exercise():
     assert(s.info.text.contains("Safety"))
     s.start_village("7","public")
     assert(s.world.cast[2][10].contains("Food leads (10)"))
+    assert(s.world.cast[2][10].contains("Hall filings 0"))
     s.start_village("7","hidden")
     assert(s.world.cast[2][10].contains("Food leads (0)"))
     print("Observer checks passed")

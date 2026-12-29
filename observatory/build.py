@@ -110,8 +110,14 @@ shortage=run("cargo","run","--release","--locked","--example","shortage")
 dispute=run("cargo","run","--release","--locked","--example","dispute")
 if hashlib.sha256(shortage+dispute).hexdigest() != (out / "shortage.sha256").read_text().strip():
     sys.exit("Review M39 shortage counts and the village 7 encounters")
-derived[current/"shortage.csv"]=shortage
-derived[current/"dispute.txt"]=dispute
+derived[Path("results/m39/shortage.csv")]=shortage
+derived[Path("results/m39/dispute.txt")]=dispute
+justice=run("cargo","run","--release","--locked","--example","justice")
+witnesses=run("cargo","run","--release","--locked","--example","justice","--","7")
+if hashlib.sha256(justice+witnesses).hexdigest() != (out/"justice.sha256").read_text().strip():
+    sys.exit("Review M40 paired villages and Matilda’s complaint")
+derived[current/"justice.csv"]=justice
+derived[current/"witnesses.txt"]=witnesses
 summary = []
 for case, title in [("trust", "Normal market"), ("buffer", "Bread reserve"), ("murder", "Witnessed murder")]:
     group = [int(r["ever_activity"]) for r in rows if r["case"] == case and r["hour"] == "720"]
@@ -141,6 +147,10 @@ def table(columns, items):
 report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Who spoke up for William?
+
+[Read the M40 study](../docs/justice.md) · [Compare villages](https://zackharley.github.io/living-village/#justice) · [All pairs](../results/m40/justice.csv) · [Village 7 encounters](../results/m40/witnesses.txt)
 
 ## Why did Thomas try to steal from William?
 
@@ -222,7 +232,7 @@ files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | set(de
 for p in files:
     report += f"- [{p.parent.name} · {p.name}](../{p})\n"
 art = "<svg " + book.decode().split("<svg ",1)[1].split("</svg>",1)[0] + "</svg>"
-payload = dict(shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+payload = dict(justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})
