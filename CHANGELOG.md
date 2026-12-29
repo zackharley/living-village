@@ -2,6 +2,10 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M42 — Who depends on this household?
+
+In Living village, E lets you ask about home. Heads and kin can leave food in a shared pantry. Dependants can draw on it while lodgers keep their own stores.
+
 ## M41 — Who might report me?
 
 In Escape → Living village, nearby employers, friends and people seen filing at the Hall can deter theft. F3 shows the latest decision.

@@ -236,6 +236,15 @@ impl Field {
         [x, z]
     }
     fn action(&mut self, verb: &str, id: usize) -> String {
+        if verb == "talk"
+            && self.w.society.is_some()
+            && id > 0
+            && id < 50
+            && self.w.local(0, id)
+            && self.w.within(self.position(id), 2.)
+        {
+            return self.w.conversation(id);
+        }
         if verb == "give" && (id >= 50 || !self.w.within(self.position(id), 2.)) {
             return "Out of reach".into();
         }
@@ -272,6 +281,7 @@ impl Field {
                 continue;
             }
             offer("give", i, format!("Give {} one coin", w.people[i].name));
+            offer("talk", i, format!("Talk to {}", w.people[i].name));
         }
         offer(
             "latch",
