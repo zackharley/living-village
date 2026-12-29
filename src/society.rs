@@ -2,6 +2,11 @@
 use super::*;
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Society {
+    pub debts: Vec<Option<Promise>>,
+    pub issued: u64,
+    pub returned: u64,
+    pub late: u64,
+
     pub families: Vec<House>,
     pub pantries: Vec<u32>,
     pub shared: u64,
@@ -15,6 +20,8 @@ pub struct Society {
 impl World {
     pub fn settle(&mut self, shock: &str) {
         self.society = Some(Society {
+            debts: vec![None; self.people.len()],
+
             families: (0..self.people.len())
                 .map(|i| {
                     let head = (1..self.people.len())
@@ -46,6 +53,8 @@ impl World {
         }
 
         self.home_store(i);
+
+        self.agreements(i);
     }
     pub fn exposure(&self, i: Id, j: Id) -> i32 {
         let Some(s) = &self.society else { return 0 };
@@ -116,5 +125,116 @@ impl World {
             House::Lodger => "I rent a room".into(),
         };
         format!("{who} at {}. {}", self.places[p.home], s.notes[i])
+    }
+}
+
+#[derive(Clone, Copy, Serialize, Deserialize)]
+pub struct Promise {
+    pub lender: Id,
+    pub tool: bool,
+    pub due: u64,
+    pub overdue: bool,
+}
+impl World {
+    pub fn offer_loan(&mut self, l: Id, b: Id, tool: bool) -> bool {
+        if l == b
+            || l >= self.people.len()
+            || b >= self.people.len()
+            || b == 0
+            || !self.local(l, b)
+            || self.people[b].activity == "sleep"
+            || self.avoid(b, l).is_some()
+        {
+            return false;
+        }
+        let Some(s) = &mut self.society else {
+            return false;
+        };
+        if s.debts[b].is_some()
+            || self.people[l]
+                .ties
+                .iter()
+                .any(|x| x.other == b && x.resentment > 45)
+        {
+            return false;
+        }
+        if tool {
+            if self.people[l].inventory[9] == 0 || !matches!(self.people[b].job, 1 | 2 | 3 | 4) {
+                return false;
+            }
+            self.people[l].inventory[9] -= 1;
+            self.people[b].inventory[9] += 1;
+        } else {
+            if self.people[l].coins <= 0 || self.people[b].coins > 3 {
+                return false;
+            }
+            self.people[l].coins -= 1;
+            self.people[b].coins += 1;
+        }
+        s.issued += 1;
+        s.debts[b] = Some(Promise {
+            lender: l,
+            tool,
+            due: self.clock.now + DAY,
+            overdue: false,
+        });
+        s.notes[b] = format!(
+            "I owe {} {} tomorrow",
+            self.people[l].name,
+            if tool { "a tool" } else { "one coin" }
+        );
+        self.record(l, Some(b), "loan accepted", &[]);
+        true
+    }
+    fn agreements(&mut self, i: Id) {
+        let t = self.clock.now;
+        if let Some(d) = self.society.as_ref().unwrap().debts[i] {
+            let l = d.lender;
+            if self.local(i, l)
+                && t + 720 >= d.due
+                && if d.tool {
+                    self.people[i].inventory[9] > 0
+                } else {
+                    self.people[i].coins > 0
+                }
+            {
+                if d.tool {
+                    self.people[i].inventory[9] -= 1;
+                    self.people[l].inventory[9] += 1;
+                } else {
+                    self.people[i].coins -= 1;
+                    self.people[l].coins += 1;
+                }
+                let s = self.society.as_mut().unwrap();
+                s.debts[i] = None;
+                s.returned += 1;
+                s.notes[i] = format!("I repaid {}", self.people[l].name);
+                let link = self.people[l].tie(i);
+                link.trust = (link.trust + 5).min(100);
+                self.record(i, Some(l), "loan returned", &[]);
+            } else if !d.overdue && t >= d.due {
+                let s = self.society.as_mut().unwrap();
+                s.debts[i].as_mut().unwrap().overdue = true;
+                s.late += 1;
+                s.notes[i] = "I missed a repayment".into();
+                let link = self.people[l].tie(i);
+                link.resentment = (link.resentment + 15).min(100);
+                self.record(i, Some(l), "overdue", &[]);
+            }
+        } else if self.people[i].coins == 0 && self.people[i].hunger >= 80 {
+            if let Some(j) = self.people[i]
+                .ties
+                .iter()
+                .find(|x| x.other > 0 && x.trust >= 60 && self.local(i, x.other))
+                .map(|x| x.other)
+            {
+                if self.people[j].coins >= 5
+                    && self.people[j].activity != "sleep"
+                    && self.people[j].traits[2] >= 40
+                {
+                    self.offer_loan(j, i, false);
+                }
+            }
+        }
     }
 }

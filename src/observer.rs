@@ -48,7 +48,7 @@ pub(crate) fn available(w: &World, verb: &str, target: usize) -> bool {
         }
     }
     match verb {
-        "talk" => {
+        "talk" | "lend" | "credit" => {
             w.society.is_some() && target > 0 && target < w.people.len() && w.local(0, target)
         }
         "give" => target > 0 && target < w.people.len() && w.local(0, target) && p.coins > 0,

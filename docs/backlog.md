@@ -140,3 +140,7 @@ In Escape → Living village, nearby employers, friends and people seen filing a
 ## M42 — Who depends on this household?
 
 In Living village, E lets you ask about home. Heads and kin can leave food in a shared pantry. Dependants can draw on it while lodgers keep their own stores.
+
+## M43 — Can William keep a promise?
+
+Offer a tool or coin loan through E. A borrower needs to meet the lender to return it. Late repayment affects the next offer.

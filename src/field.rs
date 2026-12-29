@@ -236,6 +236,18 @@ impl Field {
         [x, z]
     }
     fn action(&mut self, verb: &str, id: usize) -> String {
+        if matches!(verb, "lend" | "credit")
+            && id > 0
+            && id < 50
+            && self.w.within(self.position(id), 2.)
+        {
+            return if self.w.offer_loan(0, id, verb == "lend") {
+                "Loan accepted. Due tomorrow."
+            } else {
+                "No agreement. Nothing changed."
+            }
+            .into();
+        }
         if verb == "talk"
             && self.w.society.is_some()
             && id > 0
@@ -282,6 +294,12 @@ impl Field {
             }
             offer("give", i, format!("Give {} one coin", w.people[i].name));
             offer("talk", i, format!("Talk to {}", w.people[i].name));
+            offer("lend", i, format!("Offer {} a tool loan", w.people[i].name));
+            offer(
+                "credit",
+                i,
+                format!("Offer {} one coin on credit", w.people[i].name),
+            );
         }
         offer(
             "latch",
