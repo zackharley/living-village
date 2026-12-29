@@ -48,6 +48,8 @@ jobs:
             results/m*/crisis.jsonl
             results/m*/william.jsonl
             results/m*/famine.csv
+            results/m*/shortage.csv
+            results/m*/dispute.txt
       - name: Check published files
         run: |
           git diff --exit-code --stat

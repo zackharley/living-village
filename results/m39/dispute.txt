@@ -1,0 +1,429 @@
+1 18:51 | Market | Alan 12 | shared bread | Edith 27
+1 19:15 | Tavern | Rose 11 | shared bread | Hugh 41
+1 19:22 | Market | Rose 17 | shared bread | William
+1 21:05 | Market | Matilda 43 | request declined | Hugh 41
+1 21:08 | Market | Rose 26 | request declined | Hugh 41
+1 21:12 | Market | Alan 21 | request declined | Hugh 41
+1 21:19 | Market | Rose 31 | request declined | William
+1 21:25 | Market | Rose 7 | request declined | Matilda 8
+1 21:33 | Market | Edith 24 | request declined | Edith 27
+1 21:33 | Market | Hugh 49 | request declined | Edith 27
+1 21:34 | Market | John 38 | request declined | William
+1 21:41 | Market | Rose 23 | request declined | William
+1 21:42 | Market | Rose 18 | request declined | Edith 27
+1 21:43 | Market | Matilda 4 | request declined | William
+1 21:50 | Market | Matilda 47 | request declined | William
+1 22:03 | Market | Peter 36 | request declined | Matilda 8
+1 22:10 | Market | Matilda 48 | request declined | Matilda 8
+1 22:11 | Market | John 20 | request declined | Matilda 8
+1 22:11 | Market | Alan 28 | request declined | Matilda 8
+1 22:17 | Market | John 45 | request declined | Matilda 8
+1 22:26 | Market | Agnes 37 | request declined | Matilda 8
+2 04:13 | Market | Alan 21 | request declined | William
+2 04:30 | Market | Agnes 39 | request declined | Rose 11
+2 04:31 | Market | Alan 32 | request declined | William
+2 04:35 | Market | Peter 36 | request declined | Rose 11
+2 04:36 | Cottage 10 | Alan 10 | shared bread | Matilda 40
+2 04:36 | Market | Matilda 48 | request declined | Rose 11
+2 04:36 | Market | John 38 | request declined | Rose 11
+2 04:38 | Market | Thomas | request declined | Rose 11
+2 04:41 | Market | Agnes 22 | request declined | Rose 11
+2 04:41 | Market | Alan 28 | request declined | Rose 11
+2 04:50 | Market | John 46 | request declined | Alan 10
+2 04:55 | Market | Peter 29 | request declined | Alan 10
+2 04:55 | Market | John 20 | request declined | Alan 10
+2 04:55 | Market | Rose 42 | request declined | Alan 10
+2 04:58 | Market | Rose 25 | request declined | Rose 15
+2 05:04 | Market | Hugh 49 | request declined | Hugh 41
+2 05:05 | Market | John 45 | request declined | Hugh 41
+2 05:09 | Market | Matilda 44 | request declined | Alan 10
+2 05:18 | Market | Agnes 37 | request declined | William
+2 05:29 | Market | Rose 7 | request declined | Alan 9
+2 05:30 | Market | Matilda 43 | request declined | Hugh 41
+2 05:32 | Market | Matilda 35 | request declined | William
+2 05:34 | Market | John 30 | request declined | William
+2 05:36 | Market | Rose 6 | request declined | William
+2 05:39 | Market | Rose 31 | request declined | William
+2 05:41 | Market | Margaret | request declined | William
+2 05:46 | Market | Alan 21 | request declined | Hugh 41
+2 05:47 | Market | Edith 24 | request declined | Hugh 41
+2 05:59 | Market | Hugh 33 | request declined | Edith 27
+2 05:59 | Market | Rose 19 | request declined | Alan 10
+2 06:03 | Market | Matilda 47 | request declined | Hugh 41
+2 06:05 | Market | Agnes 22 | request declined | Hugh 41
+2 06:06 | Market | Rose 26 | request declined | Hugh 41
+2 06:07 | Market | Alan 5 | request declined | Alan 12
+2 06:08 | Market | Agnes 34 | request declined | Alan 12
+2 06:08 | Market | Matilda 4 | request declined | Edith 27
+2 06:09 | Market | Rose 23 | request declined | Edith 27
+2 06:09 | Market | Rose 18 | request declined | Hugh 41
+2 06:11 | Market | Matilda 48 | request declined | Hugh 13
+2 06:12 | Market | Peter 36 | request declined | Edith 27
+2 06:14 | Market | Alan 9 | shared bread | Agnes 39
+2 06:15 | Market | Thomas | request declined | William
+2 06:27 | Market | John 38 | request declined | William
+2 06:30 | Market | Alan 28 | request declined | Hugh 41
+2 06:32 | Market | Alan 32 | request declined | Hugh 13
+2 06:36 | Market | John 46 | request declined | Hugh 41
+2 06:36 | Market | John 20 | request declined | Hugh 41
+2 06:43 | Market | Matilda 44 | request declined | William
+2 06:43 | Market | Rose 42 | request declined | Hugh 41
+2 06:48 | Market | Rose 25 | request declined | Matilda 8
+2 06:52 | Market | Peter 29 | request declined | Matilda 8
+2 06:57 | Market | Hugh 49 | request declined | Edith 27
+2 06:57 | Market | Matilda 35 | request declined | Edith 27
+2 07:02 | Market | John 45 | request declined | Edith 27
+2 07:10 | Market | Agnes 37 | request declined | Rose 15
+2 07:11 | Market | Thomas | request declined | Edith 27
+2 07:13 | Market | Rose 7 | request declined | Matilda 8
+2 07:14 | Market | Matilda 43 | request declined | Matilda 8
+2 07:15 | Tavern | Edith 24 | request declined | Rose 17
+2 07:21 | Hall | Margaret | request declined | Hugh 13
+2 07:25 | Forest | Agnes 22 | failed theft | Hugh 41
+2 07:27 | Tavern | Rose 6 | request declined | Rose 17
+2 07:29 | River | Rose 19 | request declined | Hugh 14
+2 07:30 | Chapel | Matilda 47 | request declined | Rose 11
+2 07:33 | Fields | Agnes 34 | request declined | Alan 10
+2 07:36 | Fields | Rose 26 | request declined | Agnes 39
+2 07:38 | Mill | Rose 18 | request declined | Edith 27
+2 07:42 | Loom | Alan 21 | request declined | John 16
+2 07:43 | Fields | Alan 5 | request declined | Agnes 39
+2 07:53 | Workshop | Peter 36 | request declined | William
+2 07:59 | Market | Rose 23 | request declined | William
+2 08:00 | Market | Hugh 33 | request declined | William
+2 08:02 | Chapel | Rose 42 | request declined | Rose 11
+2 08:02 | Mill | Rose 25 | request declined | Alan 9
+2 08:05 | Fields | John 38 | request declined | Agnes 39
+2 08:15 | Fields | John 46 | threat | Alan 10
+2 08:15 | Fields | John 46 | extorted bread | Alan 10
+2 08:18 | Forest | John 20 | failed theft | Hugh 41
+2 08:33 | River | Hugh 49 | request declined | Hugh 14
+2 08:33 | Market | Alan 28 | request declined | Alan 10
+2 08:34 | Market | Matilda 35 | request declined | Alan 10
+2 08:39 | Market | Alan 32 | request declined | Alan 10
+2 08:40 | Market | Peter 36 | request declined | Alan 10
+2 08:44 | Market | John 45 | request declined | Alan 10
+2 08:45 | Tavern | Edith 24 | bread theft | Rose 17
+2 08:45 | Hall | Margaret | request declined | Alan 12
+2 08:45 | Market | Peter 29 | threat | Alan 10
+2 08:45 | Market | Peter 29 | extorted bread | Alan 10
+2 08:45 | Market | John 30 | request declined | Alan 10
+2 08:51 | Mill | Agnes 37 | request declined | Alan 9
+2 08:54 | Tavern | Rose 6 | bread theft | Rose 17
+2 08:59 | Workshop | Thomas | failed theft | William
+2 09:00 | Market | Rose 7 | request declined | Alan 10
+2 09:11 | River | Rose 19 | bread theft | Hugh 14
+2 09:11 | Loom | Alan 21 | threat | John 16
+2 09:11 | Loom | Alan 21 | extorted bread | John 16
+2 09:13 | Fields | Agnes 34 | request declined | John 46
+2 09:17 | Market | Matilda 43 | request declined | Alan 10
+2 09:19 | Chapel | Matilda 47 | failed theft | Rose 11
+2 09:24 | Mill | Rose 18 | request declined | Rose 15
+2 09:28 | Chapel | Rose 42 | threat | Rose 11
+2 09:28 | Chapel | Rose 42 | extorted bread | Rose 11
+2 09:29 | Fields | Rose 26 | request declined | John 46
+2 09:33 | Mill | Rose 25 | failed theft | Matilda 8
+2 09:38 | Market | Hugh 33 | request declined | Alan 10
+2 09:40 | Fields | Alan 5 | request declined | John 46
+2 09:48 | Market | Rose 23 | request declined | Alan 10
+2 09:53 | Fields | John 38 | failed theft | Agnes 39
+2 09:57 | Market | Peter 36 | threat | Alan 10
+2 09:57 | Market | Peter 36 | extorted bread | Alan 10
+2 10:03 | Market | Matilda 35 | request declined | John 16
+2 10:07 | Market | Alan 28 | request declined | John 16
+2 10:20 | Market | Alan 32 | request declined | John 16
+2 10:20 | Market | Matilda 43 | request declined | John 16
+2 10:25 | River | Hugh 49 | request declined | Rose 19
+2 10:25 | Hall | Margaret | threat | Hugh 13
+2 10:25 | Hall | Margaret | extorted bread | Hugh 13
+2 10:27 | Market | John 30 | request declined | John 16
+2 10:41 | Market | John 45 | request declined | John 16
+2 10:47 | Mill | Agnes 37 | request declined | Matilda 8
+2 10:52 | Mill | Rose 18 | request declined | Matilda 8
+2 10:55 | Market | Matilda 4 | request declined | Alan 10
+2 10:57 | Market | Rose 7 | request declined | Rose 11
+2 11:01 | Fields | Rose 26 | failed theft | John 46
+2 11:12 | Market | Agnes 34 | request declined | Rose 11
+2 11:23 | Fields | Alan 5 | threat | John 46
+2 11:23 | Fields | John 46 | resistance | Alan 5
+2 11:23 | Market | Matilda 43 | request declined | Peter 36
+2 11:30 | Market | Matilda 35 | request declined | Peter 36
+2 11:38 | Market | Hugh 33 | request declined | Rose 11
+2 11:54 | Market | Alan 32 | request declined | Edith 27
+2 11:54 | Market | Rose 23 | failed theft | Edith 27
+2 11:57 | Market | Alan 28 | request declined | Edith 27
+2 11:57 | Market | John 30 | request declined | Edith 27
+2 12:03 | Market | William | request declined | Edith 27
+2 12:08 | Market | Rose 31 | request declined | Edith 27
+2 12:09 | Market | Edith 27 | request declined | William
+2 12:10 | Workshop | Matilda 43 | request declined | Thomas
+2 12:13 | Market | Matilda 44 | request declined | Peter 36
+2 12:14 | Mill | Agnes 37 | failed theft | Alan 9
+2 12:20 | Market | John 45 | request declined | Hugh 13
+2 12:21 | River | Hugh 49 | threat | Rose 19
+2 12:22 | Market | Matilda 4 | request declined | William
+2 12:23 | Mill | Rose 18 | request declined | Alan 9
+2 12:24 | Market | Matilda 48 | request declined | John 16
+2 12:33 | Forest | Agnes 22 | request declined | Peter 29
+2 12:47 | Mill | Rose 25 | bread theft | Alan 9
+2 12:48 | Market | Rose 7 | request declined | Hugh 13
+2 12:53 | Market | William | request declined | Hugh 13
+2 13:00 | Market | Agnes 34 | request declined | William
+2 13:00 | Market | Matilda 35 | failed theft | William
+2 13:41 | Market | Hugh 33 | failed theft | Edith 27
+2 13:41 | Market | Rose 31 | request declined | Peter 36
+2 13:41 | Market | John 30 | failed theft | Edith 27
+2 13:49 | Market | Matilda 43 | failed theft | Peter 36
+2 13:53 | Market | Alan 28 | request declined | Peter 36
+2 13:57 | Mill | Edith 27 | request declined | Rose 25
+2 14:01 | Market | John 45 | request declined | Rose 11
+2 14:07 | Market | Matilda 44 | failed theft | Peter 36
+2 14:10 | Forest | Agnes 22 | failed theft | Peter 29
+2 14:19 | Mill | Rose 18 | request declined | Rose 25
+2 14:30 | Market | Matilda 47 | request declined | William
+2 14:31 | Market | Rose 7 | failed theft | Hugh 13
+2 14:31 | Market | Rose 26 | request declined | Hugh 13
+2 14:48 | Market | Hugh 13 | shared bread | Matilda 43
+2 14:52 | Market | Agnes 34 | request declined | Matilda 43
+2 14:57 | Market | Hugh 41 | request declined | Matilda 43
+2 15:00 | Market | Alan 32 | request declined | Matilda 43
+2 15:33 | Market | Thomas | request declined | Hugh 13
+2 15:35 | Fields | John 38 | request declined | Alan 10
+2 15:40 | Market | John 45 | request declined | Edith 27
+2 15:51 | Mill | Edith 27 | request declined | Matilda 8
+2 15:58 | Mill | Rose 18 | request declined | Edith 27
+2 15:59 | Mill | Agnes 37 | request declined | Rose 25
+2 16:04 | Fields | Rose 26 | request declined | Agnes 39
+2 16:23 | Market | Agnes 34 | failed theft | John 46
+2 16:26 | Market | Matilda 47 | request declined | Hugh 41
+2 16:46 | Fields | Alan 5 | request declined | Agnes 39
+2 16:48 | Market | John 38 | request declined | Peter 36
+2 16:53 | Market | John 16 | shared bread | Rose 31
+2 16:58 | Market | Hugh 33 | failed theft | Rose 11
+2 17:14 | Market | Alan 28 | failed theft | Peter 36
+2 17:19 | Mill | Edith 27 | request declined | Rose 15
+2 17:20 | Market | John 30 | request declined | Peter 29
+2 17:20 | Market | John 45 | request declined | Peter 29
+2 17:33 | Mill | Agnes 37 | request declined | Rose 15
+2 17:36 | Mill | Rose 18 | request declined | Rose 15
+2 18:02 | Market | Alan 32 | failed theft | Matilda 43
+2 18:21 | Market | William | request declined | Agnes 39
+2 18:22 | Market | Rose 23 | request declined | Agnes 39
+2 18:26 | Market | Rose 7 | request declined | Matilda 43
+2 18:40 | Market | John 38 | request declined | Matilda 43
+2 18:56 | Market | Edith 27 | request declined | Alan 9
+2 19:02 | Market | Matilda 44 | failed theft | Peter 36
+2 19:03 | Market | John 30 | request declined | Rose 31
+2 19:13 | Market | John 45 | request declined | Rose 17
+2 19:18 | Market | Alan 5 | failed theft | Agnes 39
+2 19:24 | Market | Rose 18 | request declined | Agnes 39
+2 19:26 | Market | Matilda 47 | request declined | Agnes 39
+2 19:29 | Market | William | request declined | Thomas
+2 19:32 | Market | Agnes 37 | request declined | Alan 9
+2 19:47 | Market | Hugh 41 | request declined | Agnes 39
+2 19:58 | Market | Rose 7 | request declined | Peter 29
+2 20:08 | Market | Edith 27 | request declined | Agnes 39
+2 20:11 | Market | John 38 | failed theft | Peter 36
+2 20:13 | Market | Hugh 49 | request declined | Hugh 14
+2 20:13 | Market | Rose 23 | failed theft | Agnes 39
+2 20:36 | Workshop | William | failed theft | Thomas
+2 20:41 | Market | John 45 | request declined | Rose 31
+2 20:53 | Market | John 30 | request declined | Alan 9
+2 20:55 | Market | Rose 18 | request declined | Alan 9
+2 20:56 | Market | Thomas | request declined | Agnes 39
+2 21:11 | Market | Rose 26 | failed theft | Hugh 13
+2 21:16 | Market | Agnes 37 | request declined | Thomas
+2 21:17 | Market | Matilda 47 | request declined | Hugh 13
+2 21:34 | Market | Rose 7 | request declined | Rose 31
+2 21:41 | Market | Hugh 41 | failed theft | Matilda 43
+2 21:45 | Market | Agnes 34 | failed theft | Matilda 43
+2 21:48 | Market | Alan 32 | request declined | Rose 17
+2 21:56 | Market | Hugh 49 | request declined | John 16
+2 21:57 | Market | Matilda 48 | request declined | John 16
+2 21:59 | Market | Matilda 35 | request declined | John 16
+2 22:01 | Market | Agnes 22 | request declined | John 16
+2 22:03 | Market | Edith 27 | request declined | John 16
+2 22:12 | Market | Rose 11 | shared bread | Hugh 41
+2 22:12 | Market | John 20 | request declined | John 16
+2 22:22 | Market | Rose 18 | request declined | John 16
+2 22:24 | Market | John 45 | request declined | Rose 11
+2 23:02 | Market | Agnes 37 | failed theft | Thomas
+3 04:13 | Market | Matilda 35 | request declined | Rose 31
+3 04:27 | Market | John 38 | request declined | Rose 31
+3 04:35 | Market | Matilda 48 | request declined | Agnes 39
+3 04:35 | Market | Alan 10 | request declined | Rose 31
+3 04:36 | Market | William | request declined | Agnes 39
+3 04:42 | Market | Matilda 40 | request declined | Agnes 39
+3 04:45 | Market | Rose 6 | request declined | Edith 24
+3 04:48 | Market | Edith 27 | request declined | Hugh 41
+3 04:50 | Market | John 20 | request declined | Hugh 41
+3 04:51 | Market | Alan 28 | request declined | Hugh 41
+3 04:52 | Market | Edith 24 | request declined | Matilda 8
+3 04:52 | Market | Agnes 22 | request declined | Hugh 41
+3 04:53 | Market | Rose 19 | request declined | Hugh 13
+3 05:02 | Market | Matilda 8 | shared bread | Rose 23
+3 05:08 | Market | John 46 | request declined | Rose 23
+3 05:09 | Market | Rose 18 | request declined | Alan 9
+3 05:14 | Market | Alan 5 | request declined | Rose 23
+3 05:19 | Market | Hugh 14 | shared bread | Peter 29
+3 05:20 | Market | John 45 | request declined | Peter 29
+3 05:20 | Market | Matilda 47 | request declined | Hugh 13
+3 05:21 | Market | Alan 21 | request declined | Matilda 8
+3 05:30 | Market | Alan 10 | request declined | Peter 29
+3 05:31 | Market | Rose 7 | request declined | Matilda 43
+3 05:32 | Market | William | request declined | Hugh 13
+3 05:35 | Market | Peter 36 | request declined | Peter 29
+3 05:43 | Market | Rose 19 | request declined | Peter 29
+3 05:50 | Market | Agnes 37 | request declined | Rose 15
+3 05:51 | Market | Rose 11 | request declined | Hugh 13
+3 05:51 | Market | Thomas | request declined | Hugh 13
+3 05:54 | Market | John 46 | request declined | Hugh 13
+3 05:57 | Market | Matilda 35 | request declined | Peter 36
+3 05:58 | Market | John 30 | request declined | Peter 29
+3 06:13 | Market | Matilda 40 | request declined | Hugh 13
+3 06:15 | Market | Agnes 22 | request declined | Hugh 13
+3 06:16 | Market | Alan 32 | request declined | Peter 29
+3 06:21 | Market | Peter 36 | request declined | John 16
+3 06:22 | Market | John 38 | request declined | John 16
+3 06:26 | Mill | Edith 27 | request declined | Rose 25
+3 06:26 | Market | Matilda 48 | request declined | John 16
+3 06:29 | Market | Rose 19 | request declined | Matilda 43
+3 06:35 | Market | William | failed theft | Hugh 13
+3 06:38 | Market | Matilda 47 | request declined | Peter 29
+3 06:41 | Market | Alan 10 | request declined | Hugh 41
+3 06:49 | Market | Rose 42 | request declined | John 16
+3 06:50 | Market | Edith 24 | request declined | John 16
+3 06:51 | Mill | Rose 18 | request declined | Rose 25
+3 06:55 | Market | Alan 5 | failed theft | Rose 23
+3 06:57 | Tavern | Rose 11 | request declined | Rose 31
+3 07:07 | Market | Matilda 40 | request declined | John 16
+3 07:19 | Market | Alan 21 | request declined | John 16
+3 07:20 | Market | Rose 7 | failed theft | Matilda 43
+3 07:29 | Market | Rose 19 | request declined | John 16
+3 07:30 | Mill | Agnes 37 | request declined | Alan 9
+3 07:32 | Market | Thomas | failed theft | Hugh 13
+3 07:35 | Market | Matilda 35 | request declined | John 16
+3 07:36 | Market | John 46 | request declined | Rose 6
+3 07:38 | River | Hugh 49 | request declined | Hugh 14
+3 07:49 | Forest | Agnes 22 | failed theft | Hugh 41
+3 07:56 | Market | John 38 | failed theft | John 16
+3 07:59 | Market | Matilda 40 | failed theft | John 16
+3 08:01 | Market | Matilda 43 | request declined | John 16
+3 08:03 | Market | Matilda 48 | failed theft | John 16
+3 08:06 | Market | Margaret | request declined | John 16
+3 08:08 | Market | Rose 11 | request declined | John 16
+3 08:20 | Mill | Edith 27 | request declined | Alan 9
+3 08:20 | Tavern | Edith 24 | request declined | Rose 17
+3 08:24 | Mill | Rose 18 | request declined | Rose 15
+3 08:44 | Mill | Rose 25 | request declined | Rose 15
+3 08:57 | Mill | Agnes 37 | request declined | Rose 25
+3 08:59 | River | Hugh 49 | threat | Hugh 14
+3 09:08 | Tavern | Rose 6 | request declined | John 16
+3 09:31 | Market | Matilda 35 | request declined | Hugh 14
+3 09:32 | Hall | Margaret | request declined | Alan 12
+3 09:40 | Forge | Hugh 33 | request declined | Rose 31
+3 09:40 | Tavern | Edith 24 | failed theft | Rose 17
+3 09:45 | Mill | Edith 27 | request declined | Matilda 8
+3 09:48 | Mill | Rose 18 | failed theft | Alan 9
+3 09:55 | Market | Matilda 47 | failed theft | Hugh 13
+3 10:07 | Forest | John 20 | failed theft | Hugh 41
+3 10:27 | Mill | Agnes 37 | failed theft | Alan 9
+3 10:33 | Market | Rose 19 | failed theft | Hugh 13
+3 10:35 | Tavern | Rose 6 | request declined | Rose 17
+3 10:58 | Hall | Margaret | threat | Alan 12
+3 10:58 | Hall | Margaret | extorted bread | Alan 12
+3 11:03 | Forest | Matilda 35 | request declined | Peter 29
+3 11:15 | Forge | Hugh 33 | failed theft | Rose 31
+3 11:40 | Forge | Rose 7 | request declined | Rose 31
+3 11:42 | Mill | Edith 27 | request declined | Rose 15
+3 11:58 | Tavern | Rose 6 | failed theft | Rose 17
+3 12:47 | Forest | Matilda 35 | failed theft | Peter 29
+3 12:56 | Market | John 46 | request declined | Rose 17
+3 12:57 | Market | Alan 10 | request declined | John 16
+3 13:03 | Market | Agnes 22 | request declined | John 16
+3 13:04 | Mill | Rose 18 | failed theft | Rose 15
+3 13:11 | Forest | Matilda 44 | request declined | Peter 29
+3 13:14 | Mill | Edith 27 | threat | Alan 9
+3 13:26 | Loom | Alan 21 | threat | John 16
+3 13:32 | Forge | Rose 7 | failed theft | Rose 31
+3 13:42 | Market | Rose 19 | failed theft | Matilda 43
+3 13:52 | Market | Agnes 39 | request declined | John 16
+3 13:57 | Mill | Agnes 37 | request declined | Rose 15
+3 14:03 | Market | Peter 36 | threat | John 16
+3 14:03 | Market | John 16 | resistance | Peter 36
+3 14:40 | Market | Rose 25 | request declined | John 16
+3 14:48 | Market | Alan 10 | failed theft | John 16
+3 14:55 | Market | Agnes 22 | request declined | Rose 23
+3 14:56 | Market | John 46 | request declined | Rose 23
+3 14:58 | Forest | Matilda 44 | failed theft | Peter 29
+3 15:33 | Mill | Agnes 37 | failed theft | Rose 15
+3 16:05 | Market | Rose 42 | request declined | John 16
+3 16:14 | Forest | Matilda 35 | failed theft | Peter 29
+3 16:14 | Market | Rose 17 | request declined | Rose 23
+3 16:19 | Mill | Rose 25 | bread theft | Rose 15
+3 16:41 | Market | Hugh 49 | request declined | Hugh 41
+3 16:48 | Mill | Edith 27 | threat | Matilda 8
+3 16:48 | Mill | Matilda 8 | resistance | Edith 27
+3 16:48 | Mill | Edith 27 | attack | Matilda 8
+3 16:50 | Mill | Rose 18 | request declined | Rose 25
+3 17:15 | Forge | Rose 31 | request declined | Rose 23
+3 17:19 | Tavern | Rose 17 | request declined | Peter 29
+3 17:19 | Market | Edith 24 | request declined | John 16
+3 17:31 | Market | Rose 26 | request declined | Peter 29
+3 17:36 | Workshop | Peter 36 | request declined | Thomas
+3 17:39 | Market | Alan 5 | request declined | Peter 29
+3 17:52 | Market | John 46 | threat | Rose 23
+3 17:52 | Market | Rose 23 | resistance | John 46
+3 17:52 | Market | John 46 | attack | Rose 23
+3 18:06 | Market | Matilda 43 | request declined | Peter 29
+3 18:19 | Market | Agnes 22 | failed theft | Rose 23
+3 18:30 | Market | Hugh 49 | threat | Hugh 41
+3 18:34 | Market | Matilda 48 | request declined | Hugh 41
+3 18:45 | Market | Matilda 40 | request declined | Rose 25
+3 18:58 | Market | William | request declined | Hugh 41
+3 19:00 | Market | Edith 24 | failed theft | John 16
+3 19:01 | Market | Rose 17 | request declined | Rose 15
+3 19:01 | Market | Matilda 43 | request declined | Rose 23
+3 19:11 | Market | Rose 11 | request declined | Hugh 41
+3 19:12 | Market | Alan 10 | request declined | Rose 23
+3 19:13 | Market | Agnes 37 | request declined | Rose 25
+3 19:16 | Tavern | John 16 | request declined | Peter 29
+3 19:24 | Market | Alan 5 | request declined | Rose 15
+3 19:46 | Tavern | Rose 6 | request declined | Rose 25
+3 19:53 | Market | Edith 27 | request declined | Hugh 41
+3 19:59 | Market | Rose 19 | request declined | Peter 29
+3 20:02 | Market | Matilda 48 | failed theft | Hugh 41
+3 20:29 | Market | William | failed theft | Hugh 41
+3 20:33 | Market | Alan 28 | request declined | Hugh 41
+3 20:41 | Market | Alan 10 | request declined | Peter 29
+3 20:46 | Market | John 16 | request declined | Rose 23
+3 20:51 | Tavern | Rose 17 | request declined | Margaret
+3 21:02 | Market | Matilda 40 | request declined | Rose 15
+3 21:04 | Market | Matilda 43 | request declined | Rose 15
+3 21:29 | Market | Alan 9 | request declined | Rose 15
+3 21:31 | Market | Edith 27 | request declined | Rose 15
+3 21:32 | Tavern | Rose 6 | failed theft | Rose 25
+3 21:37 | Market | Rose 19 | request declined | Rose 15
+3 22:17 | Market | Edith 24 | request declined | Margaret
+3 22:54 | Market | Matilda 43 | threat | Peter 29
+3 22:54 | Market | Peter 29 | resistance | Matilda 43
+3 22:57 | Market | Alan 21 | request declined | Peter 29
+3 23:01 | Market | Rose 17 | threat | Rose 23
+3 23:01 | Market | Rose 23 | resistance | Rose 17
+3 23:21 | Market | Rose 19 | failed theft | Peter 29
+4 04:36 | Market | Alan 5 | request declined | Rose 15
+4 04:40 | Market | Agnes 37 | request declined | Rose 15
+4 04:49 | Market | Edith 24 | request declined | Rose 15
+4 04:59 | Market | Alan 10 | request declined | Rose 15
+4 05:17 | Market | Peter 36 | request declined | Rose 15
+4 05:22 | Market | Rose 18 | request declined | Rose 25
+4 05:57 | Hall | Hugh 13 | request declined | Margaret
+4 05:59 | Market | Alan 9 | request declined | Rose 15
+4 06:07 | Market | Edith 27 | request declined | Rose 15
+4 06:19 | Market | Alan 10 | failed theft | Rose 15
+4 06:23 | Market | Agnes 37 | failed theft | Rose 15
+4 06:43 | Market | Rose 18 | failed theft | Rose 25
+4 07:39 | Hall | Hugh 13 | threat | Margaret
+4 07:39 | Hall | Margaret | resistance | Hugh 13
+4 07:45 | Mill | Edith 27 | threat | Rose 15
+4 09:47 | Mill | Agnes 37 | request declined | Rose 25

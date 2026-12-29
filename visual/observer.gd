@@ -108,7 +108,7 @@ func start_village(seed,setup):
     residue=0
     scene_time=0
     if child.has("stdio"):
-        exchange([0,0,0,false,"restart-witness" if setup=="audit-witness" else "restart",int(seed)])
+        exchange([0,0,0,false,setup if setup in ["public","hidden","false","quiet","few","none"] else "restart-witness" if setup=="audit-witness" else "restart",int(seed)])
         draw_field(0)
         return
     var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
@@ -143,12 +143,18 @@ func controls():
     menu_box.hide()
     pause_box=button(layer,"Paused    ·    Resume",514,326,252,toggle_pause)
     pause_box.hide()
-    new_game=panel(layer,416,376,448,150)
+    new_game=panel(layer,416,376,448,284)
     label(new_game,"Start over and clear this journal",18,5,408,38,18,IVORY,true)
     button(new_game,"Village 7   ·   Plenty",16,53,200,func():start_village("7","control"))
     button(new_game,"Village 48   ·   Market",232,53,200,func():start_village("48","control"))
     button(new_game,"Village 44   ·   Calm",16,96,200,func():start_village("44","control"))
     button(new_game,"44   ·   After the killing",232,96,200,func():start_village("44","audit-witness"))
+    button(new_game,"7   ·   Public handout",16,139,200,func():start_village("7","public"))
+    button(new_game,"7   ·   Concealed",232,139,200,func():start_village("7","hidden"))
+    button(new_game,"7   ·   False rumour",16,182,200,func():start_village("7","false"))
+    button(new_game,"7   ·   Five witnesses",232,182,200,func():start_village("7","few"))
+    button(new_game,"7   ·   Quiet handout",16,225,200,func():start_village("7","quiet"))
+    button(new_game,"7   ·   No food",232,225,200,func():start_village("7","none"))
     new_game.hide()
     diary=panel(layer,22,120,670,510)
     heading=label(diary,"",20,12,600,36,24,GOLD,true)
@@ -158,7 +164,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M38    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M39    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -174,7 +180,8 @@ func details():
         lines+="\nHunger %d   ·   Fatigue %d\nLast decision   %s\n%s   ·   %s\nGoal   %s\nPlan   %s\nWhy   %s\nReview   %s\n"%[c[8],c[9],stamp(m.at),m.need,m.urgency,m.goal,m.strategy,m.reason,m.review]
     if c[7]!=null and c[7].previous!="":lines+="Last work change   "+c[7].previous+"\n"
     if c[7]!=null and c[7].budget>0:lines+="Meal estimate   "+stamp(c[7].meal_due)+"\nBudget   %d coins   ·   Packed %d loaves\n"%[c[7].budget,c[7].stored]
-    if c[7]!=null and c[7].social!="":lines+="Last request or gift   "+c[7].social+"\n"
+    if c[7]!=null and c[7].social!="":lines+="Last food encounter   "+c[7].social+"\n"
+    if c.size()>10:lines+="\n"+c[10]+"\n"
     lines+="\nRecent events (last 10)\n"
     for event in world.events:
         lines+="\n%02d:%02d   %s   ·   %s"%[int(event.at/60)%24,int(event.at)%60,world.cast[event.actor][0],event.kind]

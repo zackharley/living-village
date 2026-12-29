@@ -4,7 +4,7 @@
 
 Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
 
-**M32 · [Where could William earn his dinner?](https://zackharley.github.io/living-village/#needs)** · [Controls](docs/observer.md)
+**M39 · [Why did Thomas try to steal from William?](https://zackharley.github.io/living-village/#shortage)** · [Controls](docs/observer.md)
 
 [Compare William’s day in 1,000 villages](https://zackharley.github.io/living-village/#crisis) · [Read the findings](docs/crisis.md) · Press Escape in the app to play both openings in village 44.
 

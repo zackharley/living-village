@@ -124,3 +124,7 @@ After a refusal and with no better local lead, weigh desperation against persona
 ## M38 — What happens when someone resists?
 
 Some desperate villagers threaten instead of stealing. A target can resist or surrender one loaf. A resisted demand can escalate to a blow.
+
+## M39 — Why did Thomas try to steal from William?
+
+Compare nine versions of 100 villages. Press Escape in Godot to start a village 7 shortage and F3 to read food beliefs. All five information experiments give the same ten people six loaves each.

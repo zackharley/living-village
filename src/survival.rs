@@ -53,6 +53,9 @@ impl World {
         });
     }
     pub(crate) fn seen_loaf(&mut self, j: Id) {
+        if self.scarcity.as_ref().is_some_and(|s| s.mode == "hidden") {
+            return;
+        }
         if self.scarcity.is_none() || j == 0 {
             return;
         }
@@ -383,4 +386,107 @@ fn transfer_rechecks_the_bag() {
     assert!(w.take_food(2, 1, "bread theft"));
     assert!(!w.take_food(2, 1, "bread theft"));
     assert_eq!(w.people[2].inventory[0], 1);
+}
+impl World {
+    pub fn shortage(&mut self, mode: &str) {
+        assert_eq!(self.people.len(), 50);
+        self.begin_survival(mode);
+        if mode == "ordinary" {
+            return;
+        }
+        self.stock[0] = 0;
+        if matches!(mode, "ration" | "private") {
+            return;
+        }
+        for p in &mut self.people {
+            p.inventory[0] = 0;
+        }
+        if mode == "none" {
+            return;
+        }
+        let id = |k: u64| 1 + ((self.seed + k) % 49) as usize;
+        let s = self.scarcity.as_mut().unwrap();
+        for k in 0..10 {
+            self.people[id(k)].inventory[0] = 6;
+        }
+        for i in 1..50 {
+            let m = &mut s.minds[i];
+            if mode == "false" {
+                if i != id(11) && i != id(10) {
+                    m.learn(
+                        LoafLead {
+                            who: id(10),
+                            source: id(11),
+                            confidence: 65,
+                            at: self.clock.now,
+                        },
+                        self.clock.now,
+                    );
+                }
+            } else if mode == "public" || (mode == "few" && (12..17).any(|k| id(k) == i)) {
+                for k in 0..10 {
+                    let j = id(k);
+                    if i != j {
+                        m.learn(
+                            LoafLead {
+                                who: j,
+                                source: j,
+                                confidence: 100,
+                                at: self.clock.now,
+                            },
+                            self.clock.now,
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+#[test]
+fn information_alone_changes_no_inventory() {
+    let mut a = World::playable(7, true);
+    let mut b = a.clone();
+    a.shortage("public");
+    b.shortage("false");
+    assert_eq!(a.stock, b.stock);
+    for (p, q) in a.people.iter().zip(&b.people) {
+        assert_eq!(p.inventory, q.inventory);
+    }
+    assert_eq!(a.scarcity.unwrap().minds[2].clues.len(), 10);
+    let j = b.scarcity.unwrap().minds[2].clues[0].who;
+    assert_eq!(b.people[j].inventory[0], 0);
+}
+impl World {
+    pub fn food_report(&self, i: Id) -> String {
+        let Some(s) = &self.scarcity else {
+            return String::new();
+        };
+        let m = &s.minds[i];
+        let mut line = format!(
+            "Carrying {} loaves · {} refusals since last meal",
+            self.people[i].inventory[0], m.failures
+        );
+        if let Some(t) = m.since {
+            line += &format!("\nSeeking food for {} min", self.clock.now - t);
+        }
+        let leads = m
+            .clues
+            .iter()
+            .filter(|x| x.strength(self.clock.now) >= 20)
+            .collect::<Vec<_>>();
+        line += &format!("\nFood leads ({})", leads.len());
+        for c in leads.iter().take(3) {
+            line += &format!(
+                "\n{} · {} · {} min ago",
+                self.people[c.who].name,
+                if c.source == c.who {
+                    "seen".into()
+                } else {
+                    format!("via {}", self.people[c.source].name)
+                },
+                self.clock.now - c.at
+            );
+        }
+        line
+    }
 }

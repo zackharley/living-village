@@ -161,15 +161,25 @@ impl Field {
                 assert!(w.damage(Some(0), 1, 100));
             }
             w
-        } else if matches!(case, "control" | "free") {
-            World::playable(seed, case == "control")
+        } else if matches!(
+            case,
+            "control" | "free" | "public" | "hidden" | "false" | "quiet" | "few" | "none"
+        ) {
+            World::playable(seed, case != "free")
         } else {
             let mut w = start(seed, case);
             w.enable_field();
             w
         };
         w.advance(0);
-        w.begin_survival("ordinary");
+        if matches!(
+            case,
+            "public" | "hidden" | "false" | "quiet" | "few" | "none"
+        ) {
+            w.shortage(case)
+        } else {
+            w.begin_survival("ordinary")
+        };
         Self {
             w,
             frame: 0,
@@ -291,7 +301,8 @@ impl Field {
                     a.destination.is_some(),
                     w.intents.get(&i),
                     a.hunger,
-                    a.fatigue
+                    a.fatigue,
+                    w.food_report(i)
                 ])
             })
             .collect();
@@ -309,6 +320,15 @@ pub fn run(seed: u64, case: &str) {
             Ok((0, _, _, _, verb, id @ (7 | 44 | 48))) if verb == "restart" => {
                 game = Field::new(id as u64, "control");
                 String::new()
+            }
+            Ok((0, _, _, _, verb, 7))
+                if matches!(
+                    verb.as_str(),
+                    "public" | "hidden" | "false" | "quiet" | "few" | "none"
+                ) =>
+            {
+                game = Field::new(7, &verb);
+                "The bread stall is empty. Open F3 to inspect food beliefs.".into()
             }
             Ok((0, _, _, _, verb, 44)) if verb == "restart-witness" => {
                 game = Field::new(44, "audit-witness");

@@ -12,7 +12,8 @@ import os
 os.chdir(root)
 out = Path("observatory")
 version = (out / "milestone").read_text().strip()
-results = Path("results") / version
+results = Path("results/m32")
+current = Path("results") / version
 results.mkdir(exist_ok=True)
 
 
@@ -79,12 +80,12 @@ purchases = run(sys.executable, "-B", "observatory/purchases.py")
 if hashlib.sha256(routines + people + purchases).hexdigest() != (out / "routines.sha256").read_text().strip():
     sys.exit("Review the routine outliers, purchases and personal records before updating routines.sha256")
 derived = {results / "routines.json": routines, results / "people.csv": people,
-           results / "purchases.json": purchases, results / "field.json": field, results / "timing.json": timing, results / "interaction.json": visit, results / "audit.json": audit, results / "runs.csv": runs,
+           current / "purchases.json": purchases, current / "field.json": field, results / "timing.json": timing, results / "interaction.json": visit, results / "audit.json": audit, results / "runs.csv": runs,
            results / "resources.csv": ("\n".join(csv_rows)+"\n").encode(),
            results / "evidence.json": json.dumps(cases, separators=(",", ":")).encode()}
 
 editions = []
-for n in range(27,int(version[1:])+1):
+for n in range(27,33):
     folder=Path(f"results/m{n}")
     def content(key):
         path=folder/key
@@ -105,6 +106,12 @@ paired = list(map(json.loads,crisis.splitlines()))
 assert [k for k,_ in paired]==list(range(1000)) and all(len(row)==4 for _,row in paired)
 derived[results/"crisis.jsonl"]=crisis
 derived[results/"william.jsonl"]=follow
+shortage=run("cargo","run","--release","--locked","--example","shortage")
+dispute=run("cargo","run","--release","--locked","--example","dispute")
+if hashlib.sha256(shortage+dispute).hexdigest() != (out / "shortage.sha256").read_text().strip():
+    sys.exit("Review M39 shortage counts and the village 7 encounters")
+derived[current/"shortage.csv"]=shortage
+derived[current/"dispute.txt"]=dispute
 summary = []
 for case, title in [("trust", "Normal market"), ("buffer", "Bread reserve"), ("murder", "Witnessed murder")]:
     group = [int(r["ever_activity"]) for r in rows if r["case"] == case and r["hour"] == "720"]
@@ -135,7 +142,11 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
-## Would William steal a loaf?
+## Why did Thomas try to steal from William?
+
+[Explore nine supplies and information conditions](https://zackharley.github.io/living-village/#shortage) · [Read the M39 study](../docs/shortage.md) · [All 900 runs](../results/m39/shortage.csv) · [Village 7](../results/m39/dispute.txt)
+
+## M32 · Would William steal a loaf?
 
 [Explore five food shortages and controls](https://zackharley.github.io/living-village/#famine) · [Read the findings](../docs/famine.md) · [Download the data](../{results}/famine.csv)
 
@@ -151,7 +162,7 @@ report = f"""# Village Observatory · {version.upper()}
 
 ## M27 baseline
 
-[Explore the 200 villages](https://zackharley.github.io/living-village/#routines) · [Read the review](../docs/routines.md) · [Individual records](../{results}/people.csv) · [Examples](../{results}/routines.json) · [Purchases](../{results}/purchases.json)
+[Explore the 200 villages](https://zackharley.github.io/living-village/#routines) · [Read the review](../docs/routines.md) · [Individual records](../{results}/people.csv) · [Examples](../{results}/routines.json) · [Purchases](../{current}/purchases.json)
 
 All 229 villagers with a meal gap of at least two days were carpenters. In village 53, Agnes finally earned two coins but kept trying to work. Her stress prevented her from choosing a meal for hours even though she could afford bread.
 
@@ -159,7 +170,7 @@ All 229 villagers with a meal gap of at least two days were carpenters. In villa
 
 In village 48 we bought one of eight loaves at 10:02. Margaret had 489 coins the next morning, but the stall was empty. When we waited instead, Margaret bought the last loaf and ate. In village 7 the stall had 498 loaves. Buying one changed nobody’s routine in our day-long comparison.
 
-[Current play guide](../docs/observer.md) · [Input replay](../{results}/field.json). Walk out of the workshop, turn toward the striped awning and buy bread. The studies below preserve the earlier village rules.
+[Current play guide](../docs/observer.md) · [Input replay](../{current}/field.json). Walk out of the workshop, turn toward the striped awning and buy bread. The studies below preserve the earlier village rules.
 
 ## Does speeding up the clock change the village?
 
@@ -211,7 +222,7 @@ files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | set(de
 for p in files:
     report += f"- [{p.parent.name} · {p.name}](../{p})\n"
 art = "<svg " + book.decode().split("<svg ",1)[1].split("</svg>",1)[0] + "</svg>"
-payload = dict(famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+payload = dict(shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

@@ -1001,6 +1001,13 @@ impl World {
         let produced = self.stock[job] + amount as i64;
         let sold = (produced - limit).max(1);
         self.stock[job] = produced - sold;
+        if job == 0 {
+            if let Some(s) = &self.scarcity {
+                if s.mode != "ordinary" {
+                    self.stock[0] = (produced - amount as i64) + i64::from(s.mode == "ration");
+                }
+            }
+        }
         self.export_income += sold;
         self.treasury += sold;
         let repayment = p.debt.min(1);
