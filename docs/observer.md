@@ -1,5 +1,6 @@
-# Village Observer • M32
+# Village Observer • M62
 
+M62 adds an [offline earnings study](../Observatory.html) under M62 wages. The Observer keeps M61 gameplay and the same save slot.
 Unzip the download and open **Village Observer.app**. Keep the app intact. It includes Godot and the Rust simulation for Apple Silicon and Intel Macs running macOS 11 or later. It runs offline. This development build is ad hoc signed without Apple notarization. If blocked, use System Settings → Privacy & Security → Open Anyway only if you trust the source.
 
 ## Walk the village

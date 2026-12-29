@@ -49,3 +49,5 @@ M39 preserves the M32 study files and adds a combined M33–M39 experiment. Comp
 M40 keeps the M39 shortage and dispute examples as controls. Review the totals from examples/justice.rs and the seed 7 event links in docs/justice.md before changing justice.sha256, computed over justice.csv followed by witnesses.txt.
 
 M50 combines M41–M50. Review examples/society.rs and examples/lean_year.rs against docs/society.md. The digest in society.sha256 covers their raw stdout concatenated in that order. The builder extracts households and the workshop trace. M40 controls remain in results/m40.
+
+M62 follows earnings before the player arrives. See docs/earnings.md for the full replay commands. The two CSVs are snapshots. The builder checks all wallet identities and both cumulative horizons. Future gameplay changes should preserve these snapshots and record comparisons in a new folder.

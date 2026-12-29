@@ -191,3 +191,7 @@ Play the Living village, Aftermath, Failed harvest or Matilda from Escape. Use E
 ## M61 · Local delegation
 
 Reproduce the four missed burials from M60. Test local refusals, parallel volunteers, interrupted burial and mid-duty replay. [Results](delegation.md). Investigate how people should hear that help is already on the way and how to handle a carrier who dies en route.
+
+## M62 · Opening accounts
+
+[Track the first failed shift and repeat the wallet experiment for a year](earnings.md). Next isolate the duration of plane use and access to substitute work. Retain the ordinary opening as a control.

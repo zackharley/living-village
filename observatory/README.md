@@ -1,6 +1,12 @@
-# Village Observatory · M61
+# Village Observatory · M62
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Why did Matilda run out of money?
+
+Matilda came to the workshop with 30 coins in savings. She and twelve other carpenters had one plane between them. By day 30 her savings were gone.
+
+[Follow the money](https://zackharley.github.io/living-village/#earnings) · [Methods](../docs/earnings.md) · [Opening accounts](../results/m62/earnings.csv) · [One year later](../results/m62/wallets.csv)
 
 ## Who helped William when John refused?
 
@@ -127,13 +133,14 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [M32 • William’s day after the workshop killing](../docs/crisis.md)
 - [Who will help William?](../docs/delegation.md)
 - [M0 review and decision record](../docs/design.md)
+- [M62 · Where did Matilda’s savings go?](../docs/earnings.md)
 - [Would William steal a loaf?](../docs/famine.md)
 - [M19 • What changed for Peter, Hugh and Edith?](../docs/investigation.md)
 - [Who spoke up for William?](../docs/justice.md)
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M32](../docs/observer.md)
+- [Village Observer • M62](../docs/observer.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
 - [Who ate the last loaf?](../docs/player-actions.md)
@@ -298,3 +305,5 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m61 · all-encounters.csv](../results/m61/all-encounters.csv)
 - [m61 · delegation.csv](../results/m61/delegation.csv)
 - [m61 · encounters.csv](../results/m61/encounters.csv)
+- [m62 · earnings.csv](../results/m62/earnings.csv)
+- [m62 · wallets.csv](../results/m62/wallets.csv)

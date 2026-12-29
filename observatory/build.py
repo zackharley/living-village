@@ -14,7 +14,7 @@ out = Path("observatory")
 version = (out / "milestone").read_text().strip()
 results = Path("results/m32")
 current = Path("results/m60")
-latest = Path("results") / version
+latest = Path("results/m61")
 results.mkdir(exist_ok=True)
 
 
@@ -211,6 +211,12 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
+## Why did Matilda run out of money?
+
+Matilda came to the workshop with 30 coins in savings. She and twelve other carpenters had one plane between them. By day 30 her savings were gone.
+
+[Follow the money](https://zackharley.github.io/living-village/#earnings) · [Methods](../docs/earnings.md) · [Opening accounts](../results/m62/earnings.csv) · [One year later](../results/m62/wallets.csv)
+
 ## Who helped William when John refused?
 
 John asked Margaret at the market. William found Peter. Margaret arrived first, and Peter found the workshop empty.
@@ -311,7 +317,16 @@ files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | set(de
 for p in files:
     report += f"- [{p.parent.name} · {p.name}](../{p})\n"
 art = "<svg " + book.decode().split("<svg ",1)[1].split("</svg>",1)[0] + "</svg>"
-payload = dict(delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+accounts = list(csv.DictReader(Path("results/m62/earnings.csv").read_text().splitlines()))
+wallets = list(csv.DictReader(Path("results/m62/wallets.csv").read_text().splitlines()))
+assert len(accounts)==4900 and len(wallets)==60
+for row in accounts:
+    assert int(row["opening"]) == int(row["prestage"])
+    assert int(row["opening"]) == sum(int(row[k]) for k in ("start","wages_after_debt","commission_received","market_pay","net_credit")) - sum(int(row[k]) for k in ("bread_cost","tool_cost","commission_paid"))
+for arm, gap_totals in zip(("normal","within","equal"), ((1070,4805),(1014,4213),(0,14))):
+    for day,total in zip(("90","365"),gap_totals):
+        assert sum(int(r["gaps"]) for r in wallets if r["arm"]==arm and r["day"]==day)==total
+payload = dict(wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

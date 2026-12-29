@@ -2,6 +2,10 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M62 — Where did Matilda’s savings go?
+
+Follow any of 582 carpenters through the opening months in the Observatory. Compare a year of bread affordability in ten villages with three distributions of starting wealth. The Mac Observer retains M61 gameplay and saves. The universal build is ad hoc signed and unnotarized.
+
 ## M61 — Who will help William?
 
 Witnesses can ask nearby villagers to collect a body. People can decline or agree, and a later request can reach someone else. Carriers can return to check the chapel and conduct a burial if no service is underway.

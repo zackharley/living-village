@@ -11,8 +11,14 @@ with sync_playwright() as p:
     page.set_content(Path("Observatory.html").read_text(), timeout=60000)
     for width in [1280, 375]:
         page.set_viewport_size({"width": width, "height": 850})
-        for i in range(16):
+        for i in range(17):
             page.locator("nav button").nth(i).click()
+            if i == 16:
+                assert "Agnes 30" in page.inner_text("#out62")
+                page.select_option("#v62","0")
+                assert "Thomas" in page.inner_text("#out62")
+                page.select_option("#trial62","69")
+                assert "14" in page.inner_text("#year62")
             if i == 15:
                 assert "declined collection" in page.inner_text("#out61")
                 page.select_option("#seed61","25")
