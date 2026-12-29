@@ -200,7 +200,14 @@ impl World {
             .copied()
             .find(|c| local(c) && !refusals.iter().any(|x| x.0 == c.who))
         else {
-            return false;
+            let Some(c) = clues
+                .iter()
+                .copied()
+                .find(|c| local(c) && refusals.iter().any(|x| x.0 == c.who))
+            else {
+                return false;
+            };
+            return self.risk_food(i, c);
         };
         let j = c.who;
         let got = self.share(j, i);
@@ -278,4 +285,79 @@ fn meals_cancel_pending_damage() {
     w.people[2].hunger = 0;
     w.fast(2);
     assert_eq!(w.scarcity.unwrap().minds[2].damage_due, None);
+}
+impl World {
+    fn take_food(&mut self, i: Id, j: Id, kind: &str) -> bool {
+        if i == j
+            || i == 0
+            || j == 0
+            || !self.local(i, j)
+            || self.people[j].inventory[0] == 0
+            || self.people[i].inventory[0] != 0
+        {
+            return false;
+        }
+        self.people[j].inventory[0] -= 1;
+        self.people[i].inventory[0] += 1;
+        self.record(i, Some(j), kind, &[]);
+        true
+    }
+    fn risk_food(&mut self, i: Id, c: LoafLead) -> bool {
+        let t = self.clock.now;
+        let j = c.who;
+        let p = &self.people[i];
+        let m = &self.scarcity.as_ref().unwrap().minds[i];
+        let Some(start) = m.since else { return false };
+        let bond = p
+            .ties
+            .iter()
+            .find(|x| x.other == j)
+            .map_or(0, |x| (x.affection + x.trust) / 4);
+        let crowd = (1..self.people.len())
+            .filter(|&k| k != i && k != j && self.local(i, k) && self.people[k].activity != "sleep")
+            .take(5)
+            .count() as i32;
+        let pressure = p.hunger - 100
+            + ((t - start) / 40).min(45) as i32
+            + m.failures.min(6) as i32 * 5
+            + p.traits[7] / 3
+            + c.strength(t) / 3;
+        let cost = 35 + p.traits[0] / 2 + p.traits[2] / 3 + bond + crowd * 6;
+        if pressure <= cost {
+            return false;
+        }
+        let m = &mut self.scarcity.as_mut().unwrap().minds[i];
+        m.retry = t + 180;
+        m.clues.retain(|x| x.who != j);
+        let spotted = draw(self.seed, t, i, 887) % 100 < (25 + crowd * 12) as u64;
+        let got = !spotted && self.take_food(i, j, "bread theft");
+        if spotted {
+            self.people[j].tie(i).trust = 0;
+            self.people[j].tie(i).resentment = 100;
+        }
+        if !got {
+            self.record(i, Some(j), "failed theft", &[]);
+        }
+        let note = format!(
+            "{} {}",
+            if got {
+                "Stole bread from"
+            } else {
+                "Failed to steal from"
+            },
+            self.people[j].name
+        );
+        self.intents.entry(i).or_default().social = note;
+        self.schedule_task(i, "trying to steal bread", 12);
+        true
+    }
+}
+#[test]
+fn transfer_rechecks_the_bag() {
+    let mut w = World::playable(7, true);
+    w.people[1].inventory[0] = 1;
+    w.people[2].inventory[0] = 0;
+    assert!(w.take_food(2, 1, "bread theft"));
+    assert!(!w.take_food(2, 1, "bread theft"));
+    assert_eq!(w.people[2].inventory[0], 1);
 }
