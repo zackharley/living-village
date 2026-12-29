@@ -4,7 +4,7 @@
 
 **Decision after [M62](docs/earnings.md)** · Develop and validate one village first. Keep the existing outside buyers and resource assumptions as a reproducible control. Vary what can enter and leave the village in experiments. Move to an abstract external market only after the [readiness review](#readiness-review). Multiple simulated settlements come later.
 
-**Next proposed batch** · [Batch 1.1 — Household earnings, wage offers and recovery expectations](EMPLOYMENT.md). Focus on bread and its existing supply chain. Defer other products and independent businesses until we review household access, wages and the bread accounts and agree to expand.
+**Experimental batch** · [Results and unresolved failures](docs/bread.md) · [Batch 1.1 — Household earnings, wage offers and recovery expectations](EMPLOYMENT.md). Focus on bread and its existing supply chain. Defer other products and independent businesses until we review household access, wages and the bread accounts and agree to expand.
 
 [Village research](#eight-questions-for-one-village) · [Experiments](#experiment-matrix) · [World architecture](#how-the-world-could-scale) · [Sequence](#development-sequence) · [Earlier roadmap](ROADMAP.md)
 

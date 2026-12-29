@@ -134,7 +134,9 @@ impl World {
                 self.permission(i);
             }
         }
-        self.home_store(i);
+        if self.living_book().is_none_or(|b| b.sharing) {
+            self.home_store(i);
+        }
 
         self.agreements(i);
 
@@ -442,8 +444,9 @@ impl World {
 
 impl World {
     fn cart(&mut self) {
+        let interval = self.living_book().map_or(180, |b| b.cart_interval);
         let s = self.society.as_mut().unwrap();
-        if s.last_cart + 180 > self.clock.now {
+        if s.last_cart + interval > self.clock.now {
             return;
         }
         s.last_cart = self.clock.now;
@@ -547,7 +550,8 @@ impl World {
                 self.record(i, Some(v), "burial", &[]);
             }
         }
-        if site == 0
+        if self.living_book().is_none_or(|b| !b.careers)
+            && site == 0
             && matches!(self.people[i].job, 5 | 6 | 10 | 11)
             && self.people[i].traits[6] >= 45
         {

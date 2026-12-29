@@ -1,0 +1,130 @@
+seed,case,minute,worker,name,action,old,new,mentor,stay,train,bridge,coins,stock,wood,delivered,loaves,foresters
+4,undiscounted,3162,11,Rose 11,changed,forester,smith,Peter 27,10,11,0,615,498,481,62,504,6
+4,undiscounted,3196,38,Hugh 38,changed,forester,smith,Matilda 35,12,13,0,613,497,480,62,518,5
+4,undiscounted,3216,49,Hugh 49,changed,forester,farmer,John 17,10,13,0,619,498,479,62,532,4
+4,undiscounted,3326,25,John 25,changed,forester,farmer,John 17,10,11,0,596,499,466,70,560,3
+4,undiscounted,3337,46,John 46,changed,baker,farmer,John 17,8,11,0,598,498,466,70,560,3
+4,undiscounted,3353,34,Rose 34,changed,forester,smith,Matilda 35,10,11,0,652,495,466,70,560,2
+4,undiscounted,3379,18,John 18,changed,forester,miller,Agnes 21,11,14,1,625,494,466,70,560,1
+4,undiscounted,3412,10,John 10,changed,forester,carpenter,Thomas,11,13,1,611,491,464,72,560,0
+4,undiscounted,3424,37,Agnes 37,changed,baker,carpenter,Thomas,7,13,1,574,491,464,72,560,0
+4,undiscounted,5962,33,Agnes 33,changed,baker,miller,Agnes 41,6,9,0,588,493,353,86,756,0
+4,undiscounted,5964,12,John 12,changed,baker,miller,Agnes 41,4,9,0,643,493,353,86,756,0
+4,undiscounted,7424,48,Peter 48,changed,baker,carpenter,Matilda 20,6,9,0,593,493,276,96,896,0
+4,undiscounted,14374,37,Agnes 37,changed,carpenter,baker,Edith 30,4,6,0,646,488,0,126,1484,0
+4,undiscounted,17663,4,John 4,changed,baker,farmer,John 46,6,7,0,607,451,0,126,1764,0
+4,undiscounted,17723,30,Edith 30,changed,baker,miller,Agnes 41,6,9,0,637,451,0,126,1764,0
+4,undiscounted,24699,37,Agnes 37,changed,baker,miller,Agnes 33,0,9,0,639,5,0,126,1764,0
+4,undiscounted,24720,43,Hugh 43,last_loaf,fisher,fisher,,,,,959,0,0,126,1764,0
+4,combined,3356,11,Rose 11,changed,forester,miller,Agnes 41,8,9,0,614,495,466,70,560,6
+4,combined,3424,37,Agnes 37,changed,baker,smith,John 15,7,9,1,574,491,464,72,560,6
+4,combined,5919,48,Peter 48,changed,baker,forester,John 10,2,3,0,586,489,492,87,770,7
+4,combined,5939,12,John 12,changed,baker,forester,John 25,2,4,0,644,487,490,87,770,8
+4,combined,32136,32,Rose 32,changed,miller,farmer,John 17,4,8,0,850,498,461,296,3696,8
+4,combined,37603,46,John 46,changed,baker,forester,John 25,2,3,0,704,488,483,332,4200,9
+53,combined,3220,49,Hugh 49,changed,baker,miller,Peter 21,6,8,0,614,498,500,58,448,3
+53,combined,3339,41,Alan 41,changed,carpenter,forester,Rose 18,2,7,0,1,495,494,64,462,4
+53,combined,3367,13,Agnes 13,changed,carpenter,miller,John 43,2,9,0,0,493,494,64,462,4
+53,combined,3374,8,Matilda 8,changed,carpenter,miller,Peter 21,0,7,0,0,490,494,64,462,4
+53,combined,3412,30,Agnes 30,changed,carpenter,forester,Rose 15,0,11,0,0,484,494,64,462,5
+53,combined,3421,26,Rose 26,changed,carpenter,farmer,John 10,0,9,0,1,482,494,64,462,5
+53,combined,3436,38,Hugh 38,changed,carpenter,farmer,John 10,0,9,0,0,481,493,65,462,5
+53,combined,4084,23,Peter 23,changed,carpenter,forester,Rose 15,1,7,1,0,445,496,65,462,6
+53,combined,4793,6,John 6,changed,carpenter,forester,Rose 15,0,6,0,1,496,487,76,630,7
+53,combined,7331,28,John 28,changed,baker,forester,John 27,2,3,0,587,488,493,91,826,8
+53,combined,14808,23,Peter 23,changed,forester,farmer,Hugh 38,8,9,0,20,500,469,146,1610,7
+53,combined,37955,28,John 28,changed,forester,miller,Agnes 13,9,10,1,649,496,467,321,4050,6
+53,gift,41,8,Matilda 8,invested,carpenter,carpenter,,,,,7,498,488,10,0,3
+53,gift,3207,38,Hugh 38,changed,carpenter,miller,Peter 21,0,8,0,1,500,500,58,448,3
+53,gift,3220,49,Hugh 49,changed,baker,miller,Peter 21,6,8,0,614,498,500,58,448,3
+53,gift,3339,41,Alan 41,changed,carpenter,forester,Rose 18,2,7,0,1,495,495,64,462,4
+53,gift,3361,23,Peter 23,changed,carpenter,farmer,Agnes 20,1,7,1,0,491,495,64,462,4
+53,gift,3367,13,Agnes 13,changed,carpenter,miller,John 43,2,9,0,0,490,495,64,462,4
+53,gift,3381,6,John 6,changed,carpenter,farmer,Alan 11,0,7,0,0,487,495,64,462,4
+53,gift,3412,30,Agnes 30,changed,carpenter,forester,Rose 15,0,11,0,0,482,495,64,462,5
+53,gift,3421,26,Rose 26,changed,carpenter,farmer,John 10,0,9,0,1,480,495,64,462,5
+53,gift,10565,28,John 28,changed,baker,miller,Agnes 13,7,9,1,597,496,470,119,1218,5
+2,poor_original,3192,12,John 12,changed,forester,miller,,,,,606,487,437,99,1036,4
+2,poor_original,3208,14,Edith 14,changed,forester,farmer,,,,,609,497,437,99,1050,3
+2,poor_original,3227,6,Hugh 6,changed,forester,miller,,,,,615,496,426,108,1064,2
+2,poor_original,3235,20,Alan 20,changed,forester,miller,,,,,554,500,426,108,1078,1
+2,poor_original,3240,45,John 45,changed,forester,miller,,,,,580,500,426,108,1078,0
+2,poor_original,11770,31,Hugh 31,changed,brewer,forester,,,,,741,499,0,270,3514,1
+2,poor_original,14657,8,Peter 8,changed,weaver,forester,,,,,677,381,0,270,3780,2
+2,poor_original,17561,15,Rose 15,changed,brewer,forester,,,,,777,383,3,287,4004,3
+2,poor_original,18909,31,Hugh 31,changed,forester,carpenter,,,,,795,499,0,307,4298,2
+2,poor_original,19028,8,Peter 8,changed,forester,baker,,,,,707,469,0,307,4298,1
+2,poor_original,19106,15,Rose 15,changed,forester,baker,,,,,783,457,0,307,4298,0
+2,poor_original,20469,11,Rose 11,changed,brewer,forester,,,,,797,371,0,307,4298,1
+2,poor_original,21613,30,John 30,changed,carpenter,baker,,,,,110,299,0,307,4298,1
+2,poor_original,23536,28,Peter 28,changed,shepherd,forester,,,,,803,189,0,310,4339,2
+2,poor_original,24670,28,Peter 28,changed,forester,miller,,,,,806,183,0,314,4393,1
+2,poor_original,24769,11,Rose 11,changed,forester,carpenter,,,,,829,157,0,314,4393,0
+2,poor_original,26426,24,John 24,changed,brewer,forester,,,,,770,39,0,314,4393,1
+2,poor_original,27532,35,Alan 35,last_loaf,baker,baker,,,,,702,0,0,314,4393,1
+2,poor_original,36148,43,John 43,delivery,carpenter,carpenter,,,,,202,0,0,318,4393,1
+2,poor_original,36148,30,John 30,baked,baker,baker,,,,,107,12,0,318,4406,1
+2,poor_original,36148,32,Edith 32,baked,baker,baker,,,,,747,25,0,318,4420,1
+2,poor_original,36153,4,Agnes 4,baked,baker,baker,,,,,737,37,0,318,4434,1
+2,poor_original,36153,35,Alan 35,baked,baker,baker,,,,,699,50,0,318,4448,1
+2,poor_original,36174,11,Rose 11,changed,carpenter,forester,,,,,867,40,0,318,4448,2
+2,poor_original,36189,2,William,changed,carpenter,smith,,,,,89,35,0,318,4448,2
+2,poor_original,36233,43,John 43,changed,carpenter,baker,,,,,199,10,0,318,4448,2
+2,poor_original,36246,31,Hugh 31,changed,carpenter,baker,,,,,825,3,0,318,4448,2
+2,poor_original,36262,34,Rose 34,last_loaf,miller,miller,,,,,941,0,0,318,4448,2
+2,poor_original,36305,42,Edith 42,changed,carpenter,baker,,,,,76,0,0,318,4448,2
+2,poor_original,36538,24,John 24,changed,forester,baker,,,,,844,0,0,318,4448,1
+2,poor_original,37207,41,Rose 41,delivery,shepherd,shepherd,,,,,915,0,0,320,4448,1
+2,poor_original,37211,35,Alan 35,baked,baker,baker,,,,,698,13,0,320,4462,1
+2,poor_original,37213,17,Agnes 17,baked,baker,baker,,,,,730,23,0,320,4476,1
+2,poor_original,37239,5,Agnes 5,last_loaf,smith,smith,,,,,911,0,3,320,4476,1
+2,poor_original,37387,39,Matilda 39,delivery,reeve,reeve,,,,,1018,0,0,324,4476,1
+2,poor_original,37394,15,Rose 15,baked,baker,baker,,,,,775,12,0,324,4489,1
+2,poor_original,37395,43,John 43,baked,baker,baker,,,,,200,24,0,324,4502,1
+2,poor_original,37395,32,Edith 32,baked,baker,baker,,,,,740,37,0,324,4516,1
+2,poor_original,37398,31,Hugh 31,baked,baker,baker,,,,,819,48,0,324,4529,1
+2,poor_original,38559,19,Agnes 19,last_loaf,farmer,farmer,,,,,1935,0,0,328,4581,1
+2,poor_original,40026,31,Hugh 31,last_loaf,baker,baker,,,,,810,0,0,337,4702,1
+2,hold,3192,12,John 12,changed,forester,miller,,,,,606,487,437,99,1036,4
+2,hold,3208,14,Edith 14,changed,forester,farmer,,,,,609,497,437,99,1050,3
+2,hold,3227,6,Hugh 6,changed,forester,miller,,,,,615,496,426,108,1064,2
+2,hold,3235,20,Alan 20,changed,forester,miller,,,,,554,500,426,108,1078,1
+2,hold,3240,45,John 45,changed,forester,miller,,,,,580,500,426,108,1078,0
+2,hold,11770,31,Hugh 31,changed,brewer,forester,,,,,741,499,0,270,3514,1
+2,hold,14657,8,Peter 8,changed,weaver,forester,,,,,677,381,0,270,3780,2
+2,hold,17561,15,Rose 15,changed,brewer,forester,,,,,777,383,3,287,4004,3
+2,hold,18909,31,Hugh 31,changed,forester,carpenter,,,,,795,499,0,307,4298,2
+2,hold,19028,8,Peter 8,changed,forester,baker,,,,,707,469,0,307,4298,1
+2,hold,19106,15,Rose 15,changed,forester,baker,,,,,783,457,0,307,4298,0
+2,hold,20469,11,Rose 11,changed,brewer,forester,,,,,797,371,0,307,4298,1
+2,hold,21613,30,John 30,changed,carpenter,baker,,,,,110,299,0,307,4298,1
+2,hold,23536,28,Peter 28,changed,shepherd,forester,,,,,803,189,0,310,4339,2
+2,hold,24670,28,Peter 28,changed,forester,miller,,,,,806,183,0,314,4393,1
+2,hold,24769,11,Rose 11,changed,forester,carpenter,,,,,829,157,0,314,4393,0
+2,hold,26426,24,John 24,changed,brewer,forester,,,,,770,39,0,314,4393,1
+2,hold,27532,35,Alan 35,last_loaf,baker,baker,,,,,702,0,0,314,4393,1
+2,hold,36148,43,John 43,delivery,carpenter,carpenter,,,,,202,0,0,318,4393,1
+2,hold,36148,30,John 30,baked,baker,baker,,,,,107,12,0,318,4406,1
+2,hold,36148,32,Edith 32,baked,baker,baker,,,,,747,25,0,318,4420,1
+2,hold,36153,4,Agnes 4,baked,baker,baker,,,,,737,37,0,318,4434,1
+2,hold,36153,35,Alan 35,baked,baker,baker,,,,,699,50,0,318,4448,1
+2,hold,36262,34,Rose 34,last_loaf,miller,miller,,,,,941,0,0,318,4448,1
+2,hold,36538,24,John 24,changed,forester,baker,,,,,844,0,0,318,4448,0
+2,no_cart,3192,12,John 12,changed,forester,miller,,,,,606,487,437,99,1036,4
+2,no_cart,3208,14,Edith 14,changed,forester,farmer,,,,,609,497,437,99,1050,3
+2,no_cart,3227,6,Hugh 6,changed,forester,miller,,,,,615,496,426,108,1064,2
+2,no_cart,3235,20,Alan 20,changed,forester,miller,,,,,554,500,426,108,1078,1
+2,no_cart,3240,45,John 45,changed,forester,miller,,,,,580,500,426,108,1078,0
+2,no_cart,11770,31,Hugh 31,changed,brewer,forester,,,,,741,499,0,270,3514,1
+2,no_cart,14657,8,Peter 8,changed,weaver,forester,,,,,677,381,0,270,3780,2
+2,no_cart,17561,15,Rose 15,changed,brewer,forester,,,,,777,383,3,287,4004,3
+2,no_cart,18909,31,Hugh 31,changed,forester,carpenter,,,,,795,499,0,307,4298,2
+2,no_cart,19028,8,Peter 8,changed,forester,baker,,,,,707,469,0,307,4298,1
+2,no_cart,19106,15,Rose 15,changed,forester,baker,,,,,783,457,0,307,4298,0
+2,no_cart,20469,11,Rose 11,changed,brewer,forester,,,,,797,371,0,307,4298,1
+2,no_cart,21613,30,John 30,changed,carpenter,baker,,,,,110,299,0,307,4298,1
+2,no_cart,23536,28,Peter 28,changed,shepherd,forester,,,,,803,189,0,310,4339,2
+2,no_cart,24670,28,Peter 28,changed,forester,miller,,,,,806,183,0,314,4393,1
+2,no_cart,24769,11,Rose 11,changed,forester,carpenter,,,,,829,157,0,314,4393,0
+2,no_cart,26426,24,John 24,changed,brewer,forester,,,,,770,39,0,314,4393,1
+2,no_cart,27532,35,Alan 35,last_loaf,baker,baker,,,,,702,0,0,314,4393,1

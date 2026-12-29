@@ -55,3 +55,5 @@ M62 follows earnings before the player arrives. See docs/earnings.md for the ful
 M63 replays examples/boundary.rs and compares all 21 trials against results/m63/boundary.csv. See docs/boundary.md for the individual transaction stream. Preserve the snapshot when changing rules in later studies.
 
 M70 combines M64–M70. The builder compares both outputs of examples/productive.rs --trace to results/m70. See docs/productive.md before revising the release snapshot.
+
+M70.8 follows the bread supply chain. Reproduce the four examples in docs/bread.md. Review the seven departures and two Matilda paths before replacing the snapshots under results/m70.8. Keep the original M70 controls. The builder checks each CSV byte for byte.

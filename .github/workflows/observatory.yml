@@ -5,6 +5,8 @@ on:
     paths:
       - 'src/**'
       - 'examples/**'
+      - 'tests/bread.rs'
+      - 'research/employment/changes.csv'
       - 'data/**'
       - 'docs/**'
       - 'results/**'
@@ -24,6 +26,7 @@ jobs:
         with:
           persist-credentials: false
       - run: cargo test --release --locked --lib
+      - run: cargo test --release --locked --test bread
       - run: cargo test --release --locked --example investigate
       - run: cargo test --release --locked --example audit
       - run: cargo test --release --locked --example routines
@@ -62,6 +65,7 @@ jobs:
             results/m62/*.csv
             results/m63/*.csv
             results/m70/*.csv
+            results/m70.8/*.csv
       - name: Check published files
         run: |
           git diff --exit-code --stat

@@ -2,6 +2,13 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M70.8 — Bread and household earnings (M70.1–M70.8)
+
+- Press Escape for 53 · Bread wages or 7 · Scarce fuel. F3 shows earnings and work decisions. Existing scenarios keep their original rules.
+- Workers remember interruptions and earnings, weigh a local mentor’s account and consider food for dependents before training. Baker pay responds to practice, sales, stock and staffing.
+- [Follow seven foresters](https://zackharley.github.io/living-village/#bread) and compare prices, payment timing and woodland renewal. Ordinary runs sustained all 490 residents for a month. Slow regrowth still led to collapse by day 60 in the ten original villages.
+- [Study and limitations](https://github.com/zackharley/living-village/blob/m70.8/docs/bread.md) · [Downloadable evidence](https://github.com/zackharley/living-village/tree/m70.8/results/m70.8)
+
 ## M70 — The productive village (M64–M70)
 
 Press Escape and choose 53 or 9 · New trades. Commission an extra plane for a nearby carpenter and ask about its use. Ordinary villages retain the M63 rules. The Observatory follows Matilda and compares 82 runs of work, apprenticeship, shared tools, timber scarcity and pottery. Both modes share a save slot. The universal Mac development build is ad hoc signed and unnotarized.

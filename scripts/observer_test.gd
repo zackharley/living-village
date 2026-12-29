@@ -83,5 +83,8 @@ func exercise():
         assert(s.world.seed==seed and s.world.news.contains("Workshop"))
         s.exchange([0,0,0,false,"talk",1])
         assert(s.world.message.contains("workshop plane"))
+    for scene in ["wages","fuel"]:
+        s.start_village("53" if scene=="wages" else "7",scene)
+        assert(s.world.cast[8][10].contains("primary shifts"))
     print("Observer checks passed")
     quit()

@@ -1,3 +1,5 @@
+mod livelihood;
+pub use livelihood::*;
 mod production;
 pub use production::*;
 mod boundary;
@@ -658,6 +660,7 @@ impl World {
         let Some(i) = self.clock.pop() else {
             return false;
         };
+        self.collect_pay(i);
         self.finish_plane(i);
         self.steps += 1;
         let t = self.clock.now;
@@ -1001,14 +1004,24 @@ impl World {
         }
     }
     pub fn price(&self, g: Id) -> i64 {
-        if self.stock[g] < self.people.len() as i64 {
-            3
+        let premium = if g == 0 {
+            self.living_book().map_or(0, |b| b.premium.max(0))
         } else {
-            1
-        }
+            0
+        };
+        premium
+            + if self.stock[g] < self.people.len() as i64 {
+                3
+            } else {
+                1
+            }
     }
     pub fn buy(&mut self, i: Id, g: Id) -> bool {
         let price = self.price(g);
+        let p = &self.people[i];
+        if g == 0 && p.health > 0 && p.site == 0 && p.destination.is_none() {
+            self.market_visit(price, p.coins, self.stock[0]);
+        }
         let p = &mut self.people[i];
         if p.health == 0
             || p.site != 0
@@ -1080,7 +1093,22 @@ impl World {
             }
             self.plane.shifts += 1;
         }
+        let before = self.people[i].coins;
+        let wage = if job == 0 && self.living_book().is_some_and(|b| b.bakery) {
+            let Some(rate) = self.bread_bid(i) else {
+                return self.alternative(i);
+            };
+            rate
+        } else {
+            2
+        };
         if !self.inputs(job) {
+            if self.living_book().is_some_and(|b| b.careers) {
+                if job == 0 {
+                    self.book_mut().unwrap().inputs_missing += 1;
+                }
+                return self.alternative(i);
+            }
             return false;
         }
         let p = &mut self.people[i];
@@ -1104,7 +1132,6 @@ impl World {
                         .is_some_and(|s| s.debts[i].is_some_and(|d| d.tool && !d.overdue)),
             );
         let amount = self.practice(i, job, amount);
-        let p = &mut self.people[i];
         self.output[job] += amount;
         // Outside merchants buy one unit per shift and any overflow at one coin.
         let produced = self.stock[job] + amount as i64;
@@ -1114,6 +1141,11 @@ impl World {
             b.sell(job, self.clock.now, offer.min(amount as i64))
         });
         self.stock[job] = produced - sold;
+        if job == 0 {
+            if let Some(b) = self.book_mut() {
+                b.replenishment = (b.replenishment - (amount as i64 - sold)).max(0);
+            }
+        }
         if job == 0 {
             if let Some(s) = &self.scarcity {
                 if s.mode != "ordinary" {
@@ -1126,21 +1158,23 @@ impl World {
         }
         self.export_income += paid;
         self.treasury += paid;
-        let repayment = p.debt.min(1);
+        let p = &mut self.people[i];
+        let repayment = p.debt.min(1).min(wage - i64::from(employer.is_some()));
         p.debt -= repayment;
-        p.coins += 2 - repayment;
-        self.treasury -= 2 - repayment;
+        p.coins += wage - repayment;
+        self.treasury -= wage - repayment;
         if let Some(j) = employer {
             p.coins -= 1;
             self.people[j].coins += 1
         }
-        if repayment + i64::from(employer.is_some()) < 2
+        if repayment + i64::from(employer.is_some()) < wage
             && self.planning.market.advances.contains_key(&i)
         {
             let mut plan = self.planning.plans.remove(&i).unwrap();
             self.settle_advance(i, &mut plan);
             self.planning.plans.insert(i, plan);
         }
+        self.experience(i, Some(self.people[i].coins - before), wage);
         true
     }
     pub fn transfer(&mut self, i: Id, j: Id, theft: bool) -> bool {

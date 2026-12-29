@@ -1,6 +1,12 @@
-# Village Observatory · M70
+# Village Observatory · M70.8
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Can a family count on tomorrow’s wages?
+
+Seven foresters in village 4 heard about better paying work. Within a little over four hours, all seven had changed trades. The bakery still had fuel, so the cost of losing those workers took days to reach the bread stall.
+
+[Compare the decisions](https://zackharley.github.io/living-village/#bread) · [Methods and limits](../docs/bread.md) · [Bread accounts](../results/m70.8/bread.csv) · [Personal decisions](../results/m70.8/decisions.csv) · [116 alternatives](../results/m70.8/held.csv)
 
 ## What did Matilda do with five coins?
 
@@ -142,6 +148,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Why did Hugh go hungry in a full market?](../docs/audit.md)
 - [Acceptance gates](../docs/backlog.md)
 - [M63 · Who pays when nobody buys boards?](../docs/boundary.md)
+- [M70.1–M70.8 · When the last forester leaves](../docs/bread.md)
 - [Why did William leave?](../docs/community.md)
 - [M32 • William’s day after the workshop killing](../docs/crisis.md)
 - [Who will help William?](../docs/delegation.md)
@@ -153,7 +160,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M70](../docs/observer.md)
+- [Village Observer • M70.8](../docs/observer.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
 - [Who ate the last loaf?](../docs/player-actions.md)
@@ -324,3 +331,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m63 · boundary.csv](../results/m63/boundary.csv)
 - [m70 · matilda.csv](../results/m70/matilda.csv)
 - [m70 · production.csv](../results/m70/production.csv)
+- [m70.8 · bread.csv](../results/m70.8/bread.csv)
+- [m70.8 · decisions.csv](../results/m70.8/decisions.csv)
+- [m70.8 · held.csv](../results/m70.8/held.csv)
+- [m70.8 · households-pay.csv](../results/m70.8/households-pay.csv)

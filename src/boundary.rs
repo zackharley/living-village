@@ -25,7 +25,7 @@ impl Offer {
             filled: 0,
         }
     }
-    fn accept(&mut self, t: u64, n: i64) -> i64 {
+    pub(crate) fn accept(&mut self, t: u64, n: i64) -> i64 {
         if t < self.start || self.stop.is_some_and(|end| t >= end) || n <= 0 {
             return 0;
         }
@@ -95,7 +95,10 @@ impl World {
 impl World {
     pub fn accounts(&self) -> (i64, [i64; 12]) {
         let mut goods = self.stock;
-        let mut cash = self.treasury;
+        let mut cash = self.treasury
+            + self
+                .living_book()
+                .map_or(0, |b| b.diaries.iter().map(|d| d.due).sum());
         for p in &self.people {
             cash += p.coins;
             for (n, count) in goods.iter_mut().zip(p.inventory) {

@@ -1,6 +1,8 @@
 # Batch 1.1 · How a family earns a living
 
-**Proposed work before Batch 2.** Keep the [M70 trials](docs/productive.md) reproducible. Develop the rules below together in an experimental mode and review them in one release. This is a design and validation plan. The [single-village boundary](ECONOMY.md) remains in force.
+**M70.8 experimental release.** See [results, implemented rules and gaps](docs/bread.md). The original targets below remain a checklist for further validation. Keep Batch 2 on hold.
+
+**Original plan.** Keep the [M70 trials](docs/productive.md) reproducible. Develop the rules below together in an experimental mode and review them in one release. This is a design and validation plan. The [single-village boundary](ECONOMY.md) remains in force.
 
 A worker tries to bring home the most reliable net income the household can earn, given what the worker knows and what the family needs before the next payday. Leave enjoyment of a trade out of this calculation. Workers may take unpleasant jobs, misjudge the market or regret a decision. They have no duty to correct the village’s industrial mix.
 

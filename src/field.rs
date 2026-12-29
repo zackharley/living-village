@@ -169,6 +169,8 @@ impl Field {
             case,
             "control"
                 | "free"
+                | "wages"
+                | "fuel"
                 | "productive"
                 | "village"
                 | "winter"
@@ -195,9 +197,22 @@ impl Field {
             w.begin_survival("ordinary")
         };
         w.enable_justice();
-        if case == "productive" {
+        if matches!(case, "productive" | "wages" | "fuel") {
             w.inhabit("village");
             w.productive();
+            if case != "productive" {
+                w.boundary = Some(Box::default());
+                w.livelihoods();
+                if case == "fuel" {
+                    w.production
+                        .as_mut()
+                        .unwrap()
+                        .resources
+                        .get_mut("woodland")
+                        .unwrap()
+                        .daily = 5;
+                }
+            }
         } else if case == "village" || case == "winter" {
             w.inhabit(case);
         }
@@ -478,7 +493,10 @@ impl Field {
                         "{}\n{}\n{}",
                         w.food_report(i),
                         w.justice_report(i),
-                        w.society.as_ref().map_or("", |s| s.notes[i].as_str())
+                        w.living_book().map_or_else(|| w.society.as_ref().map_or("", |s| s.notes[i].as_str()).to_owned(), |b|{
+                        let d=&b.diaries[i];
+                        format!("{}\n{} coins earned from primary shifts. {} returns to paid work.\n{}",d.note,d.paid,d.recoveries,w.society.as_ref().unwrap().notes[i])
+                        })
                     )
                 ])
             })
@@ -546,7 +564,7 @@ pub fn run(seed: u64, case: &str) {
             Ok((0, _, _, _, verb, id @ (7 | 9 | 25 | 34 | 44 | 53 | 68 | 75)))
                 if matches!(
                     verb.as_str(),
-                    "productive" | "village" | "aftermath" | "winter"
+                    "wages" | "fuel" | "productive" | "village" | "aftermath" | "winter"
                 ) =>
             {
                 game = Field::new(id as u64, &verb);

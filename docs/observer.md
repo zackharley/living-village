@@ -1,4 +1,6 @@
-# Village Observer • M70
+# Village Observer • M70.8
+
+Press Escape for **53 · Bread wages** or **7 · Scarce fuel**. Open F3 and select Matilda (8) in village 53. Look below her food and justice information for primary earnings, returns to work and the latest apprenticeship comparison when available. Approach a carpenter at the workshop and press E to fund a plane. A purchase changes access to work. The research run with five extra coins is a separate staged comparison. [Bread study](bread.md)
 
 Press Escape and choose **53 · New trades** or **9 · New trades**. Approach a carpenter in the workshop and press E. Select the option to buy a plane for four coins and confirm. Talk to the owner to check remaining uses. Press J for the receipt. The original **53 · Matilda** keeps the M63 rules. Both modes share the existing save slot. [Research notes](productive.md)
 

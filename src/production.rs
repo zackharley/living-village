@@ -51,6 +51,8 @@ impl BenchTool {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Production {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub living: Option<Box<Livelihood>>,
     pub resources: BTreeMap<String, Resource>,
     pub recipes: BTreeMap<String, Recipe>,
     pub side: BTreeMap<String, Recipe>,
@@ -76,6 +78,7 @@ impl Production {
             a.practice[p.job] = 12;
         }
         Self {
+            living: None,
             resources,
             recipes,
             side: BTreeMap::new(),
@@ -317,21 +320,61 @@ impl World {
         }
         let old = self.people[i].job;
         // At market, ask a local experienced worker. Rank by stock actually on sale here.
-        let mentor = self.present[0]
-            .iter()
-            .copied()
-            .filter(|&j| {
-                let p = &self.people[j];
-                j != 0
-                    && j != i
-                    && p.job != old
-                    && matches!(p.job, 0 | 1 | 2 | 3 | 4 | 7)
-                    && self.local(i, j)
-                    && p.activity != "sleep"
-                    && c.workers[j].practice[p.job] >= 30
-                    && p.ties.iter().all(|t| t.other != i || t.trust >= 30)
-            })
-            .min_by_key(|&j| (self.stock[self.people[j].job], j));
+        let eligible = self.present[0].iter().copied().filter(|&j| {
+            let p = &self.people[j];
+            j != 0
+                && j != i
+                && p.job != old
+                && matches!(p.job, 0 | 1 | 2 | 3 | 4 | 7)
+                && self.local(i, j)
+                && p.activity != "sleep"
+                && c.workers[j].practice[p.job] >= 30
+                && p.ties.iter().all(|t| t.other != i || t.trust >= 30)
+        });
+        let mentor = if c.living.as_ref().is_some_and(|b| b.careers) {
+            let Some(choice) = eligible
+                .filter_map(|j| self.consider(i, j))
+                .max_by_key(|r| (r.change, std::cmp::Reverse(r.mentor)))
+            else {
+                return;
+            };
+            let j = choice.mentor;
+            let took = choice.took;
+            let name = &self.people[j].name;
+            let note = format!(
+                "{name}: {}. Stay {} vs train {} coins in two days. {}",
+                JOBS[choice.trade],
+                choice.stay,
+                choice.change,
+                if choice.urgent {
+                    "Need supper first."
+                } else if took {
+                    "Accepted."
+                } else {
+                    "Stayed."
+                }
+            );
+            let d = &mut self.book_mut().unwrap().diaries[i];
+            d.note = note;
+            if d.pending.is_none() {
+                d.pending = Some((
+                    choice.at + 2 * DAY,
+                    d.paid,
+                    if took {
+                        choice.change
+                    } else {
+                        choice.stay - choice.bridge
+                    },
+                ));
+            }
+            d.last_choice = Some(choice);
+            if took {
+                d.started = None;
+            }
+            took.then_some(j)
+        } else {
+            eligible.min_by_key(|&j| (self.stock[self.people[j].job], j))
+        };
         if let Some(j) = mentor {
             let job = self.people[j].job;
             let c = self.production.as_mut().unwrap();
@@ -352,6 +395,7 @@ impl World {
         if self.production.is_none() {
             return false;
         }
+        self.experience(i, None, 0);
         let dirty = self.needs_cleaning(self.people[i].site);
         let Some(c) = &mut self.production else {
             return false;
