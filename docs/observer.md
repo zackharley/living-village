@@ -98,3 +98,7 @@ An heir receives personal stock, coins and the plane. A reported death can lead 
 ## M47 — Who is responsible for village funds?
 
 A reeve collects one coin per week from solvent villagers met at the Hall. Service takes time. An eligible successor can fill a vacant office.
+
+## M48 — What happens at a hearing?
+
+At the Hall the reeve checks independent accounts and closes unsupported cases after a day. An order requires a later encounter with a solvent offender before coins move.

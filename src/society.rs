@@ -2,6 +2,13 @@
 use super::*;
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Society {
+    pub hearings: u64,
+    pub repaid: u64,
+    pub dismissed: u64,
+    pub resolved: VecDeque<u64>,
+    pub orders: VecDeque<(Id, Id, u64)>,
+    pub dropped: u64,
+
     pub reeve: Option<Id>,
     pub dues: Vec<u64>,
     pub fund: i64,
@@ -105,6 +112,8 @@ impl World {
         self.rebuild(i);
 
         self.office(i);
+
+        self.hearing(i);
     }
     pub fn exposure(&self, i: Id, j: Id) -> i32 {
         let Some(s) = &self.society else { return 0 };
@@ -481,6 +490,76 @@ impl World {
             s.taxes += 1;
             self.people[i].coins -= 1;
             self.record(r, Some(i), "dues collected", &[]);
+        }
+    }
+}
+
+impl World {
+    fn hearing(&mut self, i: Id) {
+        if self.people[i].site != 10 {
+            return;
+        }
+        let t = self.clock.now;
+        let s = self.society.as_ref().unwrap();
+        let Some(r) = s.reeve else { return };
+        if t < s.next_office || !self.local(r, i) || self.people[r].activity == "sleep" {
+            return;
+        }
+        if let Some(n) = s
+            .orders
+            .iter()
+            .position(|&(a, v, _)| a == i && self.people[v].health > 0 && self.people[a].coins > 1)
+        {
+            let s = self.society.as_mut().unwrap();
+            let (_, v, c) = s.orders.remove(n).unwrap();
+            self.people[i].coins -= 1;
+            self.people[v].coins += 1;
+            s.repaid += 1;
+            s.next_office = t + 30;
+            s.notes[i] = format!("I paid restitution to {}", self.people[v].name);
+            self.record(i, Some(v), "restitution", &[c]);
+            return;
+        }
+        let Some(court) = &self.justice else { return };
+        let Some(a) = court.docket.iter().find(|a| {
+            a.suspect == i
+                && i != r
+                && a.victim != r
+                && t >= a.at + 180
+                && !s.resolved.contains(&a.incident)
+        }) else {
+            return;
+        };
+        let supported = court.docket.iter().any(|b| {
+            b.incident == a.incident
+                && b.source != a.source
+                && b.victim == a.victim
+                && b.suspect == i
+        });
+        if !supported && t < a.at + DAY {
+            return;
+        }
+        let (v, c) = (a.victim, a.incident);
+        let s = self.society.as_mut().unwrap();
+        if s.resolved.len() >= 128 {
+            s.resolved.pop_front();
+            s.dropped += 1;
+        }
+        s.resolved.push_back(c);
+        s.hearings += 1;
+        s.next_office = t + 60;
+        if supported && self.people[v].health > 0 {
+            if s.orders.len() == 64 {
+                s.orders.pop_front();
+                s.dropped += 1;
+            }
+            s.orders.push_back((i, v, c));
+            s.notes[i] = "The Hall ordered me to pay one coin".into();
+            self.record(r, Some(i), "restitution ordered", &[c]);
+        } else {
+            s.dismissed += 1;
+            s.notes[i] = "The Hall closed my case".into();
+            self.record(r, Some(i), "case closed", &[c]);
         }
     }
 }
