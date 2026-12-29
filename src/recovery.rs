@@ -329,6 +329,9 @@ impl World {
                     && self.buy(i, 0)
                 {
                     self.people[i].inventory[0] -= 1;
+                    if let Some(b) = &mut self.boundary {
+                        b.meals += 1;
+                    }
                     self.people[i].hunger = 0;
                     plan.note(t, "Bought and ate bread before looking for work.");
                 }

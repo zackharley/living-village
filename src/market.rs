@@ -37,6 +37,9 @@ impl World {
                 return false;
             }
             *wear = 0;
+            if let Some(b) = &mut self.boundary {
+                b.tools_used += 1;
+            }
         }
         *wear += 1;
         true

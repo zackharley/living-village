@@ -1,3 +1,5 @@
+mod boundary;
+pub use boundary::*;
 mod community;
 mod delegation;
 use community::Care;
@@ -223,6 +225,8 @@ pub struct World {
     pub stock: [i64; 12],
     pub treasury: i64,
     pub export_income: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub boundary: Option<Box<Boundary>>,
     pub output: [u64; 12],
     pub events: VecDeque<Event>,
     pub serial: u64,
@@ -269,6 +273,7 @@ impl World {
             stock: [n as i64 * 3; 12],
             treasury: n as i64 * 80,
             export_income: 0,
+            boundary: None,
             output: [0; 12],
             events: VecDeque::new(),
             serial: 0,
@@ -880,6 +885,9 @@ impl World {
                 let p = &mut self.people[i];
                 if p.inventory[0] > 0 {
                     p.inventory[0] -= 1;
+                    if let Some(b) = &mut self.boundary {
+                        b.meals += 1;
+                    }
                     self.people[i].hunger = 0;
                     self.seen_loaf(i);
                 } else {
@@ -1026,6 +1034,9 @@ impl World {
             let kit = self.at_bench(i) && self.planning.plans.get(&i).is_some_and(|p| p.kits > 0);
             if !busy && !self.can_take_plane(i) && self.plane.holder() != Some(i) && kit {
                 self.planning.kit_user = Some(i);
+                if let Some(b) = &mut self.boundary {
+                    b.tools_used += 1;
+                }
                 self.planning.plans.get_mut(&i).unwrap().kits -= 1;
             } else if busy || !self.start_plane(i) {
                 self.plane.missed += 1;
@@ -1059,17 +1070,24 @@ impl World {
         self.output[job] += amount;
         // Outside merchants buy one unit per shift and any overflow at one coin.
         let produced = self.stock[job] + amount as i64;
-        let sold = (produced - limit).max(1);
+        // Offer only this batch. Previously rejected goods remain in stock.
+        let offer = (produced - limit).max(1);
+        let (sold, paid) = self.boundary.as_mut().map_or((offer, offer), |b| {
+            b.sell(job, self.clock.now, offer.min(amount as i64))
+        });
         self.stock[job] = produced - sold;
         if job == 0 {
             if let Some(s) = &self.scarcity {
                 if s.mode != "ordinary" {
+                    if let Some(b) = &mut self.boundary {
+                        b.withdrawn[0] += amount as i64 - sold - i64::from(s.mode == "ration");
+                    }
                     self.stock[0] = (produced - amount as i64) + i64::from(s.mode == "ration");
                 }
             }
         }
-        self.export_income += sold;
-        self.treasury += sold;
+        self.export_income += paid;
+        self.treasury += paid;
         let repayment = p.debt.min(1);
         p.debt -= repayment;
         p.coins += 2 - repayment;

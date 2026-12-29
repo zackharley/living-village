@@ -51,3 +51,5 @@ M40 keeps the M39 shortage and dispute examples as controls. Review the totals f
 M50 combines M41–M50. Review examples/society.rs and examples/lean_year.rs against docs/society.md. The digest in society.sha256 covers their raw stdout concatenated in that order. The builder extracts households and the workshop trace. M40 controls remain in results/m40.
 
 M62 follows earnings before the player arrives. See docs/earnings.md for the full replay commands. The two CSVs are snapshots. The builder checks all wallet identities and both cumulative horizons. Future gameplay changes should preserve these snapshots and record comparisons in a new folder.
+
+M63 replays examples/boundary.rs and compares all 21 trials against results/m63/boundary.csv. See docs/boundary.md for the individual transaction stream. Preserve the snapshot when changing rules in later studies.

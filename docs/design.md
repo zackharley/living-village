@@ -238,3 +238,7 @@ Play the Living village, Aftermath, Failed harvest or Matilda from Escape. Use E
 ## M62 · Offline economic observation
 
 The opening ledger observes scheduled turns externally and keeps a fixed account per person. Single-attempt probes and wallet reallocations exist only in disposable experimental worlds. No new NPC knowledge, persistent fields or gameplay changes. [Scope and checks](earnings.md).
+
+## M63 · Trade boundary
+
+External buyers acquire only accepted production. Rejected units stay in the market above its soft storage target. Suppliers can fill a treasury order up to a stock target. Both sides settle atomically against separate quantity limits per good and period. Boundary.tla checks a small finite example with two production attempts, one export slot and two possible imports. It omits clocks, internal transfers and save files. Ordinary worlds omit the optional state.

@@ -211,6 +211,12 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
+## Who pays when nobody buys boards?
+
+In village 53 the workshop made 1,676 boards even when outside buyers refused every one. The shared treasury continued paying wages. Closing all trade drained that treasury.
+
+[Compare three villages](https://zackharley.github.io/living-village/#trade) · [Method](../docs/boundary.md) · [Accounts](../results/m63/boundary.csv)
+
 ## Why did Matilda run out of money?
 
 Matilda came to the workshop with 30 coins in savings. She and twelve other carpenters had one plane between them. By day 30 her savings were gone.
@@ -326,7 +332,11 @@ for row in accounts:
 for arm, gap_totals in zip(("normal","within","equal"), ((1070,4805),(1014,4213),(0,14))):
     for day,total in zip(("90","365"),gap_totals):
         assert sum(int(r["gaps"]) for r in wallets if r["arm"]==arm and r["day"]==day)==total
-payload = dict(wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+trade_data = run("cargo","run","--locked","--release","--example","boundary")
+assert trade_data == Path("results/m63/boundary.csv").read_bytes(), "Review M63 trade experiments"
+trade_rows = list(csv.DictReader(trade_data.decode().splitlines()))
+assert len(trade_rows)==3*7*5*12
+payload = dict(trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

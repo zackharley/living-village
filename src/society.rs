@@ -466,12 +466,19 @@ impl World {
                 }
                 s.flour_waiting -= 1;
                 s.wood_waiting -= 1;
+                if let Some(b) = &mut self.boundary {
+                    b.ingredients[4] += 1;
+                    b.ingredients[7] += 1;
+                }
             }
             4 => {
                 if self.clock.now < s.closed_until || self.stock[3] < 1 {
                     return false;
                 }
                 self.stock[3] -= 1;
+                if let Some(b) = &mut self.boundary {
+                    b.ingredients[3] += 1;
+                }
             }
             3 if self.clock.now < s.failed_harvest => return false,
             _ => (),
@@ -758,7 +765,15 @@ impl World {
             self.record(i, None, "stocked relief", &[]);
         } else {
             let s = self.society.as_mut().unwrap();
-            if s.policy == 2 && s.fund >= 3 && self.stock[0] < 5 && s.shock != "famine" {
+            if self
+                .boundary
+                .as_ref()
+                .is_none_or(|b| b.suppliers[0].is_none())
+                && s.policy == 2
+                && s.fund >= 3
+                && self.stock[0] < 5
+                && s.shock != "famine"
+            {
                 s.fund -= 3;
                 s.paid += 3;
                 s.imports += 2;

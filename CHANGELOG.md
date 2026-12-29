@@ -2,6 +2,10 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M63 — Who pays when nobody buys boards?
+
+Compare seven trade arrangements across three villages in the Observatory. Trace outside purchases, refused sales and local balances in headless replays. The Mac app keeps ordinary trade and the previous save slot. Universal development builds are ad hoc signed and unnotarized.
+
 ## M62 — Where did Matilda’s savings go?
 
 Follow any of 582 carpenters through the opening months in the Observatory. Compare a year of bread affordability in ten villages with three distributions of starting wealth. The Mac Observer retains M61 gameplay and saves. The universal build is ad hoc signed and unnotarized.

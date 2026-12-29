@@ -195,3 +195,7 @@ Reproduce the four missed burials from M60. Test local refusals, parallel volunt
 ## M62 · Opening accounts
 
 [Track the first failed shift and repeat the wallet experiment for a year](earnings.md). Next isolate the duration of plane use and access to substitute work. Retain the ordinary opening as a control.
+
+## M63 · Economic boundaries
+
+[Reproduce the trade experiments](boundary.md). Next separate individual transfers within a turn, label ownership and authorization where known, and bring the opening history and player commands under the same checks. Compare finite storage and private payroll independently.

@@ -1,6 +1,12 @@
-# Village Observatory · M62
+# Village Observatory · M63
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Who pays when nobody buys boards?
+
+In village 53 the workshop made 1,676 boards even when outside buyers refused every one. The shared treasury continued paying wages. Closing all trade drained that treasury.
+
+[Compare three villages](https://zackharley.github.io/living-village/#trade) · [Method](../docs/boundary.md) · [Accounts](../results/m63/boundary.csv)
 
 ## Why did Matilda run out of money?
 
@@ -129,6 +135,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 
 - [Why did Hugh go hungry in a full market?](../docs/audit.md)
 - [Acceptance gates](../docs/backlog.md)
+- [M63 · Who pays when nobody buys boards?](../docs/boundary.md)
 - [Why did William leave?](../docs/community.md)
 - [M32 • William’s day after the workshop killing](../docs/crisis.md)
 - [Who will help William?](../docs/delegation.md)
@@ -140,7 +147,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M62](../docs/observer.md)
+- [Village Observer • M63](../docs/observer.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
 - [Who ate the last loaf?](../docs/player-actions.md)
@@ -307,3 +314,4 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m61 · encounters.csv](../results/m61/encounters.csv)
 - [m62 · earnings.csv](../results/m62/earnings.csv)
 - [m62 · wallets.csv](../results/m62/wallets.csv)
+- [m63 · boundary.csv](../results/m63/boundary.csv)
