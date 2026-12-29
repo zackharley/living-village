@@ -211,6 +211,12 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
+## What did Matilda do with five coins?
+
+In village 53 Matilda left carpentry to learn two other trades. When she began with five extra coins, she commissioned a plane 41 minutes into the same morning and stayed a carpenter. Other residents also wanted timber, including the bakers.
+
+[Explore M64–M70](https://zackharley.github.io/living-village/#production) · [Study and limits](../docs/productive.md) · [82 trials](../results/m70/production.csv) · [Matilda’s decisions](../results/m70/matilda.csv)
+
 ## Who pays when nobody buys boards?
 
 In village 53 the workshop made 1,676 boards even when outside buyers refused every one. The shared treasury continued paying wages. Closing all trade drained that treasury.
@@ -336,7 +342,13 @@ trade_data = run("cargo","run","--locked","--release","--example","boundary")
 assert trade_data == Path("results/m63/boundary.csv").read_bytes(), "Review M63 trade experiments"
 trade_rows = list(csv.DictReader(trade_data.decode().splitlines()))
 assert len(trade_rows)==3*7*5*12
-payload = dict(trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+subprocess.run(["cargo","build","--release","--locked","--example","productive"],check=True)
+batch = subprocess.run(["target/release/examples/productive","--trace"],capture_output=True,check=True)
+assert batch.stdout == Path("results/m70/production.csv").read_bytes()
+assert batch.stderr == Path("results/m70/matilda.csv").read_bytes()
+production = list(csv.DictReader(batch.stdout.decode().splitlines()))
+assert len(production)==82*3
+payload = dict(production=production,trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

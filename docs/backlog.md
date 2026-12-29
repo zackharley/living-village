@@ -199,3 +199,7 @@ Reproduce the four missed burials from M60. Test local refusals, parallel volunt
 ## M63 · Economic boundaries
 
 [Reproduce the trade experiments](boundary.md). Next separate individual transfers within a turn, label ownership and authorization where known, and bring the opening history and player commands under the same checks. Compare finite storage and private payroll independently.
+
+## M64–M70 · Productive trades
+
+[Review the first batch](productive.md). Investigate severe food shortages, switching frequency and skill replacement before promoting the experimental rules. Test a physical fuel allocation against the board reserve. Extend custom goods into commercial accounts.

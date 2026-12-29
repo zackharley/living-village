@@ -242,3 +242,7 @@ The opening ledger observes scheduled turns externally and keeps a fixed account
 ## M63 · Trade boundary
 
 External buyers acquire only accepted production. Rejected units stay in the market above its soft storage target. Suppliers can fill a treasury order up to a stock target. Both sides settle atomically against separate quantity limits per good and period. Boundary.tla checks a small finite example with two production attempts, one export slot and two possible imports. It omits clocks, internal transfers and save files. Ordinary worlds omit the optional state.
+
+## M64–M70 · Productive village
+
+Use an optional, serialized production state and the existing scheduled work transition. Reserve a particular plane until the user releases it. Require inputs before equipment use, pay only for successful production, charge for manufacture and repair, and record experience against the practiced trade. Decisions use personal setbacks and local encounters. WorkshopCapital.tla projects two authorized users competing for one tool with finite wear, timber and repair. It omits wages, regeneration, learning, social decisions and time. M63 remains a separate control.

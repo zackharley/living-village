@@ -1,0 +1,5 @@
+{
+ "woodland":{"available":40,"capacity":40,"daily":20,"renewed":0,"taken":0},
+ "fields":{"available":80,"capacity":80,"daily":45,"renewed":0,"taken":0},
+ "shoal":{"available":60,"capacity":60,"daily":30,"renewed":0,"taken":0}
+}

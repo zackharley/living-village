@@ -78,5 +78,10 @@ func exercise():
     for seed in ["34","68","25","75"]:
         s.start_village(seed,"aftermath")
         assert(s.world.seed==seed and s.world.cast[1][4]==0)
+    for seed in ["53","9"]:
+        s.start_village(seed,"productive")
+        assert(s.world.seed==seed and s.world.news.contains("Workshop"))
+        s.exchange([0,0,0,false,"talk",1])
+        assert(s.world.message.contains("workshop plane"))
     print("Observer checks passed")
     quit()

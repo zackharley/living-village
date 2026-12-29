@@ -1,3 +1,5 @@
+mod production;
+pub use production::*;
 mod boundary;
 pub use boundary::*;
 mod community;
@@ -227,6 +229,8 @@ pub struct World {
     pub export_income: i64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub boundary: Option<Box<Boundary>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub production: Option<Box<Production>>,
     pub output: [u64; 12],
     pub events: VecDeque<Event>,
     pub serial: u64,
@@ -274,6 +278,7 @@ impl World {
             treasury: n as i64 * 80,
             export_income: 0,
             boundary: None,
+            production: None,
             output: [0; 12],
             events: VecDeque::new(),
             serial: 0,
@@ -420,6 +425,25 @@ impl World {
     }
     pub fn check(&self) {
         self.check_plane();
+        if let Some(c) = &self.production {
+            assert_eq!(c.workers.len(), self.people.len());
+            assert!(c.planes.len() <= self.people.len());
+            assert_eq!(
+                c.plane_shifts + c.planes.iter().map(|t| u64::from(t.remaining)).sum::<u64>(),
+                24 * (c.planes.len() as u64 + c.repairs)
+            );
+            for t in &c.planes {
+                assert!(
+                    t.remaining <= 24
+                        && t.owner < self.people.len()
+                        && t.partner
+                            .is_none_or(|p| p != t.owner && p < self.people.len())
+                );
+                if let Some(user) = t.user {
+                    assert!(self.at_bench(user) && (user == t.owner || t.partner == Some(user)));
+                }
+            }
+        }
         for (&i, &(j, cause)) in &self.planning.market.advances {
             assert!(
                 i != j
@@ -716,6 +740,7 @@ impl World {
                 return true;
             }
             self.ask_food(i);
+            self.adapt(i);
         }
         let interrupt = field
             && self
@@ -1022,13 +1047,24 @@ impl World {
         if self.treasury < 2 || p.health == 0 || p.destination.is_some() || p.site != SITES[job] {
             return false;
         }
+        if job == 1
+            && self
+                .production
+                .as_ref()
+                .is_some_and(|c| c.planes.iter().any(|t| t.user == Some(i)))
+        {
+            return false;
+        }
+        if !self.ready_recipe(i) {
+            return self.alternative(i);
+        }
         if job == 2 && !self.hammer_ready(i) {
             return false;
         }
-        if job == 1 {
-            if self.needs_cleaning(1) {
-                return false;
-            }
+        if job == 1 && self.needs_cleaning(1) {
+            return false;
+        }
+        if job == 1 && !self.extra_plane(i) {
             let busy = self.planning.kit_user.is_some()
                 || matches!(self.plane.location, Location::Using { .. });
             let kit = self.at_bench(i) && self.planning.plans.get(&i).is_some_and(|p| p.kits > 0);
@@ -1040,7 +1076,7 @@ impl World {
                 self.planning.plans.get_mut(&i).unwrap().kits -= 1;
             } else if busy || !self.start_plane(i) {
                 self.plane.missed += 1;
-                return false;
+                return self.alternative(i);
             }
             self.plane.shifts += 1;
         }
@@ -1067,6 +1103,8 @@ impl World {
                         .as_ref()
                         .is_some_and(|s| s.debts[i].is_some_and(|d| d.tool && !d.overdue)),
             );
+        let amount = self.practice(i, job, amount);
+        let p = &mut self.people[i];
         self.output[job] += amount;
         // Outside merchants buy one unit per shift and any overflow at one coin.
         let produced = self.stock[job] + amount as i64;
@@ -1163,6 +1201,7 @@ impl World {
         );
         self.stop_search(v, "Died during search.");
         self.close_advances(v);
+        self.finish_capital(v);
         self.drop_plane(v, cause);
         let evidence = a.filter(|_| draw(self.seed, self.clock.now, v, 71) % 100 < 42);
         self.bodies.push(Body {
@@ -1229,6 +1268,19 @@ impl World {
             self.people[h].coins += coins;
             let settlement = self.record(v, Some(h), &format!("estate {coins} coins"), &[cause]);
             self.inherit_plane(v, h, settlement);
+            if let Some(c) = &mut self.production {
+                for t in &mut c.planes {
+                    if t.owner == v {
+                        t.owner = h;
+                    }
+                    if t.partner == Some(v) {
+                        t.partner = Some(h);
+                    }
+                    if t.partner == Some(t.owner) {
+                        t.partner = None;
+                    }
+                }
+            }
             if let Some(s) = &mut self.society {
                 for g in 0..12 {
                     let units = std::mem::take(&mut self.people[v].inventory[g]);

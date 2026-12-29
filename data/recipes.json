@@ -1,0 +1,9 @@
+{
+ "boards":{"site":1,"quantity":2,"materials":{"wood":1}},
+ "wood":{"site":7,"quantity":5,"resource":"woodland","materials":{}},
+ "grain":{"site":3,"quantity":5,"resource":"fields","materials":{}},
+ "fish":{"site":11,"quantity":2,"resource":"shoal","materials":{}},
+ "cloth":{"site":6,"quantity":2,"materials":{"wool":1}},
+ "ale":{"site":5,"quantity":2,"materials":{"grain":1}},
+ "tools":{"site":10,"quantity":2,"materials":{"iron":1}}
+}

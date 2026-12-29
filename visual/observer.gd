@@ -108,7 +108,7 @@ func start_village(seed,setup):
     residue=0
     scene_time=0
     if child.has("stdio"):
-        exchange([0,0,0,false,setup if setup in ["village","aftermath","winter","public","hidden","false","quiet","few","none"] else "restart-witness" if setup=="audit-witness" else "restart",int(seed)])
+        exchange([0,0,0,false,setup if setup in ["productive","village","aftermath","winter","public","hidden","false","quiet","few","none"] else "restart-witness" if setup=="audit-witness" else "restart",int(seed)])
         draw_field(0)
         return
     var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
@@ -142,9 +142,9 @@ func controls():
     var confirm=button(menu_box,"Confirm   ·   Enter",134,108,190,commit)
     highlight(confirm,true)
     menu_box.hide()
-    pause_box=button(layer,"Paused    ·    Resume",514,232,252,toggle_pause)
+    pause_box=button(layer,"Paused    ·    Resume",514,170,252,toggle_pause)
     pause_box.hide()
-    new_game=panel(layer,416,257,448,452)
+    new_game=panel(layer,416,214,448,494)
     label(new_game,"Restart  ·  F5 save  ·  F9 load",18,5,408,38,18,IVORY,true)
     button(new_game,"Village 7   ·   Plenty",16,53,200,func():start_village("7","control"))
     button(new_game,"Village 48   ·   Market",232,53,200,func():start_village("48","control"))
@@ -160,6 +160,8 @@ func controls():
     button(new_game,"44   ·   Aftermath",232,268,200,func():start_village("44","aftermath"))
     button(new_game,"7   ·   Failed harvest",16,310,200,func():start_village("7","winter"))
     button(new_game,"53   ·   Matilda",232,310,200,func():start_village("53","village"))
+    button(new_game,"53   ·   New trades",16,436,200,func():start_village("53","productive"))
+    button(new_game,"9   ·   New trades",232,436,200,func():start_village("9","productive"))
     button(new_game,"34   ·   Recruit help",16,352,200,func():start_village("34","aftermath"))
     button(new_game,"68   ·   Two helpers",232,352,200,func():start_village("68","aftermath"))
     button(new_game,"25   ·   No priest",16,394,200,func():start_village("25","aftermath"))
@@ -173,7 +175,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M63    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M70    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)

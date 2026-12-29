@@ -53,3 +53,5 @@ M50 combines M41–M50. Review examples/society.rs and examples/lean_year.rs aga
 M62 follows earnings before the player arrives. See docs/earnings.md for the full replay commands. The two CSVs are snapshots. The builder checks all wallet identities and both cumulative horizons. Future gameplay changes should preserve these snapshots and record comparisons in a new folder.
 
 M63 replays examples/boundary.rs and compares all 21 trials against results/m63/boundary.csv. See docs/boundary.md for the individual transaction stream. Preserve the snapshot when changing rules in later studies.
+
+M70 combines M64–M70. The builder compares both outputs of examples/productive.rs --trace to results/m70. See docs/productive.md before revising the release snapshot.

@@ -1,4 +1,6 @@
-# Village Observer • M63
+# Village Observer • M70
+
+Press Escape and choose **53 · New trades** or **9 · New trades**. Approach a carpenter in the workshop and press E. Select the option to buy a plane for four coins and confirm. Talk to the owner to check remaining uses. Press J for the receipt. The original **53 · Matilda** keeps the M63 rules. Both modes share the existing save slot. [Research notes](productive.md)
 
 M63 adds [trade experiments](../Observatory.html) under M63 trade. Ordinary gameplay and saves stay unchanged.
 

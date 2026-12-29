@@ -1,6 +1,12 @@
-# Village Observatory · M63
+# Village Observatory · M70
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## What did Matilda do with five coins?
+
+In village 53 Matilda left carpentry to learn two other trades. When she began with five extra coins, she commissioned a plane 41 minutes into the same morning and stayed a carpenter. Other residents also wanted timber, including the bakers.
+
+[Explore M64–M70](https://zackharley.github.io/living-village/#production) · [Study and limits](../docs/productive.md) · [82 trials](../results/m70/production.csv) · [Matilda’s decisions](../results/m70/matilda.csv)
 
 ## Who pays when nobody buys boards?
 
@@ -147,10 +153,11 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M63](../docs/observer.md)
+- [Village Observer • M70](../docs/observer.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
 - [Who ate the last loaf?](../docs/player-actions.md)
+- [M64–M70 · Five coins changed Matilda’s trade](../docs/productive.md)
 - [What changed after Thomas died?](../docs/results.md)
 - [M27 • Why did Agnes go six days without a meal?](../docs/routines.md)
 - [Why did Thomas try to steal from William?](../docs/shortage.md)
@@ -315,3 +322,5 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m62 · earnings.csv](../results/m62/earnings.csv)
 - [m62 · wallets.csv](../results/m62/wallets.csv)
 - [m63 · boundary.csv](../results/m63/boundary.csv)
+- [m70 · matilda.csv](../results/m70/matilda.csv)
+- [m70 · production.csv](../results/m70/production.csv)

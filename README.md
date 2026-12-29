@@ -6,7 +6,9 @@
 
 **[Download Village Observer for Mac](https://github.com/zackharley/living-village/releases/latest/download/Village-Observer-Mac.zip)** · [Releases](https://github.com/zackharley/living-village/releases) · [Changelog](CHANGELOG.md) · [Release guide](RELEASING.md)
 
-M63 starts in Living village. Press E to talk or trade, J for local news, Escape to change scenarios and F5 or F9 to save or restore one game. Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
+M70 starts in Living village. Press E to talk or trade, J for local news, Escape to change scenarios and F5 or F9 to save or restore one game. Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
+
+**M64–M70 · [Five coins changed Matilda’s trade](https://zackharley.github.io/living-village/#production) · [Methods and limits](docs/productive.md)** · Press Escape and choose 53 · New trades.
 
 **M63 · [Who pays when nobody buys boards?](https://zackharley.github.io/living-village/#trade) · [Trade rules and accounts](docs/boundary.md)**
 

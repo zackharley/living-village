@@ -145,7 +145,17 @@ impl World {
             );
         }
     }
+    pub(crate) fn finish_capital(&mut self, i: Id) {
+        if let Some(c) = &mut self.production {
+            for t in &mut c.planes {
+                if t.user == Some(i) {
+                    t.user = None;
+                }
+            }
+        }
+    }
     pub(crate) fn finish_plane(&mut self, i: Id) {
+        self.finish_capital(i);
         if self.planning.kit_user == Some(i) {
             self.planning.kit_user = None
         }

@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/**'
       - 'examples/**'
+      - 'data/**'
       - 'docs/**'
       - 'results/**'
       - 'observatory/**'
@@ -60,6 +61,7 @@ jobs:
             results/m61/*.csv
             results/m62/*.csv
             results/m63/*.csv
+            results/m70/*.csv
       - name: Check published files
         run: |
           git diff --exit-code --stat

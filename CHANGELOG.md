@@ -2,6 +2,10 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M70 — The productive village (M64–M70)
+
+Press Escape and choose 53 or 9 · New trades. Commission an extra plane for a nearby carpenter and ask about its use. Ordinary villages retain the M63 rules. The Observatory follows Matilda and compares 82 runs of work, apprenticeship, shared tools, timber scarcity and pottery. Both modes share a save slot. The universal Mac development build is ad hoc signed and unnotarized.
+
 ## M63 — Who pays when nobody buys boards?
 
 Compare seven trade arrangements across three villages in the Observatory. Trace outside purchases, refused sales and local balances in headless replays. The Mac app keeps ordinary trade and the previous save slot. Universal development builds are ad hoc signed and unnotarized.

@@ -169,6 +169,7 @@ impl Field {
             case,
             "control"
                 | "free"
+                | "productive"
                 | "village"
                 | "winter"
                 | "public"
@@ -194,7 +195,10 @@ impl Field {
             w.begin_survival("ordinary")
         };
         w.enable_justice();
-        if case == "village" || case == "winter" {
+        if case == "productive" {
+            w.inhabit("village");
+            w.productive();
+        } else if case == "village" || case == "winter" {
             w.inhabit(case);
         }
         Self {
@@ -243,7 +247,15 @@ impl Field {
         if self.w.society.is_none()
             || !matches!(
                 verb,
-                "donate" | "haul" | "lend" | "credit" | "permission" | "testify" | "hall" | "talk"
+                "sponsor"
+                    | "donate"
+                    | "haul"
+                    | "lend"
+                    | "credit"
+                    | "permission"
+                    | "testify"
+                    | "hall"
+                    | "talk"
             )
         {
             return self.act(verb, id);
@@ -262,6 +274,16 @@ impl Field {
         msg
     }
     fn act(&mut self, verb: &str, id: usize) -> String {
+        if verb == "sponsor" {
+            return if self.w.sponsor(id) {
+                format!(
+                    "Paid 4 coins for a plane for {}. It lasts 24 shifts.",
+                    self.w.people[id].name
+                )
+            } else {
+                "Cannot commission the plane here.".into()
+            };
+        }
         if verb == "testify" {
             return if self.w.testify() {
                 "Statement filed"
@@ -318,6 +340,22 @@ impl Field {
         {
             let p = &self.w.people[id];
             let mut answer = self.w.conversation(id);
+            if let Some(c) = &self.w.production {
+                if p.job == 1 {
+                    let state = c
+                        .planes
+                        .iter()
+                        .find(|t| t.owner == id || t.partner == Some(id))
+                        .map_or_else(
+                            || "I use the workshop plane.".to_string(),
+                            |t| format!("My extra plane has {} shifts left.", t.remaining),
+                        );
+                    answer = format!(
+                        "{state} I’ve missed {} attempts at work. {answer}",
+                        c.workers[id].missed
+                    );
+                }
+            }
             if let Some(boss) = p.employer {
                 answer = answer.replace(
                     "I have an employer.",
@@ -377,6 +415,11 @@ impl Field {
             if !w.within(self.position(i), 2.) {
                 continue;
             }
+            offer(
+                "sponsor",
+                i,
+                format!("Buy {} a plane · 4 coins", w.people[i].name),
+            );
             offer("give", i, format!("Give {} one coin", w.people[i].name));
             offer("talk", i, format!("Talk to {}", w.people[i].name));
             if i == w.plane.owner {
@@ -500,8 +543,11 @@ pub fn run(seed: u64, case: &str) {
                 game = Field::new(7, &verb);
                 "The bread stall is empty. Open F3 to inspect food beliefs.".into()
             }
-            Ok((0, _, _, _, verb, id @ (7 | 25 | 34 | 44 | 53 | 68 | 75)))
-                if matches!(verb.as_str(), "village" | "aftermath" | "winter") =>
+            Ok((0, _, _, _, verb, id @ (7 | 9 | 25 | 34 | 44 | 53 | 68 | 75)))
+                if matches!(
+                    verb.as_str(),
+                    "productive" | "village" | "aftermath" | "winter"
+                ) =>
             {
                 game = Field::new(id as u64, &verb);
                 "A new village day begins".into()
@@ -623,4 +669,25 @@ fn save_mid_loan_preserves_journal_and_future() {
     assert_eq!(a.w.hash(), b.w.hash());
     assert_eq!(a.journal.entries, b.journal.entries);
     assert_ne!(a.w.hash(), control.hash());
+}
+
+#[test]
+fn productive_gift_is_local_and_once() {
+    let mut g = Field::new(53, "productive");
+    g.w.body = Some(g.position(1));
+    let old = g.w.people[0].coins;
+    assert!(
+        g.view(String::new())["actions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|a| a[0] == "sponsor" && a[1] == 1)
+    );
+    g.action("sponsor", 1);
+    g.action("sponsor", 1);
+    assert_eq!(g.w.people[0].coins, old - 4);
+    assert_eq!(g.journal.entries.len(), 1);
+    assert_eq!(g.w.production.as_ref().unwrap().planes.len(), 1);
+    g.w.place(0, 0);
+    assert!(!g.w.sponsor(2));
 }
