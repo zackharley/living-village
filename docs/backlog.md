@@ -120,3 +120,7 @@ After a day at high hunger, NPCs lose ten health and gain fatigue. Damage repeat
 ## M37 — Would a hungry neighbour steal?
 
 After a refusal and with no better local lead, weigh desperation against personal values, ties and witnesses. A mistaken belief can lead to a failed attempt.
+
+## M38 — What happens when someone resists?
+
+Some desperate villagers threaten instead of stealing. A target can resist or surrender one loaf. A resisted demand can escalate to a blow.

@@ -2,6 +2,10 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M38 — What happens when someone resists?
+
+Some desperate villagers threaten instead of stealing. A target can resist or surrender one loaf. A resisted demand can escalate to a blow.
+
 ## M37 — Would a hungry neighbour steal?
 
 After a refusal and with no better local lead, weigh desperation against personal values, ties and witnesses. A mistaken belief can lead to a failed attempt.

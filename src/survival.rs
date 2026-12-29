@@ -329,6 +329,29 @@ impl World {
         let m = &mut self.scarcity.as_mut().unwrap().minds[i];
         m.retry = t + 180;
         m.clues.retain(|x| x.who != j);
+        let force = self.people[i].traits[3] + self.people[i].health / 3 - crowd * 6;
+        if force > 80 && self.threaten(i, j) {
+            let resist =
+                self.people[j].traits[3] + self.people[j].hunger / 4 + self.people[j].health / 4;
+            let result = if resist >= force {
+                self.record(j, Some(i), "resistance", &[]);
+                if pressure - cost > 24 && force > 91 {
+                    self.damage(Some(i), j, 25);
+                    "Struck"
+                } else {
+                    "Met resistance from"
+                }
+            } else if self.take_food(i, j, "extorted bread") {
+                "Forced a handover from"
+            } else {
+                "Found no bread on"
+            };
+            self.intents.entry(i).or_default().social = format!("{result} {}", self.people[j].name);
+            if !self.situations.get(&i).is_some_and(|s| s.pending.is_some()) {
+                self.schedule_task(i, "demanding bread", 15);
+            }
+            return true;
+        }
         let spotted = draw(self.seed, t, i, 887) % 100 < (25 + crowd * 12) as u64;
         let got = !spotted && self.take_food(i, j, "bread theft");
         if spotted {
