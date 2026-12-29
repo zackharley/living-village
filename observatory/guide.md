@@ -41,3 +41,5 @@ For M27 and later compare the generated routines.json, people.csv and purchases.
 Starting at M28 add a title and reviewed narrative to the new results folder in review.json. The Needs view compares these editions using the same 200 seeds. The M27 audit and M26 breakfast story use their historical evidence. Keep those editions intact.
 
 For M32 replay `cargo run --release --locked --example crisis` and `cargo run --release --locked --example follow`. Compare the matched cases and the four histories with docs/crisis.md and the website before accepting the SHA-256 of crisis.jsonl followed by william.jsonl. Both examples use the playable constructor. The comparison switch disables only the additional wage strategy.
+
+For the M32 shortage study reproduce examples/famine.rs. Review all five supplies in docs/famine.md and village 7 in the Food shortage view before updating famine.sha256.

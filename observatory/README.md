@@ -2,6 +2,10 @@
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
+## Would William steal a loaf?
+
+[Explore five food shortages and controls](https://zackharley.github.io/living-village/#famine) · [Read the findings](../docs/famine.md) · [Download the data](../results/m32/famine.csv)
+
 ## Where could William earn his dinner?
 
 [Compare 1,000 villages](https://zackharley.github.io/living-village/#crisis) · [Four runs per seed](../results/m32/crisis.jsonl) · [William’s turns](../results/m32/william.jsonl)
@@ -97,6 +101,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Acceptance gates](../docs/backlog.md)
 - [M32 • William’s day after the workshop killing](../docs/crisis.md)
 - [M0 review and decision record](../docs/design.md)
+- [Would William steal a loaf?](../docs/famine.md)
 - [M19 • What changed for Peter, Hugh and Edith?](../docs/investigation.md)
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
@@ -231,6 +236,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m32 · audit.json](../results/m32/audit.json)
 - [m32 · crisis.jsonl](../results/m32/crisis.jsonl)
 - [m32 · evidence.json](../results/m32/evidence.json)
+- [m32 · famine.csv](../results/m32/famine.csv)
 - [m32 · field.json](../results/m32/field.json)
 - [m32 · interaction.json](../results/m32/interaction.json)
 - [m32 · people.csv](../results/m32/people.csv)

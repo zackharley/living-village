@@ -97,6 +97,10 @@ crisis = run("cargo","run","--release","--locked","--example","crisis")
 follow = run("cargo","run","--release","--locked","--example","follow")
 if hashlib.sha256(crisis+follow).hexdigest() != (out / "crisis.sha256").read_text().strip():
     sys.exit("Review 1,000 matched crises and the four histories before updating crisis.sha256")
+shock = run("cargo","run","--release","--locked","--example","famine")
+if hashlib.sha256(shock).hexdigest() != (out / "famine.sha256").read_text().strip():
+    sys.exit("Review the five food supplies and village 7 against docs/famine.md")
+derived[results/"famine.csv"] = shock
 paired = list(map(json.loads,crisis.splitlines()))
 assert [k for k,_ in paired]==list(range(1000)) and all(len(row)==4 for _,row in paired)
 derived[results/"crisis.jsonl"]=crisis
@@ -130,6 +134,10 @@ def table(columns, items):
 report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Would William steal a loaf?
+
+[Explore five food shortages and controls](https://zackharley.github.io/living-village/#famine) · [Read the findings](../docs/famine.md) · [Download the data](../{results}/famine.csv)
 
 ## {editions[-1]["title"]}
 
@@ -203,7 +211,7 @@ files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | set(de
 for p in files:
     report += f"- [{p.parent.name} · {p.name}](../{p})\n"
 art = "<svg " + book.decode().split("<svg ",1)[1].split("</svg>",1)[0] + "</svg>"
-payload = dict(crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+payload = dict(famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

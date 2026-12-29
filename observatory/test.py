@@ -11,8 +11,13 @@ with sync_playwright() as p:
     page.set_content(Path("Observatory.html").read_text(), timeout=15000)
     for width in [1280, 375]:
         page.set_viewport_size({"width": width, "height": 850})
-        for i in range(12):
+        for i in range(13):
             page.locator("nav button").nth(i).click()
+            if i == 12:
+                assert "village 7" in page.inner_text("#foodDay")
+                assert "1,811" in page.inner_text("main")
+                page.select_option("#foodSeed", "99")
+                assert "village 99" in page.inner_text("#foodDay")
             if i == 11:
                 assert "21:33" in page.inner_text("#morning")
                 page.click("#case7")

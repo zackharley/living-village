@@ -47,6 +47,7 @@ jobs:
             results/m*/people.csv
             results/m*/crisis.jsonl
             results/m*/william.jsonl
+            results/m*/famine.csv
       - name: Check published files
         run: |
           git diff --exit-code --stat
