@@ -114,3 +114,9 @@ Play the Living village, Aftermath, Failed harvest or Matilda from Escape. Use E
 M50 opens Living village 7. Escape also offers Aftermath in 44, Failed harvest in 7 and Matilda in 53. Earlier scenarios retain their earlier rules. F5 replaces one local save under ~/.living-village/m50.json. F9 restores the world, journal and pending comparisons. Use Fn with the function keys if macOS handles them. Loading discards subsequent progress. Camera position is separate.
 
 Press E near Thomas to talk, request permission or offer a tool. Return to meet the borrower for repayment. At market, haul supplies for one coin when there is room or donate a personal loaf. At the Hall, submit firsthand evidence or ask about an order. Check J for local information and F3 for private decisions. The player can move and act without managing the settlement.
+
+## M60 · Following an incident
+
+The default Living village, Aftermath, Matilda and Failed harvest use the new rules. Escape → Aftermath starts with Thomas dead at 10 am. Stay still to compare William’s first hour with [the trial](community.md). Walking closer can change how dangerous William thinks the workshop is. Use E to talk to a neighbour about household ties or outstanding responsibilities. J shows local news. The workshop can require cleaning after removal. The chapel trip and priest’s work run in the simulation without a dedicated carrying animation.
+
+F5 replaces ~/.living-village/m60.json and F9 restores it. M50 saves remain in their own slot. Earlier experimental scenes retain their old rules.

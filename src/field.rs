@@ -156,6 +156,9 @@ impl Field {
         let mut w = if matches!(case, "audit-threat" | "audit-witness" | "aftermath") {
             let mut w = World::playable(seed, true);
             w.advance(0);
+            if case == "aftermath" {
+                w.inhabit(case);
+            }
             if case == "audit-threat" {
                 assert!(w.threaten(0, 1));
             } else {
@@ -191,8 +194,8 @@ impl Field {
             w.begin_survival("ordinary")
         };
         w.enable_justice();
-        if case == "village" || case == "aftermath" || case == "winter" {
-            w.settle(case);
+        if case == "village" || case == "winter" {
+            w.inhabit(case);
         }
         Self {
             w,
@@ -444,7 +447,7 @@ fn slot() -> Result<std::path::PathBuf, String> {
     let home = std::env::var_os("HOME").ok_or("No home directory")?;
     Ok(std::path::PathBuf::from(home)
         .join(".living-village")
-        .join("m50.json"))
+        .join("m60.json"))
 }
 impl Field {
     fn save(&self) -> Result<(), String> {
@@ -457,7 +460,7 @@ impl Field {
             .map_err(|e| e.to_string())
     }
     fn load() -> Result<Self, String> {
-        let bytes = std::fs::read(slot()?).map_err(|_| "No saved M50 game")?;
+        let bytes = std::fs::read(slot()?).map_err(|_| "No saved M60 game")?;
         let state: Self = serde_json::from_slice(&bytes).map_err(|_| "Unreadable save")?;
         if state.w.people.len() != 50 || state.w.body.is_none() {
             return Err("Incompatible save".into());

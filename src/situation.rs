@@ -44,6 +44,7 @@ pub const RESPONSES: [&str; 4] = ["flee", "freeze", "call for help", "report imm
 impl World {
     // Called on direct perception or after detection of a concealed body.
     pub(crate) fn imprint(&mut self, i: Id, k: usize, observed: u64) {
+        let modern = self.living();
         let body = &self.bodies[k];
         let p = &self.people[i];
         let state = self.situations.entry(i).or_default();
@@ -51,7 +52,15 @@ impl World {
             return;
         }
         let intensity = (p.emotions[0] + p.emotions[2] + 100 - p.traits[1]).max(0) as u64;
-        let duration = 180 + intensity * 18 + if body.blood { DAY } else { 0 };
+        let duration = 180
+            + intensity * 18
+            + if modern {
+                if body.blood { 180 } else { 0 }
+            } else if body.blood {
+                DAY
+            } else {
+                0
+            };
         if state.memories.len() == 16 {
             state.memories.pop_front();
         }
@@ -387,7 +396,9 @@ impl World {
     /// End short freeze/help actions before returning control to routine planning.
     pub(crate) fn regroup(&mut self, i: Id) -> bool {
         let p = &self.people[i];
-        if !matches!(p.activity.as_str(), "freeze" | "call for help") {
+        if !(matches!(p.activity.as_str(), "freeze" | "call for help")
+            || self.living() && p.activity == "regroup")
+        {
             return false;
         }
         let Some(state) = self.situations.get(&i) else {
@@ -397,6 +408,9 @@ impl World {
             return false;
         }
         let end = state.shock_until;
+        if self.living() {
+            return self.reconsider(i, end);
+        }
         let exit = if p.home == p.site { 0 } else { p.home };
         let parent = p.last;
         if state.response.as_ref().is_some_and(|r| r.danger > 50) && exit != p.site {

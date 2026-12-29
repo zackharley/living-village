@@ -128,8 +128,29 @@ homes = ["seed,cottage,min_health,open_loans,max_gap,high_turns,sleep,visits,wor
 workshop = ["minute,actor,action,target"]+[line[6:].replace(" ,",",") for line in lines if line.startswith("TRACE,")]
 assert len(homes)==1501 and len(totals)==213
 for name, rows50 in [("society",totals),("households",homes),("workshop",workshop)]:
-    derived[current/(name+".csv")]=("\n".join(rows50)+"\n").encode()
-derived[current/"lean-year.csv"]=lean
+    derived[Path("results/m50")/(name+".csv")]=("\n".join(rows50)+"\n").encode()
+derived[Path("results/m50/lean-year.csv")]=lean
+subprocess.run(["cargo","build","--locked","--release","--example","community"],check=True)
+focus=subprocess.run(["target/release/examples/community","10"],capture_output=True,check=True)
+derived[current/"focus.csv"]=focus.stdout
+derived[current/"events.csv"]=b"minute,actor,event,target\n"+focus.stderr
+cohort=(current/"cohort.csv").read_bytes()
+trial_rows = list(csv.DictReader(cohort.decode().splitlines()))
+assert {(r["seed"],r["rules"],r["case"]) for r in trial_rows} == {
+    (str(i),rules,case) for i in range(100) for rules in ("M50","M60")
+    for case in ("blood","unmarked","ordinary")
+}
+for r in trial_rows:
+    if r["rules"]=="M60" and r["case"]!="ordinary":
+        removed,cleaned,buried,boards = (int(r[k]) for k in ("removed","cleaned","buried","boards"))
+        assert not buried or 0 < removed <= buried
+        if r["case"]=="blood":
+            assert not boards or 0 < removed <= cleaned <= boards
+        else:
+            assert not cleaned
+if len(cohort.splitlines())!=601 or not set(focus.stdout.splitlines())<=set(cohort.splitlines()):
+    sys.exit("Review the M60 trial set and rerun examples/community with 100 seeds")
+
 
 summary = []
 for case, title in [("trust", "Normal market"), ("buffer", "Bread reserve"), ("murder", "Witnessed murder")]:
@@ -161,7 +182,13 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
-## Who took over the workshop?
+## Why did William leave?
+
+When Agnes entered the workshop, William recognized his housemate. He warned Agnes and headed home. Later that afternoon Alan carried Thomas to the chapel. Edith finished cleaning the workshop early on day three.
+
+[Read the M60 study](../docs/community.md) · [Compare the village histories](https://zackharley.github.io/living-village/#society) · [600 trials](../results/m60/cohort.csv) · [Events](../results/m60/events.csv)
+
+## Who took over the workshop in M50?
 
 [Read the M50 study](../docs/society.md) · [Explore 1,500 households](https://zackharley.github.io/living-village/#society) · [All trials](../results/m50/society.csv) · [Workshop events](../results/m50/workshop.csv) · [Village 53](../results/m50/lean-year.csv)
 
@@ -249,7 +276,7 @@ files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | set(de
 for p in files:
     report += f"- [{p.parent.name} · {p.name}](../{p})\n"
 art = "<svg " + book.decode().split("<svg ",1)[1].split("</svg>",1)[0] + "</svg>"
-payload = dict(society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+payload = dict(community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

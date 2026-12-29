@@ -14,6 +14,9 @@ with sync_playwright() as p:
         for i in range(16):
             page.locator("nav button").nth(i).click()
             if i == 15:
+                assert "45 h 33 min" in page.inner_text("#compare60")
+                page.select_option("#trial60","7")
+                assert "M60" in page.inner_text("#compare60")
                 assert "84 h 4 min" in page.inner_text("#life50")
                 page.select_option("#seed50","44")
                 page.select_option("#home50","0")

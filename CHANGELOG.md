@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M60 — Why did William leave?
+
+This edition combines the M51 investigation and M52–M60 changes. Witnesses reconsider danger and warn familiar people. Villagers can remember bread requests, look for work earlier, take responsibility for the dead and ask an heir for permission outside the workshop. Removal, cleaning and burial now take separate actions. Compare 600 runs in the Observatory.
+
+Choose Aftermath in village 44 or Living village 53 from Escape. Use E to speak, J for local news and F5/F9 for the separate M60 save slot. The Mac build is ad hoc signed and unnotarized.
+
 ## M50 — Can the village carry on without Thomas?
 
 Play the Living village, Aftermath, Failed harvest or Matilda from Escape. Use E to interact, J for local news, F5 to save and F9 to restore. Compare 90 days in 100 villages, shocks and year-long traces in the Observatory.

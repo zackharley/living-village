@@ -2,6 +2,8 @@
 use super::*;
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Society {
+    #[serde(default)]
+    pub care: Care,
     pub provisions: Vec<bool>,
     pub purchased_at: Vec<u64>,
     pub last_haul: u64,
@@ -121,6 +123,17 @@ impl World {
             return;
         }
 
+        if self.living() {
+            self.follow_up(i);
+            if self.people[i].job == 1
+                && self.people[i].site != 1
+                && !self.plane_right(i)
+                && self.local(i, self.plane.owner)
+                && self.work_block(i).is_none()
+            {
+                self.permission(i);
+            }
+        }
         self.home_store(i);
 
         self.agreements(i);
@@ -224,6 +237,22 @@ impl World {
     pub fn conversation(&self, i: Id) -> String {
         let s = self.society.as_ref().unwrap();
         let p = &self.people[i];
+        if s.care.active {
+            if let Some(&(v, _)) = s.care.transit.get(&i) {
+                return format!("I’m taking {} to the chapel.", self.people[v].name);
+            }
+            if let Some(&(v, _)) = s.care.duty.get(&i) {
+                return format!("I’m going to look for {}’s body.", self.people[v].name);
+            }
+            if let Some(&(j, end, _)) = s.care.help.get(&i) {
+                if end > self.clock.now {
+                    return format!(
+                        "{} asked me for bread. I’ll try to help when we meet.",
+                        self.people[j].name
+                    );
+                }
+            }
+        }
         let who = match s.families[i] {
             House::Head => "I keep this household".into(),
             House::Kin(h) => format!("I am kin to {}", self.people[h].name),
@@ -387,7 +416,16 @@ impl World {
         {
             return false;
         }
-        s.permit = Some((o, i, self.clock.now + 360));
+        s.permit = Some((
+            o,
+            i,
+            self.clock.now
+                + if s.care.active && self.people[o].job != 1 {
+                    DAY
+                } else {
+                    360
+                },
+        ));
         self.record(o, Some(i), "plane permission", &[]);
         true
     }
@@ -481,7 +519,8 @@ impl World {
             return;
         }
         if let Some(b) = self.bodies.iter().find(|b| {
-            b.site == site
+            !self.living()
+                && b.site == site
                 && !b.hidden
                 && !b.cleared
                 && b.found_at.is_some_and(|a| t >= a + DAY)
@@ -510,10 +549,7 @@ impl World {
                 self.record(i, None, "apprenticeship", &[]);
             }
         }
-        if self.people[i].job == 1
-            && self.people[i].employer.is_none()
-            && self.people[i].traits[6] >= 20
-        {
+        if self.people[i].job == 1 && self.people[i].employer.is_none() && self.hiring(i) {
             let o = self.plane.owner;
             if o != i
                 && o != 0
@@ -651,10 +687,28 @@ impl World {
         true
     }
     fn relief(&mut self, i: Id) {
+        let price = self.price(0);
         if self.people[i].site != 0 {
             return;
         }
         let t = self.clock.now;
+        let s = self.society.as_mut().unwrap();
+        if s.policy != 0
+            && s.care.active
+            && s.reserve == 0
+            && s.fund >= price
+            && t >= s.care.relief_due
+            && self.stock[0] > 20
+        {
+            s.fund -= price;
+            s.paid += price;
+            self.treasury += price;
+            self.stock[0] -= 1;
+            s.reserve += 1;
+            s.bought += 1;
+            s.care.relief_due = t + 120;
+            self.record(i, None, "market bought relief loaf", &[]);
+        }
         let s = self.society.as_mut().unwrap();
         if s.policy == 0 {
             return;
@@ -741,7 +795,9 @@ impl World {
             1 => format!(
                 "Workshop · Plane owned by {} · {}",
                 self.people[self.plane.owner].name,
-                if self
+                if self.needs_cleaning(1) {
+                    "Cleaning needed"
+                } else if self
                     .bodies
                     .iter()
                     .any(|b| b.site == 1 && !b.cleared && !b.hidden)

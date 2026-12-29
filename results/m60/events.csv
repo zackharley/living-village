@@ -1,0 +1,19 @@
+minute,actor,event,target
+0,Thomas,carpenter age 44,Lodger
+0,Peter 16,priest age 17,Lodger
+0,Hugh 31,carpenter age 51,Lodger
+0,Alan 46,reeve age 30,Head
+10,William,warned a neighbour,Edith 25
+13,Edith 25,warned a neighbour,William
+50,Alan 29,warned a neighbour,William
+63,William,warned a neighbour,Agnes 32
+63,William,left after seeing someone trusted,Agnes 32
+63,Edith 25,warned a neighbour,Agnes 32
+71,Agnes 32,warned a neighbour,Edith 25
+170,Alan 29,undertook to collect body,Thomas
+210,Alan 29,removed body,Thomas
+215,Alan 29,delivered to chapel,Thomas
+231,Agnes 32,undertook to collect body,Thomas
+241,Agnes 32,could not find body,Thomas
+286,John 27,burial,Thomas
+2609,Edith 25,finished cleaning,

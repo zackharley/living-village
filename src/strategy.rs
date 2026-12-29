@@ -65,8 +65,9 @@ impl World {
             self.pay_labour(i, &mut plan);
             self.planning.plans.insert(i, plan);
         }
+        let interval = self.job_interval();
         let m = self.intents.get_mut(&i).unwrap();
-        m.retry_job = (t / 360 + 1) * 360;
+        m.retry_job = (t / interval + 1) * interval;
         m.previous = if paid {
             "Market shift paid one coin"
         } else {
@@ -149,11 +150,12 @@ impl World {
     pub(crate) fn seek_safe_wage(&mut self, i: Id) -> bool {
         let t = self.clock.now;
         let p = &self.people[i];
+        let broke = self.living() && p.coins == 0;
         if self.planning.market.disable_safe_wage
-            || p.hunger < 95
+            || p.hunger < if broke { 70 } else { 95 }
             || p.fatigue >= 120
             || p.inventory[0] > 0
-            || self.work_block(i).is_none()
+            || (!broke && self.work_block(i).is_none())
             || self.personal_danger(i)
         {
             return false;
@@ -168,7 +170,11 @@ impl World {
             "Critical",
             "Pay for a meal",
             "Ask for market work",
-            "Usual work is unsafe",
+            if broke {
+                "No coins for the next meal"
+            } else {
+                "Usual work is unsafe"
+            },
             "Check local safety and wages",
         );
         m.seeking = true;

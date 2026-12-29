@@ -1,3 +1,5 @@
+mod community;
+use community::Care;
 mod society;
 pub use society::*;
 mod justice;
@@ -645,7 +647,8 @@ impl World {
         }
         let arrived = self.people[i].destination;
         if let Some(s) = arrived {
-            self.place(i, s)
+            self.place(i, s);
+            self.notice_arrival(i);
         }
         let escaped = self
             .situations
@@ -695,6 +698,9 @@ impl World {
             return true;
         }
         if field {
+            if self.deliver(i) || self.aftercare(i) {
+                return true;
+            }
             self.community(i);
             self.household(i);
             if self.complain(i) {
@@ -1011,6 +1017,9 @@ impl World {
             return false;
         }
         if job == 1 {
+            if self.needs_cleaning(1) {
+                return false;
+            }
             let busy = self.planning.kit_user.is_some()
                 || matches!(self.plane.location, Location::Using { .. });
             let kit = self.at_bench(i) && self.planning.plans.get(&i).is_some_and(|p| p.kits > 0);
@@ -1097,6 +1106,9 @@ impl World {
 }
 impl World {
     pub fn damage(&mut self, a: Option<Id>, v: Id, amount: i32) -> bool {
+        self.damage_with_evidence(a, v, amount, a.is_some())
+    }
+    pub fn damage_with_evidence(&mut self, a: Option<Id>, v: Id, amount: i32, blood: bool) -> bool {
         if amount <= 0
             || self.people[v].health == 0
             || a.is_some_and(|i| i == v || !self.local(i, v))
@@ -1140,7 +1152,7 @@ impl World {
             cause,
             evidence,
             hidden: false,
-            blood: a.is_some(),
+            blood,
             cleared: false,
             found_at: None,
             heir: None,
@@ -1178,6 +1190,39 @@ impl World {
             self.interrupt(i, observation);
         }
         true
+    }
+    pub(crate) fn settle_estate(&mut self, v: Id, cause: u64) {
+        let Some(k) = self
+            .bodies
+            .iter()
+            .position(|b| b.victim == v && b.heir.is_none())
+        else {
+            return;
+        };
+        if let Some(h) = self.successor(v) {
+            self.bodies[k].heir = Some(h);
+            for o in &mut self.owners {
+                if *o == v {
+                    *o = h
+                }
+            }
+            let coins = std::mem::take(&mut self.people[v].coins);
+            self.people[h].coins += coins;
+            let settlement = self.record(v, Some(h), &format!("estate {coins} coins"), &[cause]);
+            self.inherit_plane(v, h, settlement);
+            if let Some(s) = &mut self.society {
+                for g in 0..12 {
+                    let units = std::mem::take(&mut self.people[v].inventory[g]);
+                    self.people[h].inventory[g] += units;
+                }
+                for d in s.debts.iter_mut().flatten() {
+                    if d.lender == v {
+                        d.lender = h;
+                    }
+                }
+                s.debts[v] = None;
+            }
+        }
     }
     pub fn observe(&mut self, i: Id) {
         let site = self.people[i].site;
@@ -1235,37 +1280,8 @@ impl World {
                     }
                 }
             }
-            if i != 0 && self.bodies[k].heir.is_none() {
-                let home = self.people[v].home;
-                if let Some(h) = self
-                    .people
-                    .iter()
-                    .position(|p| p.home == home && p.health > 0)
-                {
-                    self.bodies[k].heir = Some(h);
-                    for o in &mut self.owners {
-                        if *o == v {
-                            *o = h
-                        }
-                    }
-                    let coins = std::mem::take(&mut self.people[v].coins);
-                    self.people[h].coins += coins;
-                    let settlement =
-                        self.record(v, Some(h), &format!("estate {coins} coins"), &[cause]);
-                    self.inherit_plane(v, h, settlement);
-                    if let Some(s) = &mut self.society {
-                        for g in 0..12 {
-                            let units = std::mem::take(&mut self.people[v].inventory[g]);
-                            self.people[h].inventory[g] += units;
-                        }
-                        for d in s.debts.iter_mut().flatten() {
-                            if d.lender == v {
-                                d.lender = h;
-                            }
-                        }
-                        s.debts[v] = None;
-                    }
-                }
+            if i != 0 && !self.living() {
+                self.settle_estate(v, cause);
             }
         }
         if self.people[i].job == 9 && site == 10 {

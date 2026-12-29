@@ -233,7 +233,8 @@ impl World {
         if !got {
             m.denied.push((j, t));
             m.failures += 1;
-            self.record(i, Some(j), "request declined", &[]);
+            let e = self.record(i, Some(j), "request declined", &[]);
+            self.remember_request(i, j, e);
         }
         let a = self.intents.entry(i).or_default();
         a.ask_after = t + 45;

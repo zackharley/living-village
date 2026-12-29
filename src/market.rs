@@ -14,13 +14,17 @@ pub struct Market {
     pub advances: BTreeMap<Id, (Id, u64)>,
 }
 impl World {
+    pub(crate) fn job_interval(&self) -> u64 {
+        if self.living() { 180 } else { 360 }
+    }
     pub fn job_open(&self) -> bool {
+        let interval = self.job_interval();
         self.treasury > 0
             && self
                 .planning
                 .market
                 .last_job
-                .is_none_or(|(at, _)| at / 360 != self.clock.now / 360)
+                .is_none_or(|(at, _)| at / interval != self.clock.now / interval)
     }
     pub(crate) fn hammer_ready(&mut self, i: Id) -> bool {
         let wear = self.planning.market.wear.entry(i).or_default();

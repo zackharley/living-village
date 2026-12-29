@@ -215,3 +215,18 @@ A failed harvest interrupts farming for a week. Villagers and the player can con
 ## M50 — Can the village carry on without Thomas?
 
 Play the Living village, Aftermath, Failed harvest or Matilda from Escape. Use E to interact, J for local news, F5 to save and F9 to restore. Compare 90 days in 100 villages, shocks and year-long traces in the Observatory.
+
+## M51–M60 · [William, Matilda and the workshop](community.md)
+
+| Stage | Rule or evidence |
+|---|---|
+| M51 | Reproduce the M50 delay, missing meal income and blood comparison in paired trials. |
+| M52 | Reassess during shock at ten-minute intervals or one minute after a local arrival. Keep one calendar entry per actor. |
+| M53 | Warn a familiar local person once per incident and reconsider shelter when trust or danger warrants it. |
+| M54 | Select one household head using age and resources. Link kin and dependents to that head. |
+| M55 | Remember one declined bread request for two days. A willing witness can make a separate trip to collect a body. |
+| M56 | Let hunger increase willingness to enter employment. Seek market wages earlier when broke. |
+| M57 | Require a local adult carpenter with funds and a vacancy to hire. Ask for short tool permits elsewhere. |
+| M58 | Separate removal, delivery, burial, cleaning and recovery after food and rest. |
+| M59 | Settle the estate once on removal. Rank household claims by kinship, adulthood, trade and trust. |
+| M60 | Compare 100 seeds across three situations and two rule sets. Test saves during removal and show both editions in the Observatory. |
