@@ -108,7 +108,7 @@ func start_village(seed,setup):
     residue=0
     scene_time=0
     if child.has("stdio"):
-        exchange([0,0,0,false,setup if setup in ["public","hidden","false","quiet","few","none"] else "restart-witness" if setup=="audit-witness" else "restart",int(seed)])
+        exchange([0,0,0,false,setup if setup in ["village","aftermath","winter","public","hidden","false","quiet","few","none"] else "restart-witness" if setup=="audit-witness" else "restart",int(seed)])
         draw_field(0)
         return
     var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
@@ -143,7 +143,7 @@ func controls():
     menu_box.hide()
     pause_box=button(layer,"Paused    ·    Resume",514,326,252,toggle_pause)
     pause_box.hide()
-    new_game=panel(layer,416,376,448,284)
+    new_game=panel(layer,416,368,448,333)
     label(new_game,"Start over and clear this journal",18,5,408,38,18,IVORY,true)
     button(new_game,"Village 7   ·   Plenty",16,53,200,func():start_village("7","control"))
     button(new_game,"Village 48   ·   Market",232,53,200,func():start_village("48","control"))
@@ -155,6 +155,8 @@ func controls():
     button(new_game,"7   ·   Five witnesses",232,182,200,func():start_village("7","few"))
     button(new_game,"7   ·   Quiet handout",16,225,200,func():start_village("7","quiet"))
     button(new_game,"7   ·   No food",232,225,200,func():start_village("7","none"))
+    button(new_game,"7   ·   Living village",16,268,200,func():start_village("7","village"))
+    button(new_game,"44   ·   Aftermath",232,268,200,func():start_village("44","aftermath"))
     new_game.hide()
     diary=panel(layer,22,120,670,510)
     heading=label(diary,"",20,12,600,36,24,GOLD,true)
@@ -164,7 +166,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M40    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M41    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)

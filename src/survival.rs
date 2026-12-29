@@ -326,6 +326,19 @@ impl World {
             + p.traits[7] / 3
             + c.strength(t) / 3;
         let cost = 35 + p.traits[0] / 2 + p.traits[2] / 3 + bond + crowd * 6;
+        let risk = self.exposure(i, j);
+        if pressure > cost && pressure <= cost + risk {
+            let s = self.society.as_mut().unwrap();
+            s.reconsidered += 1;
+            s.notes[i] = format!(
+                "Backed down near witnesses rather than risk a dispute with {}",
+                self.people[j].name
+            );
+            let m = &mut self.scarcity.as_mut().unwrap().minds[i];
+            m.retry = t + 120;
+            m.clues.retain(|x| x.who != j);
+            return false;
+        }
         if pressure <= cost {
             return false;
         }

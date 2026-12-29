@@ -154,6 +154,13 @@ impl World {
         }
         court.docket.push_back(a.clone());
         court.notices[i] = format!("Reported {} at the Hall", self.people[a.suspect].name);
+        if self.society.is_some() {
+            for k in 1..self.people.len() {
+                if k != i && self.local(k, i) && self.people[k].activity != "sleep" {
+                    self.society.as_mut().unwrap().known_reporters[k].insert(i);
+                }
+            }
+        }
         self.record(i, Some(a.suspect), "complaint", &[a.incident]);
         if confirmed {
             self.record(i, Some(a.suspect), "corroborated", &[a.incident]);

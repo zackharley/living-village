@@ -132,3 +132,7 @@ Compare nine versions of 100 villages. Press Escape in Godot to start a village 
 ## M40 — Who spoke up for William?
 
 Witnesses can warn housemates, withdraw help and report at the Hall. Employers can dismiss a worker they see strike someone. F3 shows recent accounts and filings. Compare the 100 pairs in the Observatory.
+
+## M41 — Who might report me?
+
+In Escape → Living village, nearby employers, friends and people seen filing at the Hall can deter theft. F3 shows the latest decision.

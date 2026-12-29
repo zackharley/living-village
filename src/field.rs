@@ -152,7 +152,7 @@ struct Field {
 }
 impl Field {
     fn new(seed: u64, case: &str) -> Self {
-        let mut w = if matches!(case, "audit-threat" | "audit-witness") {
+        let mut w = if matches!(case, "audit-threat" | "audit-witness" | "aftermath") {
             let mut w = World::playable(seed, true);
             w.advance(0);
             if case == "audit-threat" {
@@ -163,7 +163,16 @@ impl Field {
             w
         } else if matches!(
             case,
-            "control" | "free" | "public" | "hidden" | "false" | "quiet" | "few" | "none"
+            "control"
+                | "free"
+                | "village"
+                | "winter"
+                | "public"
+                | "hidden"
+                | "false"
+                | "quiet"
+                | "few"
+                | "none"
         ) {
             World::playable(seed, case != "free")
         } else {
@@ -181,6 +190,9 @@ impl Field {
             w.begin_survival("ordinary")
         };
         w.enable_justice();
+        if case == "village" || case == "aftermath" || case == "winter" {
+            w.settle(case);
+        }
         Self {
             w,
             frame: 0,
@@ -303,7 +315,12 @@ impl Field {
                     w.intents.get(&i),
                     a.hunger,
                     a.fatigue,
-                    format!("{}\n{}", w.food_report(i), w.justice_report(i))
+                    format!(
+                        "{}\n{}\n{}",
+                        w.food_report(i),
+                        w.justice_report(i),
+                        w.society.as_ref().map_or("", |s| s.notes[i].as_str())
+                    )
                 ])
             })
             .collect();
@@ -330,6 +347,12 @@ pub fn run(seed: u64, case: &str) {
             {
                 game = Field::new(7, &verb);
                 "The bread stall is empty. Open F3 to inspect food beliefs.".into()
+            }
+            Ok((0, _, _, _, verb, id @ (7 | 44)))
+                if matches!(verb.as_str(), "village" | "aftermath" | "winter") =>
+            {
+                game = Field::new(id as u64, &verb);
+                "A new village day begins".into()
             }
             Ok((0, _, _, _, verb, 44)) if verb == "restart-witness" => {
                 game = Field::new(44, "audit-witness");

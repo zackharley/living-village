@@ -1,3 +1,5 @@
+mod society;
+pub use society::*;
 mod justice;
 pub use justice::*;
 mod survival;
@@ -189,6 +191,8 @@ pub struct Body {
 #[derive(Clone, Serialize, Deserialize)]
 pub struct World {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub society: Option<Society>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub justice: Option<Justice>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scarcity: Option<Scarcity>,
@@ -240,6 +244,7 @@ impl World {
             intents: Default::default(),
             scarcity: None,
             justice: None,
+            society: None,
             needs_at: Default::default(),
             body: None,
             drop_point: None,
@@ -690,6 +695,7 @@ impl World {
             return true;
         }
         if field {
+            self.community(i);
             self.household(i);
             if self.complain(i) {
                 return true;
