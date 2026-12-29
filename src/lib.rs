@@ -907,7 +907,9 @@ impl World {
             self.damage(Some(i), j, 25);
             return;
         }
+        self.pass_word(i, j);
         let p = &mut self.people[i];
+
         let trait0 = p.traits[0];
         let t = p.tie(j);
         t.trust = (t.trust + 1).min(95);

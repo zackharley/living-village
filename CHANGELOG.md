@@ -2,6 +2,10 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M34 — Whose story does William trust?
+
+Conversations pass on food leads. Trust limits credibility, old information expires and dishonest speakers can redirect suspicion.
+
 ## M33 — Who saw the bread?
 
 Awake witnesses remember local purchases and meals in live play. Twelve leads per person decay with time.

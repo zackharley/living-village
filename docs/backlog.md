@@ -104,3 +104,7 @@ After Thomas died, William went a day without eating in 203 of 1,000 villages. L
 ## M33 — Who saw the bread?
 
 Awake witnesses remember local purchases and meals in live play. Twelve leads per person decay with time.
+
+## M34 — Whose story does William trust?
+
+Conversations pass on food leads. Trust limits credibility, old information expires and dishonest speakers can redirect suspicion.

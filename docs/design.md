@@ -147,3 +147,7 @@ Compare four mornings in 1,000 villages. Play village 44 before or after the kil
 ## M33 — Who saw the bread?
 
 Awake witnesses remember local purchases and meals in live play. Twelve leads per person decay with time.
+
+## M34 — Whose story does William trust?
+
+Conversations pass on food leads. Trust limits credibility, old information expires and dishonest speakers can redirect suspicion.

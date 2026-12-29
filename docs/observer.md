@@ -40,3 +40,7 @@ Press Escape and choose **Village 44 · Calm** to meet William and his employer 
 ## M33 — Who saw the bread?
 
 Awake witnesses remember local purchases and meals in live play. Twelve leads per person decay with time.
+
+## M34 — Whose story does William trust?
+
+Conversations pass on food leads. Trust limits credibility, old information expires and dishonest speakers can redirect suspicion.
