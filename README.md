@@ -1,5 +1,7 @@
 # The Living Village
 
+[Current plan · Validate one village before expanding trade](ECONOMY.md)
+
 [Roadmap from M40 to a functioning village](ROADMAP.md)
 
 **[Download Village Observer for Mac](https://github.com/zackharley/living-village/releases/latest/download/Village-Observer-Mac.zip)** · [Releases](https://github.com/zackharley/living-village/releases) · [Changelog](CHANGELOG.md) · [Release guide](RELEASING.md)

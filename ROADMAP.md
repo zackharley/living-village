@@ -1,5 +1,7 @@
 # From M40 to a functioning village
 
+**Current direction after [M62](docs/earnings.md)** · [One village in a living world](ECONOMY.md) covers the agreed research scope, proposed M63 accounting work and criteria for regional trade. The earlier proposals below remain for context.
+
 [M61 · Finding help](docs/delegation.md)
 
 [M60 outcome and remaining problems](docs/community.md) · [M51–M60 decisions](docs/design.md)
