@@ -14,6 +14,7 @@ impl LoafLead {
 }
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Mind {
+    pub damage_due: Option<u64>,
     pub since: Option<u64>,
     pub denied: Vec<(Id, u64)>,
     pub retry: u64,
@@ -240,4 +241,41 @@ impl World {
         self.schedule_task(i, "asking for bread", 8);
         true
     }
+}
+impl World {
+    pub(crate) fn fast(&mut self, i: Id) -> bool {
+        let Some(s) = &mut self.scarcity else {
+            return false;
+        };
+        let m = &mut s.minds[i];
+        let t = self.clock.now;
+        if self.people[i].hunger < 120 {
+            m.damage_due = None;
+            return false;
+        }
+        let due = m.damage_due.get_or_insert(t + DAY);
+        if t < *due {
+            return false;
+        }
+        let ticks = 1 + (t - *due) / (DAY / 2);
+        *due += ticks * (DAY / 2);
+        self.people[i].fatigue = (self.people[i].fatigue + 15).min(150);
+        self.record(i, None, "starvation damage", &[]);
+        self.damage(None, i, (10 * ticks).min(100) as i32);
+        self.people[i].health == 0
+    }
+}
+#[test]
+fn meals_cancel_pending_damage() {
+    let mut w = World::new(7, 50);
+    w.begin_survival("ordinary");
+    w.people[2].hunger = 150;
+    w.fast(2);
+    w.clock.now += DAY;
+    w.fast(2);
+    w.fast(2);
+    assert_eq!(w.people[2].health, 90);
+    w.people[2].hunger = 0;
+    w.fast(2);
+    assert_eq!(w.scarcity.unwrap().minds[2].damage_due, None);
 }

@@ -2,6 +2,10 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M36 — What happens after a day of severe hunger?
+
+After a day at high hunger, NPCs lose ten health and gain fatigue. Damage repeats every twelve hours until fed. This is accelerated game time.
+
 ## M35 — What if a neighbour refuses?
 
 Keep the goal until hunger subsides. Try a known local source and remember refusals for eight hours before asking again.

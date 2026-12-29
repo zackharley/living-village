@@ -622,6 +622,9 @@ impl World {
             155 + r(62) % 55
         };
         if field {
+            if self.fast(i) {
+                return true;
+            }
             self.update_needs(i);
         }
         let arrived = self.people[i].destination;
