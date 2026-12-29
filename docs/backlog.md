@@ -187,3 +187,7 @@ Play the Living village, Aftermath, Failed harvest or Matilda from Escape. Use E
 | M58 | Separate removal, delivery, burial, cleaning and recovery after food and rest. |
 | M59 | Settle the estate once on removal. Rank household claims by kinship, adulthood, trade and trust. |
 | M60 | Compare 100 seeds across three situations and two rule sets. Test saves during removal and show both editions in the Observatory. |
+
+## M61 · Local delegation
+
+Reproduce the four missed burials from M60. Test local refusals, parallel volunteers, interrupted burial and mid-duty replay. [Results](delegation.md). Investigate how people should hear that help is already on the way and how to handle a carrier who dies en route.

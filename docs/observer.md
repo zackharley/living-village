@@ -120,3 +120,9 @@ Press E near Thomas to talk, request permission or offer a tool. Return to meet 
 The default Living village, Aftermath, Matilda and Failed harvest use the new rules. Escape → Aftermath starts with Thomas dead at 10 am. Stay still to compare William’s first hour with [the trial](community.md). Walking closer can change how dangerous William thinks the workshop is. Use E to talk to a neighbour about household ties or outstanding responsibilities. J shows local news. The workshop can require cleaning after removal. The chapel trip and priest’s work run in the simulation without a dedicated carrying animation.
 
 F5 replaces ~/.living-village/m60.json and F9 restores it. M50 saves remain in their own slot. Earlier experimental scenes retain their old rules.
+
+## M61 · Finding help
+
+Escape opens four additional murder scenarios. In 34 and 68, watch who William asks for help after the morning killing. In 25 and 75 there is no priest. Follow the carrier to the chapel, where J shows how many people await burial. E can reveal an accepted duty. To follow a whole day without waiting, open [the Observatory](https://zackharley.github.io/living-village/#society) and select a village. The trial keeps the player still. Your movements and interactions may change events.
+
+F5 and F9 use ~/.living-village/m61.json. The M60 slot is untouched. A witness's private decision scores are available in the study, not through player conversations.

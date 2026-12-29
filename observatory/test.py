@@ -14,6 +14,11 @@ with sync_playwright() as p:
         for i in range(16):
             page.locator("nav button").nth(i).click()
             if i == 15:
+                assert "declined collection" in page.inner_text("#out61")
+                page.select_option("#seed61","25")
+                assert "began lay burial" in page.inner_text("#out61")
+                page.select_option("#blood61","unmarked")
+                assert "9 h 45 min" in page.inner_text("#out61")
                 assert "45 h 33 min" in page.inner_text("#compare60")
                 page.select_option("#trial60","7")
                 assert "M60" in page.inner_text("#compare60")

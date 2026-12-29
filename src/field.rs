@@ -447,7 +447,7 @@ fn slot() -> Result<std::path::PathBuf, String> {
     let home = std::env::var_os("HOME").ok_or("No home directory")?;
     Ok(std::path::PathBuf::from(home)
         .join(".living-village")
-        .join("m60.json"))
+        .join("m61.json"))
 }
 impl Field {
     fn save(&self) -> Result<(), String> {
@@ -460,7 +460,7 @@ impl Field {
             .map_err(|e| e.to_string())
     }
     fn load() -> Result<Self, String> {
-        let bytes = std::fs::read(slot()?).map_err(|_| "No saved M60 game")?;
+        let bytes = std::fs::read(slot()?).map_err(|_| "No saved M61 game")?;
         let state: Self = serde_json::from_slice(&bytes).map_err(|_| "Unreadable save")?;
         if state.w.people.len() != 50 || state.w.body.is_none() {
             return Err("Incompatible save".into());
@@ -500,7 +500,7 @@ pub fn run(seed: u64, case: &str) {
                 game = Field::new(7, &verb);
                 "The bread stall is empty. Open F3 to inspect food beliefs.".into()
             }
-            Ok((0, _, _, _, verb, id @ (7 | 44 | 53)))
+            Ok((0, _, _, _, verb, id @ (7 | 25 | 34 | 44 | 53 | 68 | 75)))
                 if matches!(verb.as_str(), "village" | "aftermath" | "winter") =>
             {
                 game = Field::new(id as u64, &verb);

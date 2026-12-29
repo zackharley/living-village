@@ -13,7 +13,8 @@ os.chdir(root)
 out = Path("observatory")
 version = (out / "milestone").read_text().strip()
 results = Path("results/m32")
-current = Path("results") / version
+current = Path("results/m60")
+latest = Path("results") / version
 results.mkdir(exist_ok=True)
 
 
@@ -152,6 +153,34 @@ if len(cohort.splitlines())!=601 or not set(focus.stdout.splitlines())<=set(coho
     sys.exit("Review the M60 trial set and rerun examples/community with 100 seeds")
 
 
+# Replay all four M60 failures and two controls. Compare the live traces
+# with their rows in the archived population study.
+subprocess.run(["cargo","build","--locked","--release","--example","delegation"],check=True)
+sample = subprocess.run(["target/release/examples/delegation","0"],capture_output=True,check=True)
+derived[latest/"encounters.csv"] = sample.stderr
+full = (latest/"delegation.csv").read_bytes()
+trials = list(csv.DictReader(full.decode().splitlines()))
+assert len(trials)==600 and set(sample.stdout.splitlines()) <= set(full.splitlines())
+baseline = {(r["seed"],r["case"]):r for r in trial_rows if r["rules"]=="M60"}
+assert {(r["seed"],r["case"],r["rules"]) for r in trials} == {
+    (*key, rule) for key in baseline for rule in ["M60","M61"]
+}
+for r in trials:
+    assert int(r["asks"]) == int(r["accepted"]) + int(r["refusals"])
+    if r["rules"]=="M60":
+        prior = baseline[r["seed"],r["case"]]
+        assert all(r[k]==prior[k] for k in ("removed","buried","boards","deaths"))
+    if int(r["buried"]):
+        assert 0 < int(r["removed"]) <= int(r["delivered"]) < int(r["buried"])
+    if int(r["lay"]):
+        assert int(r["lay"]) >= int(r["delivered"]) + 360
+encounters = list(csv.DictReader(sample.stderr.decode().splitlines()))
+trace = subprocess.run(["target/release/examples/delegation","100","--encounters"],capture_output=True,check=True)
+assert len(trace.stdout.splitlines())==201 and set(trace.stdout.splitlines())<=set(full.splitlines())
+assert set(sample.stderr.splitlines())<=set(trace.stderr.splitlines())
+assert all(len(r.split(b","))==10 and r.isascii() for r in trace.stderr.splitlines())
+derived[latest/"all-encounters.csv"]=trace.stderr
+
 summary = []
 for case, title in [("trust", "Normal market"), ("buffer", "Bread reserve"), ("murder", "Witnessed murder")]:
     group = [int(r["ever_activity"]) for r in rows if r["case"] == case and r["hour"] == "720"]
@@ -182,7 +211,13 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
-## Why did William leave?
+## Who helped William when John refused?
+
+John asked Margaret at the market. William found Peter. Margaret arrived first, and Peter found the workshop empty.
+
+[Read the M61 study](../docs/delegation.md) · [Follow the encounters](https://zackharley.github.io/living-village/#society) · [600 trials](../results/m61/delegation.csv) · [Selected events](../results/m61/encounters.csv)
+
+## Why did William leave in M60?
 
 When Agnes entered the workshop, William recognized his housemate. He warned Agnes and headed home. Later that afternoon Alan carried Thomas to the chapel. Edith finished cleaning the workshop early on day three.
 
@@ -276,7 +311,7 @@ files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | set(de
 for p in files:
     report += f"- [{p.parent.name} · {p.name}](../{p})\n"
 art = "<svg " + book.decode().split("<svg ",1)[1].split("</svg>",1)[0] + "</svg>"
-payload = dict(community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+payload = dict(delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

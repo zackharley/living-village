@@ -1,4 +1,5 @@
 mod community;
+mod delegation;
 use community::Care;
 mod society;
 pub use society::*;

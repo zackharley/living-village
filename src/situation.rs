@@ -46,11 +46,14 @@ impl World {
     pub(crate) fn imprint(&mut self, i: Id, k: usize, observed: u64) {
         let modern = self.living();
         let body = &self.bodies[k];
-        let p = &self.people[i];
         let state = self.situations.entry(i).or_default();
         if state.memories.iter().any(|m| m.incident == body.cause) {
             return;
         }
+        self.ask_later(i, k, observed);
+        let body = &self.bodies[k];
+        let p = &self.people[i];
+        let state = self.situations.get_mut(&i).unwrap();
         let intensity = (p.emotions[0] + p.emotions[2] + 100 - p.traits[1]).max(0) as u64;
         let duration = 180
             + intensity * 18

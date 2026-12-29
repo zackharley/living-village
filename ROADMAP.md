@@ -1,5 +1,7 @@
 # From M40 to a functioning village
 
+[M61 · Finding help](docs/delegation.md)
+
 [M60 outcome and remaining problems](docs/community.md) · [M51–M60 decisions](docs/design.md)
 [M50 implementation and remaining gaps](docs/society.md). The original proposal follows. The numbers below are planning labels. Revisit the order after each playable test.
 

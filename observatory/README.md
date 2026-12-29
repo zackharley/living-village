@@ -1,8 +1,14 @@
-# Village Observatory · M60
+# Village Observatory · M61
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
-## Why did William leave?
+## Who helped William when John refused?
+
+John asked Margaret at the market. William found Peter. Margaret arrived first, and Peter found the workshop empty.
+
+[Read the M61 study](../docs/delegation.md) · [Follow the encounters](https://zackharley.github.io/living-village/#society) · [600 trials](../results/m61/delegation.csv) · [Selected events](../results/m61/encounters.csv)
+
+## Why did William leave in M60?
 
 When Agnes entered the workshop, William recognized his housemate. He warned Agnes and headed home. Later that afternoon Alan carried Thomas to the chapel. Edith finished cleaning the workshop early on day three.
 
@@ -119,6 +125,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Acceptance gates](../docs/backlog.md)
 - [Why did William leave?](../docs/community.md)
 - [M32 • William’s day after the workshop killing](../docs/crisis.md)
+- [Who will help William?](../docs/delegation.md)
 - [M0 review and decision record](../docs/design.md)
 - [Would William steal a loaf?](../docs/famine.md)
 - [M19 • What changed for Peter, Hugh and Edith?](../docs/investigation.md)
@@ -288,3 +295,6 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m60 · field.json](../results/m60/field.json)
 - [m60 · focus.csv](../results/m60/focus.csv)
 - [m60 · purchases.json](../results/m60/purchases.json)
+- [m61 · all-encounters.csv](../results/m61/all-encounters.csv)
+- [m61 · delegation.csv](../results/m61/delegation.csv)
+- [m61 · encounters.csv](../results/m61/encounters.csv)

@@ -238,6 +238,15 @@ impl World {
         let s = self.society.as_ref().unwrap();
         let p = &self.people[i];
         if s.care.active {
+            if let Some(&v) = s
+                .care
+                .delegation
+                .ceremonies
+                .get(&i)
+                .filter(|_| matches!(p.activity.as_str(), "conducting burial" | "lay burial"))
+            {
+                return format!("I’m burying {}.", self.people[v].name);
+            }
             if let Some(&(v, _)) = s.care.transit.get(&i) {
                 return format!("I’m taking {} to the chapel.", self.people[v].name);
             }
@@ -806,6 +815,14 @@ impl World {
                 } else {
                     "Bench accessible"
                 }
+            ),
+            8 if s.care.delegation.active => format!(
+                "Chapel · {} awaiting burial",
+                s.care
+                    .removed
+                    .keys()
+                    .filter(|v| !s.care.buried.contains(*v))
+                    .count()
             ),
             10 => format!("Hall · {} coins in dues · {} judgments", s.fund, s.hearings),
             _ => String::new(),

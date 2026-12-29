@@ -75,5 +75,8 @@ func exercise():
     assert(s.world.cast[1][4]==0)
     s.start_village("53","village")
     assert(s.world.seed=="53" and s.world.news.contains("Workshop"))
+    for seed in ["34","68","25","75"]:
+        s.start_village(seed,"aftermath")
+        assert(s.world.seed==seed and s.world.cast[1][4]==0)
     print("Observer checks passed")
     quit()

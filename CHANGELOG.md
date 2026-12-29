@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M61 — Who will help William?
+
+Witnesses can ask nearby villagers to collect a body. People can decline or agree, and a later request can reach someone else. Carriers can return to check the chapel and conduct a burial if no service is underway.
+
+Choose 34, 68, 25 or 75 from Escape. In village 68, two people volunteer independently. The Observatory compares 600 M60 and M61 runs and shows the encounters behind the decisions. F5 and F9 use a new M61 slot. The universal Mac build is ad hoc signed and unnotarized.
+
 ## M60 — Why did William leave?
 
 This edition combines the M51 investigation and M52–M60 changes. Witnesses reconsider danger and warn familiar people. Villagers can remember bread requests, look for work earlier, take responsibility for the dead and ask an heir for permission outside the workshop. Removal, cleaning and burial now take separate actions. Compare 600 runs in the Observatory.

@@ -57,6 +57,7 @@ jobs:
             results/m*/workshop.csv
             results/m*/lean-year.csv
             results/m60/*.csv
+            results/m61/*.csv
       - name: Check published files
         run: |
           git diff --exit-code --stat

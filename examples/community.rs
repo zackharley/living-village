@@ -20,7 +20,7 @@ fn main() {
                 let start = w.clock.now;
                 let scene = case != "ordinary";
                 if modern {
-                    w.inhabit(if scene { "aftermath" } else { "village" });
+                    w.inhabit_m60(if scene { "aftermath" } else { "village" });
                 }
                 if seed == 44 && case == "blood" && modern {
                     for (j, p) in w

@@ -123,7 +123,7 @@ mod tests {
 impl World {
     // A memory of the workshop applies to that work site. Shock, a visible
     // threat and an obstructed market still rule out taking a market shift.
-    fn personal_danger(&self, i: Id) -> bool {
+    pub(crate) fn personal_danger(&self, i: Id) -> bool {
         let t = self.clock.now;
         self.situations.get(&i).is_some_and(|s| {
             s.pending.is_some()

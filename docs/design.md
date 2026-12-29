@@ -230,3 +230,7 @@ Play the Living village, Aftermath, Failed harvest or Matilda from Escape. Use E
 | M58 | Separate removal, delivery, burial, cleaning and recovery after food and rest. |
 | M59 | Settle the estate once on removal. Rank household claims by kinship, adulthood, trade and trust. |
 | M60 | Compare 100 seeds across three situations and two rule sets. Test saves during removal and show both editions in the Observatory. |
+
+## M61 · Local delegation
+
+[Study and limitations](delegation.md). Each direct witness who would otherwise decline a collection can remember one appeal per victim. The witness can ask a given person once. Contact requires local sight. The request carries an observed location and event reference. Accepting gives the helper a duty, without adding the witness’s beliefs about guilt. Each officiant reserves one named case. Interruption invalidates completion. A carrier’s appointment prompts a local check, preserving uncertainty until the chapel visit. All new lists are bounded by the finite population and incidents, and travel uses the existing calendar ticket.

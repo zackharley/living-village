@@ -43,7 +43,7 @@ const tales=[
  ['The workshop killing','Why did it take William an hour to report a murder?','William witnesses the murder of his employer, Thomas. Does William run for shelter or go straight to the village hall?']
 ]
 function story(){
- main.innerHTML='<div class="cover"><div><small>Stories from a simulated village · '+D.version+'</small><h1>Why did William leave?</h1><p>William saw the player kill Thomas. An hour later, William’s housemate Agnes walked into the workshop. That encounter changed William’s next decision.</p><button class="go" onclick="show(15)">Follow the village →</button><button onclick="show(14)">M40 · Witnesses →</button><button onclick="show(13)">M39 · Follow the bread →</button><button onclick="show(11)">Workshop crisis →</button></div>'+D.art+'</div>'+
+ main.innerHTML='<div class="cover"><div><small>Stories from a simulated village · '+D.version+'</small><h1>Who will help William?</h1><p>William and John each asked the other to move Thomas’s body. Both refused. They went looking for help separately.</p><button class="go" onclick="show(15)">Follow the village →</button><button onclick="show(14)">M40 · Witnesses →</button><button onclick="show(13)">M39 · Follow the bread →</button><button onclick="show(11)">Workshop crisis →</button></div>'+D.art+'</div>'+
  '<p><button class="go" onclick="show(12)">Three days without bread · Would William steal? →</button></p><p><button class="go" onclick="show(9)">M27 · Why did Agnes go six days without a meal? →</button></p><h2>M26 · Did buying one loaf cost Margaret her breakfast?</h2><p>At 10:02 we bought bread from the striped stall in village 48. There were eight loaves on the counter. We paid three coins and left seven loaves for everyone else.</p><p>The following morning at 07:08, Margaret, the village reeve, came to buy breakfast. She had 489 coins. The stall was empty.</p><p>We replayed the day from the same moment at the counter. This time we let a minute pass and kept our money. Margaret paid three coins and ate. Of the 49 villagers, Margaret was the only one whose activity, location, destination, hunger or health differed at a minute check over the next day.</p><details><summary>Compare both mornings</summary><p>We stayed at the stall in both runs. Each row shows Margaret after her attempt to eat. In the second run Margaret bought the last loaf, so both counters ended up empty.</p><table><tr><th>Yesterday</th><th>Breakfast</th><th>Coins</th><th>Hunger</th></tr><tr><td>We bought bread</td><td>Missed</td><td>489</td><td>73</td></tr><tr><td>We waited</td><td>Ate</td><td>486</td><td>0</td></tr></table><p>We found village 48 by looking for a purchase that changed a meal. This example tells us what can happen. It cannot tell us how often it happens.</p></details><h2>What happened in the starting village?</h2><p>In village 7 the stall had 498 loaves. We bought one and the price stayed at one coin. In a separate run we gave Thomas, the carpenter, a coin instead. Thomas went from nine coins to ten and his trust in us rose from 40 to 50. Neither action changed the five things we tracked over the next day.</p><p>This account follows the M26 release. Later versions can differ. Press Escape and start village 48. Go straight to the striped stall and buy a loaf. Press J for your journal or F3 to compare the two possible mornings. Taking longer or doing something else first can change the outcome.</p><h2>Earlier village stories</h2>'+
  '<div class="shelf">'+tales.map(([tag,title,desc],i)=>'<button class="tale" onclick="readTale('+i+')"><small>0'+(i+1)+' &nbsp; / &nbsp; '+tag+'</small><span>'+title+'</span>'+desc+'<b>Read the story →</b></button>').join('')+'</div>'+
  '<button class="go" onclick="show(5)">Investigate the last loaf · Follow Peter and 45 neighbours →</button><p class="key">The first two stories follow the same market day. The third takes place in a separate village. Each is a retelling of recorded actions. Open the evidence under a story to check what happened.</p><h2>Who leaves the workshop?</h2><p>Stand by Thomas for five minutes of play. A full hour passes in the village. In the original M25 test, Thomas and William stayed by their workstations. Walk outside and you can see other workers leave empty-handed and come back with supplies.</p><p>Across the village, '+D.field.watch[2].moved+' of 49 people had moved more than 30 centimetres from their starting spots within the first 90 seconds. We checked every five seconds, so we could miss a quick trip out and back. This counts the entire village, including people out of sight.</p><h2>The walk in village 7</h2><p>In the current game you steer with WASD. We walked out of the workshop in village 7 and turned toward the bread stall. The walk took 310 steps of the simulation clock, just over five seconds. Buying one loaf left us with six coins and three loaves.</p><p><a href="https://github.com/zackharley/living-village/releases/latest">Download the latest Mac app</a> · The earlier stories below keep their original rules.</p><button class="go" onclick="show(8)">M23 · Does speeding up the clock change the village? →</button> <button class="go" onclick="show(7)">M22 · Why could I give Thomas a coin but not William? →</button>'
@@ -327,7 +327,23 @@ function justiceStudy(){
 }
 function societyStudy(){
  const rows=D.society, ordinary=rows.filter(r=>r.days==='90')
- main.innerHTML=head('Village 44 · M60','Why did William leave?')+
+ main.innerHTML=head('Village 68 · M61','Who will help William?')+
+ '<p>At 10 am the player killed Thomas in the workshop. William saw it happen. In the previous run Thomas was still there a week later. This time William could ask someone else to go.</p>'+
+ table(['Time','What changed'],[
+ ['14:16','William returned to the workshop and saw that Thomas was still there. John checked the workshop 16 minutes later.'],
+ ['14:32','John asked William to move Thomas. William refused. Two minutes later William asked John and got the same answer. Neither trusted the other enough to overcome his reluctance.'],
+ ['15:24','At the market John asked Margaret to help. She agreed.'],
+ ['16:15','After Alan declined, William recruited Peter. William had no news of Margaret’s agreement.'],
+ ['17:59','Margaret removed Thomas and reached the chapel four minutes later.'],
+ ['18:07','Peter arrived at the workshop and found Thomas gone.'],
+ ['19:07','Matilda, a priest, finished the burial.']])+
+ '<h2>What if there is no priest?</h2><p>In village 25 William delivered Thomas to the chapel at 12:48. By 19:02 William had returned and found Thomas still awaiting burial. William conducted the burial himself, finishing at 20:32.</p>'+
+ '<h2>Did everyone get help?</h2><p>In M60 four villages left Thomas unburied. In M61 all 100 completed the burial and made boards again, with or without visible blood. Three other villagers still died in each set of 100 murder trials.</p>'+
+ '<p>Checking takes time. In the 100 trials without blood, the median time to the first new boards rose from 30 h 59 min to 42 h 30 min. Of the 98 workshops that reopened under both rules, 56 finished their first boards at exactly the same time. Six lost at least twelve hours.</p>'+
+ '<h2>Compare the same village</h2><p>The player stays in the workshop. M60 used the earlier rules. M61 allows requests and a return visit. Times below measure the wait since the killing. A dash means no event in seven days.</p>'+
+ '<label>Village <select id="seed61">'+options(Array.from({length:100},(_,i)=>i))+'</select></label> <label>Evidence <select id="blood61"><option value="blood">Visible blood</option><option value="unmarked">No visible blood</option></select></label><div id="out61"></div>'+
+ '<p>Try village 34 for a single volunteer or 75 for a burial without a priest. Numbers after names distinguish namesakes. The Library has the full study and both CSV files.</p>'+
+ '<hr><h2>Earlier evidence · Village 44 in M60</h2><h2>Why did William leave?</h2>'+
  '<p>At 10 am the player killed Thomas, a carpenter, in front of William, his employee. In the earlier simulation William stayed until 12:34. This time William noticed who came through the door.</p>'+
  table(['Time','What happened'],[
  ['10:10','After ten minutes frozen in place, William warned Edith, another carpenter.'],
@@ -354,6 +370,21 @@ function societyStudy(){
  '<p>The reeves could only spend what they collected. Even with imports, the worst recorded gap between meals was almost six days. A loaf arriving at the market does not guarantee it reaches the person who needs it.</p>'+
  '<h2>Does fear of witnesses change behaviour?</h2><p>In eleven public handouts, villagers backed down 190 times because someone nearby might report them or withdraw support. With that decision rule enabled we recorded 32 nonfatal attacks. With it disabled we recorded 39. A decision to back down can delay an attempt, so 190 decisions do not mean 190 prevented crimes.</p>'+
  '<p><button onclick="show(4)">Library · Methods and full data →</button></p>'
+ const [fields,...records]=atob(D.files['results/m61/all-encounters.csv']).trim().split('\n').map(line=>line.split(','))
+ const allEncounters=records.map(row=>Object.fromEntries(fields.map((key,i)=>[key,row[i]])))
+ const sel=$('#seed61'),variant=$('#blood61')
+ sel.value='68'
+ function review61(){
+ const matches=r=>r.seed===sel.value&&r.case===variant.value
+ const elapsed=n=>+n?Math.floor(n/60)+' h '+n%60+' min':'—'
+ const history=allEncounters.filter(matches)
+ const rows=D.delegation.filter(matches).reverse()
+ $('#out61').innerHTML=table(['Rules','Removed','Buried','First boards'],rows.map(r=>[r.rules,elapsed(r.removed),elapsed(r.buried),elapsed(r.boards)]))+
+ '<p>Villagers made '+rows[1].asks+' requests for help collecting bodies. Helpers accepted '+rows[1].accepted+' and declined '+rows[1].refusals+'.</p>'+
+ (history.length?table(['Elapsed','Person','Action','Other person'],history.map(r=>[elapsed(r.minute),r.actor,r.action+(r.reason?' ('+r.reason+')':''),r.target])):'')
+ }
+ sel.onchange=variant.onchange=review61
+ review61()
  const trial=$('#trial60')
  trial.value='44'
  trial.onchange=()=>{

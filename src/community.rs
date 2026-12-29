@@ -3,6 +3,8 @@ use super::*;
 use std::collections::BTreeMap;
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Care {
+    #[serde(default)]
+    pub delegation: crate::delegation::Delegation,
     pub active: bool,
     pub help: BTreeMap<Id, (Id, u64, u64)>,
     pub duty: BTreeMap<Id, (Id, u64)>,
@@ -20,6 +22,10 @@ impl World {
         self.society.as_ref().is_some_and(|s| s.care.active)
     }
     pub fn inhabit(&mut self, case: &str) {
+        self.inhabit_m60(case);
+        self.society.as_mut().unwrap().care.delegation.active = true;
+    }
+    pub fn inhabit_m60(&mut self, case: &str) {
         self.settle(case);
         let s = self.society.as_mut().unwrap();
         s.care.active = true;
@@ -238,7 +244,7 @@ impl World {
             .as_ref()
             .is_some_and(|s| s.care.dirty.contains(&site))
     }
-    fn care_trip(&mut self, i: Id, site: Id) {
+    pub(crate) fn care_trip(&mut self, i: Id, site: Id) {
         self.finish_plane(i);
         let d = self.travel(i, site);
         self.clock.add(self.clock.now + d, i);
@@ -272,7 +278,11 @@ impl World {
             self.record(i, None, "finished cleaning", &[]);
             return false;
         }
-        if site == 8 && p.job == 8 {
+        if s.delegation.active {
+            if self.chapel(i) {
+                return true;
+            }
+        } else if site == 8 && p.job == 8 {
             if let Some((&v, &e)) = s.removed.iter().find(|(v, _)| !s.buried.contains(*v)) {
                 if p.activity == "conducting burial" {
                     let a = self.society.as_mut().unwrap();
@@ -292,6 +302,16 @@ impl World {
         {
             return false;
         }
+        if self.society.as_ref().unwrap().care.delegation.active {
+            if self.personal_danger(i) {
+                return false;
+            }
+            if self.recheck(i) {
+                return true;
+            }
+            self.recruit(i);
+        }
+        let p = &self.people[i];
         if self.needs_cleaning(site) && SITES[p.job] == site && self.work_block(i).is_none() {
             self.finish_plane(i);
             self.schedule_task(i, "cleaning", 45);
@@ -370,6 +390,14 @@ impl World {
         let c = &mut self.society.as_mut().unwrap().care;
         c.transit.remove(&i);
         c.removed.insert(v, event);
+        if c.delegation.active {
+            c.delegation.returns.push(crate::delegation::Visit {
+                carrier: i,
+                victim: v,
+                due: self.clock.now + 360,
+                event,
+            });
+        }
         false
     }
 }
