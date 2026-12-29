@@ -2,6 +2,10 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M45 — What keeps the bakery open?
+
+Farmers supply grain. Millers turn grain into flour. Carts carry flour and fuel to the bakery. At market, E offers a paid delivery when supplies and capacity permit.
+
 ## M44 — Who may use the plane?
 
 Ask the owner for six hours of permission. Employment also grants use. Taking the plane without permission can prompt a witness report. Ownership stays with the estate on return.

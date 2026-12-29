@@ -1016,8 +1016,17 @@ impl World {
             }
             self.plane.shifts += 1;
         }
+        if !self.inputs(job) {
+            return false;
+        }
         let p = &mut self.people[i];
-        let amount = if job == 0 { 14 } else { 2 };
+        let amount = if job == 0 {
+            14
+        } else if self.society.is_some() && matches!(job, 3 | 4 | 7) {
+            5
+        } else {
+            2
+        };
         if let Some(m) = self.intents.get_mut(&i) {
             m.failures = 0;
         }

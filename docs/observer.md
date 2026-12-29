@@ -86,3 +86,7 @@ Offer a tool or coin loan through E. A borrower needs to meet the lender to retu
 ## M44 — Who may use the plane?
 
 Ask the owner for six hours of permission. Employment also grants use. Taking the plane without permission can prompt a witness report. Ownership stays with the estate on return.
+
+## M45 — What keeps the bakery open?
+
+Farmers supply grain. Millers turn grain into flour. Carts carry flour and fuel to the bakery. At market, E offers a paid delivery when supplies and capacity permit.

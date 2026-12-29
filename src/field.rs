@@ -236,6 +236,14 @@ impl Field {
         [x, z]
     }
     fn action(&mut self, verb: &str, id: usize) -> String {
+        if verb == "haul" {
+            return if self.w.haul() {
+                "Delivered supplies for one coin"
+            } else {
+                "No delivery available"
+            }
+            .into();
+        }
         if verb == "permission" && self.w.society.is_some() && id == self.w.plane.owner {
             return if self.w.permission(0) {
                 "Permission granted for six hours"
@@ -291,6 +299,9 @@ impl Field {
         let w = &self.w;
         let p = &w.people[0];
         let mut actions = vec![];
+        if w.society.is_some() && p.site == 0 {
+            actions.push(json!(["haul", 0, "Deliver bakery supplies for pay"]));
+        }
         let mut offer = |verb: &str, id: usize, label: String| {
             if available(w, verb, id) {
                 actions.push(json!([verb, id, label]));

@@ -2,6 +2,15 @@
 use super::*;
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Society {
+    pub flour_waiting: i64,
+    pub wood_waiting: i64,
+    pub shipments: u64,
+    pub imports: i64,
+    pub last_cart: u64,
+    pub closed_until: u64,
+    pub failed_harvest: u64,
+    pub delivered: i64,
+
     pub permit: Option<(Id, Id, u64)>,
 
     pub debts: Vec<Option<Promise>>,
@@ -22,6 +31,17 @@ pub struct Society {
 impl World {
     pub fn settle(&mut self, shock: &str) {
         self.society = Some(Society {
+            closed_until: if shock == "mill" {
+                self.clock.now + 7 * DAY
+            } else {
+                0
+            },
+            failed_harvest: if shock == "winter" {
+                self.clock.now + 7 * DAY
+            } else {
+                0
+            },
+
             debts: vec![None; self.people.len()],
 
             families: (0..self.people.len())
@@ -57,6 +77,10 @@ impl World {
         self.home_store(i);
 
         self.agreements(i);
+
+        if self.people[i].site == 0 {
+            self.cart();
+        }
     }
     pub fn exposure(&self, i: Id, j: Id) -> i32 {
         let Some(s) = &self.society else { return 0 };
@@ -274,6 +298,68 @@ impl World {
         }
         s.permit = Some((o, i, self.clock.now + 360));
         self.record(o, Some(i), "plane permission", &[]);
+        true
+    }
+}
+
+impl World {
+    fn cart(&mut self) {
+        let s = self.society.as_mut().unwrap();
+        if s.last_cart + 180 > self.clock.now {
+            return;
+        }
+        s.last_cart = self.clock.now;
+        for (g, store) in [(4, &mut s.flour_waiting), (7, &mut s.wood_waiting)] {
+            let units = self.stock[g].min(10).min((32 - *store).max(0));
+            self.stock[g] -= units;
+            *store += units;
+            s.delivered += units;
+        }
+        s.shipments += 1;
+    }
+    pub(crate) fn inputs(&mut self, job: Id) -> bool {
+        let Some(s) = &mut self.society else {
+            return true;
+        };
+        match job {
+            0 => {
+                if s.flour_waiting < 1 || s.wood_waiting < 1 {
+                    return false;
+                }
+                s.flour_waiting -= 1;
+                s.wood_waiting -= 1;
+            }
+            4 => {
+                if self.clock.now < s.closed_until || self.stock[3] < 1 {
+                    return false;
+                }
+                self.stock[3] -= 1;
+            }
+            3 if self.clock.now < s.failed_harvest => return false,
+            _ => (),
+        }
+        true
+    }
+    pub fn haul(&mut self) -> bool {
+        if self.society.is_none()
+            || self.people[0].site != 0
+            || self.treasury < 1
+            || self.stock[4] + self.stock[7] == 0
+        {
+            return false;
+        }
+        let s = self.society.as_mut().unwrap();
+        if s.last_cart + 180 > self.clock.now {
+            return false;
+        }
+        let before = s.delivered;
+        self.cart();
+        if self.society.as_ref().unwrap().delivered == before {
+            return false;
+        }
+        self.treasury -= 1;
+        self.people[0].coins += 1;
+        self.record(0, None, "paid delivery", &[]);
         true
     }
 }
