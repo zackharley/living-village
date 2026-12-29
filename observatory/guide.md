@@ -47,3 +47,5 @@ For the M32 shortage study reproduce examples/famine.rs. Review all five supplie
 M39 preserves the M32 study files and adds a combined M33–M39 experiment. Compare examples/shortage.rs and examples/dispute.rs output with docs/shortage.md before accepting the SHA-256 of shortage.csv followed by dispute.txt. The monthly table remains the M27–M32 benchmark. Current live purchases and input replays go into results/m39.
 
 M40 keeps the M39 shortage and dispute examples as controls. Review the totals from examples/justice.rs and the seed 7 event links in docs/justice.md before changing justice.sha256, computed over justice.csv followed by witnesses.txt.
+
+M50 combines M41–M50. Review examples/society.rs and examples/lean_year.rs against docs/society.md. The digest in society.sha256 covers their raw stdout concatenated in that order. The builder extracts households and the workshop trace. M40 controls remain in results/m40.

@@ -76,7 +76,7 @@ jobs:
           compression-level: 0
   publish:
     needs: mac
-    concurrency: publish-mac-milestone
+    concurrency: publish-mac-${{ inputs.milestone || github.ref_name }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

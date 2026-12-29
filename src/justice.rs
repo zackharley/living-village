@@ -45,7 +45,7 @@ impl World {
         if self.justice.is_none() {
             return;
         }
-        for i in 1..self.people.len() {
+        for i in usize::from(self.society.is_none())..self.people.len() {
             if i == suspect
                 || self.people[i].activity == "sleep"
                 || !self.local(i, suspect)
@@ -115,12 +115,12 @@ impl World {
         };
         let p = &self.people[i];
         let t = self.clock.now;
-        if i == 0
+        if (i == 0 && (self.society.is_none() || p.site != 10))
             || p.destination.is_some()
             || p.hunger >= 100
             || p.fatigue >= 100
             || t < court.next[i]
-            || p.traits[0] + p.traits[2] < 90
+            || (i != 0 && p.traits[0] + p.traits[2] < 90)
         {
             return false;
         }
@@ -165,7 +165,9 @@ impl World {
         if confirmed {
             self.record(i, Some(a.suspect), "corroborated", &[a.incident]);
         }
-        self.schedule_task(i, "filing complaint", 15);
+        if i != 0 {
+            self.schedule_task(i, "filing complaint", 15);
+        }
         true
     }
     pub fn justice_report(&self, i: Id) -> String {

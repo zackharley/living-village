@@ -70,7 +70,7 @@ fn receipt(wait: &World, now: &World, verb: &str, id: usize, message: &str) -> O
     Some(json!({"at":now.clock.now,"verb":verb,"target":id,"text":text,"detail":detail}))
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 struct Differences {
     seen: std::collections::BTreeSet<usize>,
     first: Option<Value>,
@@ -111,7 +111,7 @@ fn forecast(mut actual: World, mut without: World) -> Value {
     diff.report(DAY)
 }
 
-#[derive(Default)]
+#[derive(Default, serde::Serialize, serde::Deserialize)]
 struct Journal {
     entries: std::collections::VecDeque<Value>,
     omitted: u64,
@@ -145,6 +145,7 @@ impl Journal {
     }
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Field {
     journal: Journal,
     w: World,
@@ -236,6 +237,39 @@ impl Field {
         [x, z]
     }
     fn action(&mut self, verb: &str, id: usize) -> String {
+        if self.w.society.is_none()
+            || !matches!(
+                verb,
+                "donate" | "haul" | "lend" | "credit" | "permission" | "testify" | "hall" | "talk"
+            )
+        {
+            return self.act(verb, id);
+        }
+        let before = self.w.clone();
+        let msg = self.act(verb, id);
+        if self.w.serial != before.serial {
+            let text = if id > 0 && id < 50 {
+                format!("{} · {msg}", self.w.people[id].name)
+            } else {
+                msg.clone()
+            };
+            let entry = json!({"at":self.w.clock.now,"text":text,"detail":self.w.local_news(),"verb":verb,"target":id});
+            self.journal.append(entry, &self.w, before);
+        }
+        msg
+    }
+    fn act(&mut self, verb: &str, id: usize) -> String {
+        if verb == "testify" {
+            return if self.w.testify() {
+                "Statement filed"
+            } else {
+                "No eligible eyewitness account"
+            }
+            .into();
+        }
+        if verb == "hall" {
+            return self.w.hall_visit();
+        }
         if verb == "donate" {
             return if self.w.donate(0) {
                 "One loaf added to the village store"
@@ -279,7 +313,21 @@ impl Field {
             && self.w.local(0, id)
             && self.w.within(self.position(id), 2.)
         {
-            return self.w.conversation(id);
+            let p = &self.w.people[id];
+            let mut answer = self.w.conversation(id);
+            if let Some(boss) = p.employer {
+                answer = answer.replace(
+                    "I have an employer.",
+                    &format!("I work for {}.", self.w.people[boss].name),
+                );
+            }
+            if let Some(memory) = p.beliefs.iter().max_by_key(|m| m.confidence) {
+                if memory.confidence >= 60 {
+                    answer +=
+                        &format!("\nI heard that {} died.", self.w.people[memory.victim].name);
+                }
+            }
+            return answer;
         }
         if verb == "give" && (id >= 50 || !self.w.within(self.position(id), 2.)) {
             return "Out of reach".into();
@@ -307,6 +355,10 @@ impl Field {
         let w = &self.w;
         let p = &w.people[0];
         let mut actions = vec![];
+        if w.society.is_some() && p.site == 10 {
+            actions.push(json!(["testify", 0, "Give eyewitness testimony"]));
+            actions.push(json!(["hall", 0, "Ask the reeve about orders"]));
+        }
         if w.society.is_some() && p.site == 0 {
             actions.push(json!(["haul", 0, "Deliver bakery supplies for pay"]));
             if p.inventory[0] > 0 {
@@ -385,9 +437,35 @@ impl Field {
                 ])
             })
             .collect();
-        json!({"journal":self.journal.entries,"omitted":self.journal.omitted,"tracking":self.journal.shadow.is_some(),"cast":cast,"seconds":w.clock.now*60+self.frame%300/5,"place":w.room(0),"closed":w.door_closed,"coins":p.coins,"bread":p.inventory[0],"actions":actions,"message":message,"plane":w.plane.location,"floor":w.floor_anchor(),"seed":w.seed.to_string(),"events":w.events.iter().rev().take(10).collect::<Vec<_>>()})
+        json!({"news":w.local_news(),"journal":self.journal.entries,"omitted":self.journal.omitted,"tracking":self.journal.shadow.is_some(),"cast":cast,"seconds":w.clock.now*60+self.frame%300/5,"place":w.room(0),"closed":w.door_closed,"coins":p.coins,"bread":p.inventory[0],"actions":actions,"message":message,"plane":w.plane.location,"floor":w.floor_anchor(),"seed":w.seed.to_string(),"events":w.events.iter().rev().take(10).collect::<Vec<_>>()})
     }
 }
+fn slot() -> Result<std::path::PathBuf, String> {
+    let home = std::env::var_os("HOME").ok_or("No home directory")?;
+    Ok(std::path::PathBuf::from(home)
+        .join(".living-village")
+        .join("m50.json"))
+}
+impl Field {
+    fn save(&self) -> Result<(), String> {
+        let path = slot()?;
+        let bytes = serde_json::to_vec(self).map_err(|e| e.to_string())?;
+        std::fs::create_dir_all(path.parent().unwrap()).map_err(|e| e.to_string())?;
+        let temp = path.with_extension("tmp");
+        std::fs::write(&temp, bytes)
+            .and_then(|_| std::fs::rename(temp, path))
+            .map_err(|e| e.to_string())
+    }
+    fn load() -> Result<Self, String> {
+        let bytes = std::fs::read(slot()?).map_err(|_| "No saved M50 game")?;
+        let state: Self = serde_json::from_slice(&bytes).map_err(|_| "Unreadable save")?;
+        if state.w.people.len() != 50 || state.w.body.is_none() {
+            return Err("Incompatible save".into());
+        }
+        Ok(state)
+    }
+}
+
 pub fn run(seed: u64, case: &str) {
     let mut game = Field::new(seed, case);
     let mut out = io::stdout().lock();
@@ -396,6 +474,16 @@ pub fn run(seed: u64, case: &str) {
             break;
         }
         let message = match serde_json::from_str::<(u64, f64, f64, bool, String, usize)>(&line) {
+            Ok((0, _, _, _, verb, _)) if verb == "save" => {
+                game.save().map_or_else(|e| e, |_| "Game saved".into())
+            }
+            Ok((0, _, _, _, verb, _)) if verb == "load" => match Field::load() {
+                Ok(saved) => {
+                    game = saved;
+                    "Game restored".into()
+                }
+                Err(e) => e,
+            },
             Ok((0, _, _, _, verb, id @ (7 | 44 | 48))) if verb == "restart" => {
                 game = Field::new(id as u64, "control");
                 String::new()
@@ -409,7 +497,7 @@ pub fn run(seed: u64, case: &str) {
                 game = Field::new(7, &verb);
                 "The bread stall is empty. Open F3 to inspect food beliefs.".into()
             }
-            Ok((0, _, _, _, verb, id @ (7 | 44)))
+            Ok((0, _, _, _, verb, id @ (7 | 44 | 53)))
                 if matches!(verb.as_str(), "village" | "aftermath" | "winter") =>
             {
                 game = Field::new(id as u64, &verb);
@@ -510,4 +598,26 @@ mod journal_tests {
         assert_eq!(r["forecast"], r["live"]);
         assert!(g.journal.shadow.is_none());
     }
+}
+
+#[test]
+fn save_mid_loan_preserves_journal_and_future() {
+    let mut a = Field::new(7, "village");
+    let mut control = a.w.clone();
+    assert!(a.action("lend", 1).contains("accepted"));
+    assert_eq!(
+        a.w.people[0].inventory[9] + 1,
+        control.people[0].inventory[9]
+    );
+    a.step(127, [0., 0.], false);
+    let mut b: Field = serde_json::from_slice(&serde_json::to_vec(&a).unwrap()).unwrap();
+    for f in [&mut a, &mut b] {
+        f.step(3001, [0., 1.], false);
+        f.w.advance(DAY);
+        f.w.check();
+    }
+    control.advance(DAY + 10);
+    assert_eq!(a.w.hash(), b.w.hash());
+    assert_eq!(a.journal.entries, b.journal.entries);
+    assert_ne!(a.w.hash(), control.hash());
 }

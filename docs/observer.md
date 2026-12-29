@@ -106,3 +106,11 @@ At the Hall the reeve checks independent accounts and closes unsupported cases a
 ## M49 — Will anyone share the cost of relief?
 
 A failed harvest interrupts farming for a week. Villagers and the player can contribute loaves at market. The reeve spends finite dues and can import bread at a premium.
+
+## M50 — Can the village carry on without Thomas?
+
+Play the Living village, Aftermath, Failed harvest or Matilda from Escape. Use E to interact, J for local news, F5 to save and F9 to restore. Compare 90 days in 100 villages, shocks and year-long traces in the Observatory.
+
+M50 opens Living village 7. Escape also offers Aftermath in 44, Failed harvest in 7 and Matilda in 53. Earlier scenarios retain their earlier rules. F5 replaces one local save under ~/.living-village/m50.json. F9 restores the world, journal and pending comparisons. Use Fn with the function keys if macOS handles them. Loading discards subsequent progress. Camera position is separate.
+
+Press E near Thomas to talk, request permission or offer a tool. Return to meet the borrower for repayment. At market, haul supplies for one coin when there is room or donate a personal loaf. At the Hall, submit firsthand evidence or ask about an order. Check J for local information and F3 for private decisions. The player can move and act without managing the settlement.

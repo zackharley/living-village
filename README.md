@@ -4,9 +4,9 @@
 
 **[Download Village Observer for Mac](https://github.com/zackharley/living-village/releases/latest/download/Village-Observer-Mac.zip)** · [Releases](https://github.com/zackharley/living-village/releases) · [Changelog](CHANGELOG.md) · [Release guide](RELEASING.md)
 
-Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
+M50 starts in Living village. Press E to talk or trade, J for local news, Escape to change scenarios and F5 or F9 to save or restore one game. Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
 
-**M40 · [Who spoke up for William?](https://zackharley.github.io/living-village/#justice)** · [Controls](docs/observer.md)
+**M50 · [Who took over the workshop?](https://zackharley.github.io/living-village/#society) · [Results and limitations](docs/society.md)** · [Controls](docs/observer.md)
 
 [Compare William’s day in 1,000 villages](https://zackharley.github.io/living-village/#crisis) · [Read the findings](docs/crisis.md) · Press Escape in the app to play both openings in village 44.
 

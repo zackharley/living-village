@@ -1,6 +1,6 @@
 # From M40 to a functioning village
 
-Proposed sequence for the first playable village. M40 is the last shipped milestone in this plan. The numbers below are planning labels. Revisit the order after each playable test.
+[M50 implementation and remaining gaps](docs/society.md). The original proposal follows. The numbers below are planning labels. Revisit the order after each playable test.
 
 **Can the village carry on after Thomas dies?** If the carpenter is murdered, who cares for his dependants, who owns his tools, who pays William, who investigates, and who repairs the mill next week? A player should be able to discover the answers by living there. Different villages should have good reasons to reach different outcomes.
 

@@ -116,8 +116,21 @@ justice=run("cargo","run","--release","--locked","--example","justice")
 witnesses=run("cargo","run","--release","--locked","--example","justice","--","7")
 if hashlib.sha256(justice+witnesses).hexdigest() != (out/"justice.sha256").read_text().strip():
     sys.exit("Review M40 paired villages and Matilda’s complaint")
-derived[current/"justice.csv"]=justice
-derived[current/"witnesses.txt"]=witnesses
+derived[Path("results/m40/justice.csv")]=justice
+derived[Path("results/m40/witnesses.txt")]=witnesses
+society = run("cargo","run","--release","--locked","--example","society")
+lean = run("cargo","run","--release","--locked","--example","lean_year")
+if hashlib.sha256(society+lean).hexdigest() != (out/"society.sha256").read_text().strip():
+    sys.exit("Review M50 village 44, cottage 8 in village 53 and the matched trials")
+lines = society.decode().splitlines()
+totals = [line for line in lines if not line.startswith(("HOME,","TRACE,"))]
+homes = ["seed,cottage,min_health,open_loans,max_gap,high_turns,sleep,visits,work,shift_coin_gains,meals"]+[line[5:] for line in lines if line.startswith("HOME,")]
+workshop = ["minute,actor,action,target"]+[line[6:].replace(" ,",",") for line in lines if line.startswith("TRACE,")]
+assert len(homes)==1501 and len(totals)==213
+for name, rows50 in [("society",totals),("households",homes),("workshop",workshop)]:
+    derived[current/(name+".csv")]=("\n".join(rows50)+"\n").encode()
+derived[current/"lean-year.csv"]=lean
+
 summary = []
 for case, title in [("trust", "Normal market"), ("buffer", "Bread reserve"), ("murder", "Witnessed murder")]:
     group = [int(r["ever_activity"]) for r in rows if r["case"] == case and r["hour"] == "720"]
@@ -147,6 +160,10 @@ def table(columns, items):
 report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Who took over the workshop?
+
+[Read the M50 study](../docs/society.md) · [Explore 1,500 households](https://zackharley.github.io/living-village/#society) · [All trials](../results/m50/society.csv) · [Workshop events](../results/m50/workshop.csv) · [Village 53](../results/m50/lean-year.csv)
 
 ## Who spoke up for William?
 
@@ -232,7 +249,7 @@ files = sorted({p for p in Path("results").glob("m*/*") if p.is_file()} | set(de
 for p in files:
     report += f"- [{p.parent.name} · {p.name}](../{p})\n"
 art = "<svg " + book.decode().split("<svg ",1)[1].split("</svg>",1)[0] + "</svg>"
-payload = dict(justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+payload = dict(society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

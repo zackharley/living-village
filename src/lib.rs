@@ -1037,6 +1037,15 @@ impl World {
         if let Some(m) = self.intents.get_mut(&i) {
             m.failures = 0;
         }
+        let amount = amount
+            + u64::from(
+                matches!(job, 1 | 2 | 3 | 4)
+                    && p.inventory[9] > 0
+                    && self
+                        .society
+                        .as_ref()
+                        .is_some_and(|s| s.debts[i].is_some_and(|d| d.tool && !d.overdue)),
+            );
         self.output[job] += amount;
         // Outside merchants buy one unit per shift and any overflow at one coin.
         let produced = self.stock[job] + amount as i64;

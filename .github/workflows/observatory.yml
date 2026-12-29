@@ -17,7 +17,7 @@ permissions:
 jobs:
   edition:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
@@ -52,6 +52,10 @@ jobs:
             results/m*/dispute.txt
             results/m*/justice.csv
             results/m*/witnesses.txt
+            results/m*/society.csv
+            results/m*/households.csv
+            results/m*/workshop.csv
+            results/m*/lean-year.csv
       - name: Check published files
         run: |
           git diff --exit-code --stat

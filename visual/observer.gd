@@ -89,7 +89,7 @@ func _ready():
     controls()
     var args=OS.get_cmdline_user_args()
     var seed="7"
-    var setup="control"
+    var setup="village"
     for arg in args:
         if arg.begins_with("seed="):seed=arg.substr(5)
         if arg.begins_with("scenario="):setup=arg.substr(9)
@@ -131,6 +131,7 @@ func controls():
     label(keys,"WASD   Walk     Shift   Run     Drag   Look     E   Nearby     J   Journal     Esc   Pause     F3   Inspect",12,5,692,36,14,DIM).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     prompt=button(layer,"",478,594,324,toggle_actions)
     feedback=label(layer,"",240,527,800,54,16,IVORY)
+    feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
     feedback.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     feedback.add_theme_stylebox_override("normal",style("112324ed","ad925c"))
     feedback.visible=false
@@ -144,7 +145,7 @@ func controls():
     pause_box=button(layer,"Paused    ·    Resume",514,326,252,toggle_pause)
     pause_box.hide()
     new_game=panel(layer,416,351,448,365)
-    label(new_game,"Start over and clear this journal",18,5,408,38,18,IVORY,true)
+    label(new_game,"Restart  ·  F5 save  ·  F9 load",18,5,408,38,18,IVORY,true)
     button(new_game,"Village 7   ·   Plenty",16,53,200,func():start_village("7","control"))
     button(new_game,"Village 48   ·   Market",232,53,200,func():start_village("48","control"))
     button(new_game,"Village 44   ·   Calm",16,96,200,func():start_village("44","control"))
@@ -158,6 +159,7 @@ func controls():
     button(new_game,"7   ·   Living village",16,268,200,func():start_village("7","village"))
     button(new_game,"44   ·   Aftermath",232,268,200,func():start_village("44","aftermath"))
     button(new_game,"7   ·   Failed harvest",16,310,200,func():start_village("7","winter"))
+    button(new_game,"53   ·   Matilda",232,310,200,func():start_village("53","village"))
     new_game.hide()
     diary=panel(layer,22,120,670,510)
     heading=label(diary,"",20,12,600,36,24,GOLD,true)
@@ -167,7 +169,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M49    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M50    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -305,6 +307,15 @@ func _unhandled_input(e):
     if world.is_empty():return
     if e is InputEventKey and e.pressed and not e.echo:
         match e.keycode:
+            KEY_F5,KEY_F9:
+                drain()
+                if child.has("stdio"):
+                    menu_box.hide()
+                    diary.hide()
+                    inspector.hide()
+                    roster.clear()
+                    exchange([0,0,0,false,"save" if e.keycode==KEY_F5 else "load",0])
+                    draw_field(0)
             KEY_E:toggle_actions()
             KEY_ENTER:commit()
             KEY_ESCAPE,KEY_SPACE:toggle_pause()
@@ -404,6 +415,7 @@ func records():
             lines+=("   ·   tracking" if not i and world.tracking else "   ·   ended")
             lines+="\n"+difference(r.live)+"\n\nWhat if you stayed here for a day?   ·   forecast\n"+difference(r.forecast)+"\n"
         lines+="\n"
+    if world.get("news","")!="":lines=world.news+"\n\n"+lines
     if lines=="":lines="No completed actions yet. Press E near Thomas or the bread stall."
     if world.omitted:lines+="%d older entries omitted."%world.omitted
     history.text=lines

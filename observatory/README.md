@@ -1,6 +1,10 @@
-# Village Observatory · M40
+# Village Observatory · M50
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Who took over the workshop?
+
+[Read the M50 study](../docs/society.md) · [Explore 1,500 households](https://zackharley.github.io/living-village/#society) · [All trials](../results/m50/society.csv) · [Workshop events](../results/m50/workshop.csv) · [Village 53](../results/m50/lean-year.csv)
 
 ## Who spoke up for William?
 
@@ -33,7 +37,7 @@ After Thomas died, William went a day without eating in 203 of 1,000 villages. L
 
 ## M27 baseline
 
-[Explore the 200 villages](https://zackharley.github.io/living-village/#routines) · [Read the review](../docs/routines.md) · [Individual records](../results/m32/people.csv) · [Examples](../results/m32/routines.json) · [Purchases](../results/m40/purchases.json)
+[Explore the 200 villages](https://zackharley.github.io/living-village/#routines) · [Read the review](../docs/routines.md) · [Individual records](../results/m32/people.csv) · [Examples](../results/m32/routines.json) · [Purchases](../results/m50/purchases.json)
 
 All 229 villagers with a meal gap of at least two days were carpenters. In village 53, Agnes finally earned two coins but kept trying to work. Her stress prevented her from choosing a meal for hours even though she could afford bread.
 
@@ -41,7 +45,7 @@ All 229 villagers with a meal gap of at least two days were carpenters. In villa
 
 In village 48 we bought one of eight loaves at 10:02. Margaret had 489 coins the next morning, but the stall was empty. When we waited instead, Margaret bought the last loaf and ate. In village 7 the stall had 498 loaves. Buying one changed nobody’s routine in our day-long comparison.
 
-[Current play guide](../docs/observer.md) · [Input replay](../results/m40/field.json). Walk out of the workshop, turn toward the striped awning and buy bread. The studies below preserve the earlier village rules.
+[Current play guide](../docs/observer.md) · [Input replay](../results/m50/field.json). Walk out of the workshop, turn toward the striped awning and buy bread. The studies below preserve the earlier village rules.
 
 ## Does speeding up the clock change the village?
 
@@ -122,6 +126,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [What changed after Thomas died?](../docs/results.md)
 - [M27 • Why did Agnes go six days without a meal?](../docs/routines.md)
 - [Why did Thomas try to steal from William?](../docs/shortage.md)
+- [Can the village carry on without Thomas?](../docs/society.md)
 - [The Living Village • The Carpenter’s Apprentice](../docs/visual.md)
 - [Workshop experiment • M14 and M15](../docs/workshop.md)
 
@@ -265,3 +270,9 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m40 · justice.csv](../results/m40/justice.csv)
 - [m40 · purchases.json](../results/m40/purchases.json)
 - [m40 · witnesses.txt](../results/m40/witnesses.txt)
+- [m50 · field.json](../results/m50/field.json)
+- [m50 · households.csv](../results/m50/households.csv)
+- [m50 · lean-year.csv](../results/m50/lean-year.csv)
+- [m50 · purchases.json](../results/m50/purchases.json)
+- [m50 · society.csv](../results/m50/society.csv)
+- [m50 · workshop.csv](../results/m50/workshop.csv)

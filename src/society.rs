@@ -2,6 +2,10 @@
 use super::*;
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Society {
+    pub provisions: Vec<bool>,
+    pub purchased_at: Vec<u64>,
+    pub last_haul: u64,
+    pub disabled_risk: bool,
     pub aid: u64,
     pub donated: u64,
     pub next_help: u64,
@@ -58,7 +62,14 @@ pub struct Society {
 }
 impl World {
     pub fn settle(&mut self, shock: &str) {
+        if shock == "winter" {
+            self.stock[0] = self.stock[0].min(40);
+            self.stock[3] = 0;
+            self.stock[4] = self.stock[4].min(10);
+        }
         self.society = Some(Society {
+            provisions: vec![false; self.people.len()],
+            purchased_at: vec![0; self.people.len()],
             policy: 2,
 
             reeve: (1..self.people.len())
@@ -72,7 +83,7 @@ impl World {
             } else {
                 0
             },
-            failed_harvest: if shock == "winter" {
+            failed_harvest: if matches!(shock, "winter" | "buffered") {
                 self.clock.now + 7 * DAY
             } else {
                 0
@@ -128,6 +139,9 @@ impl World {
     }
     pub fn exposure(&self, i: Id, j: Id) -> i32 {
         let Some(s) = &self.society else { return 0 };
+        if s.disabled_risk {
+            return 0;
+        }
         let p = &self.people[i];
         (1..self.people.len())
             .filter(|&k| {
@@ -161,13 +175,35 @@ pub enum House {
 }
 impl World {
     fn home_store(&mut self, i: Id) {
+        let s = self.society.as_ref().unwrap();
+        let t = self.clock.now;
+        let p = &self.people[i];
+        if p.site == 0
+            && s.families[i] == House::Head
+            && t >= s.purchased_at[i] + DAY
+            && !s.provisions[i]
+            && p.coins >= 3 * self.price(0)
+            && p.hunger < 60
+            && self.stock[0] > 50
+            && self.buy(i, 0)
+        {
+            self.people[i].inventory[0] -= 1;
+            let s = self.society.as_mut().unwrap();
+            s.provisions[i] = true;
+            s.purchased_at[i] = t;
+            self.record(i, None, "packed household loaf", &[]);
+        }
         let p = &mut self.people[i];
         let h = p.home;
         let s = self.society.as_mut().unwrap();
         if p.site != h || s.families[i] == House::Lodger {
             return;
         }
-        if p.inventory[0] == 0 && p.hunger >= 75 && s.pantries[h] > 0 {
+        if s.provisions[i] && s.pantries[h] < 3 {
+            s.provisions[i] = false;
+            s.pantries[h] += 1;
+        }
+        if p.inventory[0] == 0 && p.hunger >= 55 && s.pantries[h] > 0 {
             s.pantries[h] -= 1;
             p.inventory[0] += 1;
             s.shared += 1;
@@ -194,7 +230,18 @@ impl World {
             House::Dependent(h) => format!("I depend on {}", self.people[h].name),
             House::Lodger => "I rent a room".into(),
         };
-        format!("{who} at {}. {}", self.places[p.home], s.notes[i])
+        format!(
+            "{who} at {}. {} {}",
+            self.places[p.home],
+            if p.hunger >= 100 && p.coins == 0 {
+                "I cannot afford bread."
+            } else if p.employer.is_some() {
+                "I have an employer."
+            } else {
+                ""
+            },
+            s.notes[i]
+        )
     }
 }
 
@@ -393,14 +440,27 @@ impl World {
             return false;
         }
         let s = self.society.as_mut().unwrap();
-        if s.last_cart + 180 > self.clock.now {
+        if s.last_haul + 60 > self.clock.now {
             return false;
         }
-        let before = s.delivered;
-        self.cart();
-        if self.society.as_ref().unwrap().delivered == before {
+        let Some(g) = [4, 7].into_iter().find(|&g| {
+            self.stock[g] > 0
+                && if g == 4 {
+                    s.flour_waiting < 32
+                } else {
+                    s.wood_waiting < 32
+                }
+        }) else {
             return false;
+        };
+        self.stock[g] -= 1;
+        if g == 4 {
+            s.flour_waiting += 1
+        } else {
+            s.wood_waiting += 1
         }
+        s.last_haul = self.clock.now;
+        s.delivered += 1;
         self.treasury -= 1;
         self.people[0].coins += 1;
         self.record(0, None, "paid delivery", &[]);
@@ -644,5 +704,187 @@ impl World {
                 self.record(i, None, "imported bread", &[]);
             }
         }
+    }
+}
+impl World {
+    pub fn testify(&mut self) -> bool {
+        self.society.is_some() && self.complain(0)
+    }
+    pub fn hall_visit(&mut self) -> String {
+        if self.people[0].site != 10 || self.society.is_none() {
+            return "Visit the Hall first".into();
+        }
+        self.hearing(0);
+        let s = self.society.as_ref().unwrap();
+        format!(
+            "{} · Village fund {} · {} open orders. {}",
+            s.reeve.map_or("Office vacant".to_string(), |i| format!(
+                "Reeve {}",
+                self.people[i].name
+            )),
+            s.fund,
+            s.orders.len(),
+            s.notes[0]
+        )
+    }
+    pub fn local_news(&self) -> String {
+        let Some(s) = &self.society else {
+            return String::new();
+        };
+        match self.people[0].site {
+            0 => format!(
+                "Market · {} loaves at {} coins · {} in relief",
+                self.stock[0],
+                self.price(0),
+                s.reserve
+            ),
+            1 => format!(
+                "Workshop · Plane owned by {} · {}",
+                self.people[self.plane.owner].name,
+                if self
+                    .bodies
+                    .iter()
+                    .any(|b| b.site == 1 && !b.cleared && !b.hidden)
+                {
+                    "Scene still closed"
+                } else {
+                    "Bench accessible"
+                }
+            ),
+            10 => format!("Hall · {} coins in dues · {} judgments", s.fund, s.hearings),
+            _ => String::new(),
+        }
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn opening() -> World {
+        let mut w = World::playable(7, true);
+        w.advance(0);
+        w.begin_survival("ordinary");
+        w.enable_justice();
+        w.settle("village");
+        w
+    }
+    #[test]
+    fn risk_uses_visible_witnesses_only() {
+        let mut w = opening();
+        for j in 1..=4 {
+            w.place(j, 0);
+            w.people[j].activity = "visit".into();
+        }
+        let a = w.exposure(2, 3);
+        w.people[3].inventory[0] = 500;
+        assert_eq!(a, w.exposure(2, 3));
+        w.society.as_mut().unwrap().known_reporters[2].insert(1);
+        assert!(w.exposure(2, 3) >= a);
+        w.place(1, 10);
+        assert!(w.exposure(2, 3) < a);
+    }
+    #[test]
+    fn a_loan_cannot_duplicate_tools() {
+        let mut w = opening();
+        let before = w.people[0].inventory[9];
+        assert!(w.offer_loan(0, 1, true));
+        assert!(!w.offer_loan(0, 1, true));
+        assert_eq!(w.people[0].inventory[9] + 1, before);
+        w.clock.now += DAY;
+        w.agreements(1);
+        w.agreements(1);
+        assert_eq!(w.people[0].inventory[9], before);
+        assert_eq!(w.society.as_ref().unwrap().returned, 1);
+    }
+    #[test]
+    fn lodgers_do_not_have_a_claim() {
+        let mut w = opening();
+        let h = w.people[1].home;
+        w.place(1, h);
+        w.people[1].inventory[0] = 0;
+        w.people[1].hunger = 100;
+        let s = w.society.as_mut().unwrap();
+        s.pantries[h] = 1;
+        s.families[1] = House::Lodger;
+        w.home_store(1);
+        assert_eq!(w.people[1].inventory[0], 0);
+        w.society.as_mut().unwrap().families[1] = House::Dependent(16);
+        w.home_store(1);
+        assert_eq!(w.people[1].inventory[0], 1);
+        assert_eq!(w.society.unwrap().pantries[h], 0);
+    }
+    #[test]
+    fn inputs_and_rights_are_checked() {
+        let mut w = opening();
+        assert!(w.plane_right(2));
+        assert!(!w.plane_right(0));
+        assert!(w.permission(0));
+        assert!(w.plane_right(0));
+        w.clock.now += 360;
+        assert!(!w.plane_right(0));
+        w.society.as_mut().unwrap().flour_waiting = 1;
+        assert!(!w.inputs(0));
+        assert_eq!(w.society.as_ref().unwrap().flour_waiting, 1);
+        w.society.as_mut().unwrap().wood_waiting = 1;
+        assert!(w.inputs(0));
+        assert!(!w.inputs(0));
+    }
+    #[test]
+    fn two_witnesses_one_order_and_replay() {
+        let mut w = opening();
+        w.society.as_mut().unwrap().reeve = Some(3);
+        for i in 1..=5 {
+            w.place(i, 10);
+            w.people[i].activity = "visit".into();
+            w.people[i].hunger = 20;
+            w.people[i].fatigue = 20;
+            w.people[i].traits[0] = 90;
+        }
+        w.people[1].coins = 10;
+        let a = Account {
+            incident: 101,
+            at: w.clock.now - 200,
+            source: 4,
+            victim: 2,
+            suspect: 1,
+            act: "threat".into(),
+            filed: true,
+        };
+        w.justice.as_mut().unwrap().docket.push_back(a.clone());
+        w.hearing(1);
+        assert_eq!(w.society.as_ref().unwrap().hearings, 0);
+        w.justice
+            .as_mut()
+            .unwrap()
+            .docket
+            .push_back(Account { source: 5, ..a });
+        w.hearing(1);
+        assert_eq!(w.society.as_ref().unwrap().orders.len(), 1);
+        let mut replay: World = serde_json::from_slice(&serde_json::to_vec(&w).unwrap()).unwrap();
+        for state in [&mut w, &mut replay] {
+            let before = state.people[2].coins;
+            state.society.as_mut().unwrap().next_office = 0;
+            state.hearing(1);
+            state.hearing(1);
+            assert_eq!(state.people[2].coins, before + 1);
+            assert_eq!(state.people[1].coins, 9);
+            state.advance(2 * DAY);
+            state.check();
+        }
+        assert_eq!(w.hash(), replay.hash());
+    }
+    #[test]
+    fn an_empty_fund_cannot_import() {
+        let mut w = opening();
+        w.place(3, 0);
+        w.stock[0] = 0;
+        let s = w.society.as_mut().unwrap();
+        s.reeve = Some(3);
+        w.people[3].inventory[0] = 0;
+        w.relief(3);
+        assert_eq!(w.society.as_ref().unwrap().imports, 0);
+        w.society.as_mut().unwrap().fund = 3;
+        w.relief(3);
+        assert_eq!(w.society.as_ref().unwrap().imports, 2);
+        assert_eq!(w.society.unwrap().fund, 0);
     }
 }

@@ -1,0 +1,27 @@
+day,minute,person,job,activity,health,coins,market,price,carried,kind
+9,11881,Matilda 8,carpenter,waiting for bench,90,0,499,1,0,starvation damage
+9,12658,Matilda 8,carpenter,travel,80,0,453,1,0,starvation damage
+10,13326,Matilda 8,carpenter,gathering materials,70,0,500,1,0,starvation damage
+10,14098,Matilda 8,carpenter,sleep,60,0,452,1,0,starvation damage
+13,18393,Matilda 8,carpenter,travel,50,0,475,1,0,starvation damage
+14,19113,Matilda 8,carpenter,waiting for bench,40,0,500,1,0,starvation damage
+15,20195,Agnes 5,carpenter,asking for bread,90,0,500,1,0,starvation damage
+15,20882,Agnes 5,carpenter,sleep,80,0,488,1,0,starvation damage
+16,23006,Matilda 8,carpenter,gathering materials,30,0,500,1,0,starvation damage
+18,24822,Agnes 5,carpenter,taking a break,70,0,499,1,0,starvation damage
+18,25610,Agnes 5,carpenter,travel,60,0,468,1,0,starvation damage
+25,34879,Agnes 5,carpenter,gathering materials,50,0,498,1,0,starvation damage
+25,35691,Agnes 5,carpenter,travel,40,0,461,1,0,starvation damage
+26,36320,Agnes 5,carpenter,gathering materials,30,0,493,1,0,starvation damage
+26,37098,Agnes 5,carpenter,sleep,20,0,483,1,0,starvation damage
+28,39173,Matilda 8,carpenter,gathering materials,20,0,498,1,0,starvation damage
+28,40017,Matilda 8,carpenter,travel,10,0,456,1,0,starvation damage
+46,65952,Matilda 8,carpenter,dead,0,0,456,1,0,natural death
+46,65952,Matilda 8,carpenter,dead,0,0,456,1,0,starvation damage
+105,150870,Agnes 5,carpenter,asking for bread,10,0,477,1,0,starvation damage
+113,162410,Agnes 5,carpenter,dead,0,0,463,1,0,natural death
+113,162410,Agnes 5,carpenter,dead,0,0,463,1,0,starvation damage
+116,165920,John 6,carpenter,dead,0,0,497,1,0,killing
+149,213234,John 35,shepherd,dead,0,2464,500,1,0,killing
+157,226027,Agnes 36,brewer,dead,0,2385,500,1,0,killing
+161,231833,Peter 21,miller,dead,0,4689,500,1,0,killing
