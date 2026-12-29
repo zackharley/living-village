@@ -2,6 +2,10 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M47 — Who is responsible for village funds?
+
+A reeve collects one coin per week from solvent villagers met at the Hall. Service takes time. An eligible successor can fill a vacant office.
+
 ## M46 — Who reopens the workshop?
 
 An heir receives personal stock, coins and the plane. A reported death can lead to local burial. Carpenters can join the new owner. Market shortages open six-hour apprenticeships.

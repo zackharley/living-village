@@ -2,6 +2,14 @@
 use super::*;
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Society {
+    pub reeve: Option<Id>,
+    pub dues: Vec<u64>,
+    pub fund: i64,
+    pub taxes: i64,
+    pub elections: u64,
+    pub next_office: u64,
+    pub reserve: u32,
+
     pub training: Vec<Option<(Id, u64)>>,
     pub trainees: u64,
     pub burials: u64,
@@ -37,6 +45,10 @@ pub struct Society {
 impl World {
     pub fn settle(&mut self, shock: &str) {
         self.society = Some(Society {
+            reeve: (1..self.people.len())
+                .find(|&j| self.people[j].job == 9 && self.people[j].health > 0),
+            dues: vec![0; self.people.len()],
+
             training: vec![None; self.people.len()],
 
             closed_until: if shock == "mill" {
@@ -91,6 +103,8 @@ impl World {
         }
 
         self.rebuild(i);
+
+        self.office(i);
     }
     pub fn exposure(&self, i: Id, j: Id) -> i32 {
         let Some(s) = &self.society else { return 0 };
@@ -435,6 +449,38 @@ impl World {
                 self.society.as_mut().unwrap().hired += 1;
                 self.record(i, Some(o), "joined workshop", &[]);
             }
+        }
+    }
+}
+
+impl World {
+    fn office(&mut self, i: Id) {
+        let t = self.clock.now;
+        let s = self.society.as_mut().unwrap();
+        if self.people[i].site != 10 {
+            return;
+        }
+        if s.reeve.is_none_or(|r| self.people[r].health == 0)
+            && t >= s.next_office
+            && (self.people[i].job == 9 || self.people[i].traits[0] > 60)
+        {
+            s.reeve = Some(i);
+            s.elections += 1;
+            self.record(i, None, "took office", &[]);
+            return;
+        }
+        let Some(r) = s.reeve else { return };
+        if i == r || !self.local(i, r) || self.people[r].activity == "sleep" {
+            return;
+        }
+        let s = self.society.as_mut().unwrap();
+        if self.people[i].coins >= 12 && t >= s.dues[i] && t >= s.next_office {
+            s.dues[i] = t + DAY * 7;
+            s.next_office = t + 15;
+            s.fund += 1;
+            s.taxes += 1;
+            self.people[i].coins -= 1;
+            self.record(r, Some(i), "dues collected", &[]);
         }
     }
 }
