@@ -8,6 +8,30 @@ func exercise():
     root.add_child(s)
     s.set_process(false)
     assert(s.world.seed=="7")
+    # Deliver three ticks together, then render twice without a reply.
+    var player=s.agents[0]
+    var origin=s.world.cast[0][1]
+    var initial_phase=player.phase
+    var stalls=0
+    var largest=0.
+    for frame in 120:
+        if frame%3==0:s.world.cast[0][1]+=1.4*3/60.
+        var prev=player.position.x
+        s.draw_field(1./60)
+        var dx=player.position.x-prev
+        if dx<=0:stalls+=1
+        largest=maxf(largest,dx)
+        assert(absf(s.camera.position.distance_to(player.position+Vector3.UP*1.1)-s.distance)<.001)
+    print("Walk stalls ",stalls," peak step ",largest," cycles ",(player.phase-initial_phase)/TAU)
+    assert(stalls==0 and largest<.04)
+    assert(player.phase-initial_phase>11.8)
+    for frame in 30:s.draw_field(1./60)
+    assert(absf(player.position.x-origin-2.8)<.001)
+    assert(absf(player.phase-initial_phase-2.8*4.45)<.001)
+    assert(absf(player.legs[0].rotation.x)<.001)
+    s.world.cast[0][1]=origin
+    s.draw_field(0)
+    assert(absf(player.position.x-origin)<.001)
     var x=s.world.cast[0][1]
     s.toggle_actions()
     assert(s.menu_box.visible)

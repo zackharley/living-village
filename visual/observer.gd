@@ -286,7 +286,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M70.12    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M70.13    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -372,6 +372,7 @@ func recover():
     diary.hide()
     inspector.hide()
     accept(reply)
+    draw_field(0)
     show_message("Reconnected. Restored a recent snapshot. Check your last action.")
     return true
 
@@ -448,7 +449,16 @@ func _process(dt):
 
 func draw_field(dt):
     if world.is_empty():return
-    var center=ground(Vector2(world.cast[0][1],world.cast[0][2]))+Vector3.UP*1.1
+    # Replies can cover several ticks. Follow the confirmed body without
+    # extrapolating through walls. Loads, pauses and large jumps snap directly.
+    var body=Vector2(world.cast[0][1],world.cast[0][2])
+    var last=agents[0].last
+    var previous=Vector2(last.x,last.z)
+    var gap=previous.distance_to(body)
+    if dt>0 and gap>.0001 and gap<.85:
+        body=previous.lerp(body,1.-exp(-dt/.042))
+    var player_pos=ground(body)
+    var center=player_pos+Vector3.UP*1.1
     camera.position=center+(V(sin(yaw),0,cos(yaw))*cos(tilt)+Vector3.UP*sin(tilt))*distance
     camera.look_at(center)
     var view=camera.transform.affine_inverse()
@@ -457,7 +467,7 @@ func draw_field(dt):
     for i in agents.size():
         var a=agents[i]
         var c=world.cast[i]
-        var pos=ground(Vector2(c[1],c[2]))
+        var pos=player_pos if i==0 else ground(Vector2(c[1],c[2]))
         if preset<2:footprints[i].position=pos+Vector3.UP*.022
         var step=dt if a.last.distance_to(pos)<.85 else 0.
         # Keep gait and heading current. Skip invisible joints only without
@@ -468,7 +478,7 @@ func draw_field(dt):
             if eye.z>2 or absf(eye.y)>half_height+2.3 or absf(eye.x)>half_height*16./9.+2.6:
                 a.advance(pos,step)
                 continue
-        a.pose(pos,scene_time,step)
+        a.pose(pos,scene_time,step,i==0)
         a.perform(c[3] if i and c[4]>0 else "",c[5],scene_time,i)
         a.rotation.z=PI/2 if c[4]<=0 else 0
     position_tool()

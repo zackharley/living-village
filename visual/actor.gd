@@ -110,21 +110,29 @@ func dress(i:int):
         preload("res://batch.gd").combine(joint_node,[bundle,loaf,mallet])
     face=i*2.38
     phase=i
-func advance(p:Vector3,dt:float):
+func advance(p:Vector3,dt:float,player=false):
     var speed=0.0
     if dt>0 and dt<.3:
         var delta_pos=p-last
+        if player:delta_pos.y=0. # Workshop floor height changes at the threshold.
         speed=delta_pos.length()/dt
         if speed>.02:face=atan2(delta_pos.x,delta_pos.z)
-        phase+=minf(3.0,speed)*dt*4.45
+        phase+=(speed if player else minf(3.0,speed))*dt*4.45
     position=p
     last=p
     return speed
 
-func pose(p:Vector3,t:float,dt:float):
-    var speed=advance(p,dt)
+var walk_weight=0.
+func pose(p:Vector3,t:float,dt:float,player=false):
+    var speed=advance(p,dt,player)
     rotation.y=face
     var stride=clampf(speed*.49,0,1)
+    if player:
+        if dt>0 and dt<.3:
+            walk_weight=lerpf(walk_weight,stride,1.-exp(-dt/.05))
+        else:
+            walk_weight=0.
+        stride=walk_weight
     waist.position.y=.874+.035*abs(sin(phase))*stride+.006*sin(t*2+face)
     chest.rotation.x=.19*stride if hero else .06*stride
     chest.rotation.y=sin(phase)*stride*.11

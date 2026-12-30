@@ -2,6 +2,11 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M70.13 — Continuous player footsteps
+
+- The player and camera follow confirmed positions smoothly when movement replies arrive in batches. Steps follow horizontal distance and ease into idle when you stop.
+- Movement speeds, collisions and saves remain unchanged.
+
 ## M70.12 — Pixel interface and faster menus
 
 - Pixel and Fine pixel draw square-edged controls and the palette at 1280 × 720 before scaling to your window. F4 retains the comparison modes.
