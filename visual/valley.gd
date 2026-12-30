@@ -77,6 +77,7 @@ func terrain(skip=0):
             for attr in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_COLOR]:
                 arrays[attr]=arrays[attr].slice(skip)
             skip=0
+            if arrays[Mesh.ARRAY_VERTEX].is_empty():continue
         var batch=MeshInstance3D.new()
         batch.mesh=ArrayMesh.new()
         batch.mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)

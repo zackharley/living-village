@@ -5,6 +5,7 @@ var mallet
 var legs=[]
 var shins=[]
 var arms=[]
+var elbows=[]
 var waist=Node3D.new()
 var chest=Node3D.new()
 var neck=Node3D.new()
@@ -92,10 +93,11 @@ func dress(i:int):
         shoulder.rotation.z=side*.1
         form(shoulder,0,-.134,0,.068,.092,.298,coat)
         var elbow=joint(shoulder,Vector3(0,-.271,0))
+        elbows.append(elbow)
         form(elbow,0,-.114,0,.052,.072,.243,wool)
         form(elbow,0,-.216,0,.056,.064,.105,leather)
         form(elbow,0,-.31,0,.049,.056,.112,skin)
-    var hand=arms[1].get_child(1)
+    var hand=elbows[1]
     loaf=form(hand,0,-.37,0,.086,.067,.11,"cf8739",1.25)
     bundle=form(chest,0,.21,.42,.23,.25,.23,"916338",.8)
     mallet=form(hand,0,-.31,.09,.019,.019,.36,"754939")
@@ -104,6 +106,8 @@ func dress(i:int):
     loaf.hide()
     bundle.hide()
     mallet.hide()
+    for joint_node in [waist,chest,neck]+shins+elbows:
+        preload("res://batch.gd").combine(joint_node,[bundle,loaf,mallet])
     face=i*2.38
     phase=i
 func pose(p:Vector3,t:float,dt:float):
@@ -126,7 +130,7 @@ func pose(p:Vector3,t:float,dt:float):
         legs[j].rotation.x=-cos(cycle)*stride*.59
         shins[j].rotation.x=maxf(0,-sin(cycle))*stride*.83
         arms[j].rotation.x=cos(cycle)*stride*.57+.03*sin(t+face)
-        arms[j].get_child(1).rotation.x=-.21-stride*.88
+        elbows[j].rotation.x=-.21-stride*.88
 
 func perform(activity,job,t,i):
     var beat=sin(t*(2.3+.17*(i%9))+i)
@@ -135,7 +139,7 @@ func perform(activity,job,t,i):
     mallet.visible=activity=="work" and job=="smith"
     for j in 2:
         var arm=arms[j]
-        var elbow=arm.get_child(1)
+        var elbow=elbows[j]
         arm.rotation.z=(2*j-1)*.1
         match activity:
             "eat":

@@ -6,7 +6,7 @@ const DIM=Color("a6bcb6")
 var shop=preload("res://workshop.gd").new()
 var child={}
 var world={}
-var thread=Thread.new()
+var pipe=Pipe.new()
 var agents=[]
 var scene_time=0.
 var distance=6.6
@@ -53,11 +53,21 @@ func position_tool():
                 for j in 2:
                     a.arms[j].rotation.x=-.62-stroke*.19
                     a.arms[j].rotation.z=.32 if j==0 else -.32
-                    a.arms[j].get_child(1).rotation.x=-.72
+                    a.elbows[j].rotation.x=-.72
                 tool.global_transform=a.global_transform*Transform3D(Basis.IDENTITY,V(0,.91,.55+.095*stroke))
             else:
-                var elbow=a.arms[1].get_child(1)
+                var elbow=a.elbows[1]
                 tool.global_transform=elbow.global_transform*Transform3D(Basis.IDENTITY,V(0,-.49,.15))
+
+var quality=false
+func update_quality():
+    # Keep UI text at the display resolution even on Retina screens.
+    var viewport=get_viewport()
+    var height=get_window().size.y
+    viewport.scaling_3d_scale=1.0 if quality else clampf(900.0/maxf(1,height),.25,1.)
+    viewport.msaa_3d=Viewport.MSAA_2X if quality else Viewport.MSAA_DISABLED
+    sun_light.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if quality else DirectionalLight3D.SHADOW_ORTHOGONAL
+    sun_light.directional_shadow_max_distance=64 if quality else 30
 
 func _ready():
     Engine.max_fps=60
@@ -68,7 +78,12 @@ func _ready():
     terrain(int(plan.skip))
     add_child(shop)
     shop.build(plan)
+    preload("res://batch.gd").combine(shop)
+    preload("res://batch.gd").combine(shop.gate)
     tool=shop.make_plane()
+    preload("res://batch.gd").combine(tool)
+    get_viewport().size_changed.connect(update_quality)
+    update_quality()
     # Warm light under the eaves keeps faces readable in the workshop shade.
     var lamp=OmniLight3D.new()
     add_child(lamp)
@@ -98,6 +113,8 @@ func _ready():
 func start_village(seed,setup):
     drain()
     pause_box.hide()
+    diary.hide()
+    inspector.hide()
     new_game.hide()
     roster.clear()
     ttl=0
@@ -128,7 +145,7 @@ func controls():
     location=label(plaque,"",16,6,238,36,25,IVORY,true)
     purse=label(plaque,"",16,43,248,26,14,GOLD)
     var keys=panel(layer,282,654,716,47)
-    label(keys,"WASD   Walk     Shift   Run     Drag   Look     E   Nearby     J   Journal     Esc   Pause     F3   Inspect",12,5,692,36,14,DIM).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    label(keys,"WASD Walk    Shift Run    Drag Look    E Nearby    J Journal    Esc Pause    F3 Inspect    F4 Quality",12,5,692,36,14,DIM).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     prompt=button(layer,"",478,594,324,toggle_actions)
     feedback=label(layer,"",240,527,800,54,16,IVORY)
     feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -177,7 +194,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M70.8    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M70.9    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -185,7 +202,7 @@ func controls():
     inspector.hide()
 
 func details():
-    if not inspector.visible:return
+    if not inspector.visible or not world.has("journal"):return
     var c=world.cast[roster.selected]
     var lines="%s   ·   %s\nPosition   %.1f, %.1f    ·    Health   %d\nSeed %s   ·   %d fps\n"%[c[5],c[3],c[1],c[2],c[4],world.seed,Engine.get_frames_per_second()]
     if c[7]!=null and c[7].need!="":
@@ -257,20 +274,20 @@ func exchange(input):
     accept(Pipe.exchange(child.stdio,JSON.stringify(input)))
 
 func send(input):
-    if thread.start(Pipe.exchange.bind(child.stdio,JSON.stringify(input)))!=OK:offline()
+    if not pipe.submit(child.stdio,JSON.stringify(input)):offline()
 
 func drain():
-    if thread.is_started():accept(thread.wait_to_finish())
+    if pipe.receive(true):accept(pipe.result)
     if credit>0 and child.has("stdio"):
         exchange([credit,axis.x,axis.y,running,"",0])
         credit=0
 
 func _exit_tree():
-    if thread.is_started():thread.wait_to_finish()
+    pipe.shutdown()
     if child.has("stdio"):child.stdio.close()
 
 func _process(dt):
-    if thread.is_started() and not thread.is_alive():accept(thread.wait_to_finish())
+    if pipe.receive(false):accept(pipe.result)
     if world.is_empty() or not child.has("stdio"):return
     var paused=pause_box.visible or diary.visible or menu_box.visible
     if not paused:
@@ -283,9 +300,9 @@ func _process(dt):
         axis=Vector2(int(Input.is_key_pressed(KEY_D))-int(Input.is_key_pressed(KEY_A)),int(Input.is_key_pressed(KEY_S))-int(Input.is_key_pressed(KEY_W))).rotated(-yaw)
         running=Input.is_key_pressed(KEY_SHIFT)
         credit+=n
-        if not thread.is_started() and credit>0:
+        if not pipe.pending and credit>0:
             var steps=mini(credit,3600)
-            send([steps,axis.x,axis.y,running,"",0])
+            send([steps,axis.x,axis.y,running,"motion",0])
             credit-=steps
     draw_field(0 if paused else dt)
 
@@ -328,6 +345,10 @@ func _unhandled_input(e):
             KEY_ENTER:commit()
             KEY_ESCAPE,KEY_SPACE:toggle_pause()
             KEY_F3:open_book(true)
+            KEY_F4:
+                quality=not quality
+                update_quality()
+                show_message("Full resolution and distant shadows" if quality else "Performance mode")
             KEY_J:open_book(false)
         return
     if e is InputEventMouseMotion and e.button_mask:
@@ -432,6 +453,7 @@ func records():
 func open_book(debug):
     if menu_box.visible or pause_box.visible or world.is_empty():return
     drain()
+    if not world.has("journal") and child.has("stdio"):exchange([0,0,0,false,"",0])
     var close=diary.visible and inspector.visible==debug
     diary.visible=not close
     inspector.visible=debug and not close

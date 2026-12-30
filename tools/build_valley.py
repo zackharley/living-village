@@ -302,6 +302,8 @@ for layer in range(2):
                 quad(rings[i-1],row[i-1],row[i],rings[i],tint(col,R(.85,1.14)))
         rings=row
 flush()
+from terrain_tiles import tiles
+out=tiles(out,skip)
 target=Path(__file__).resolve().parents[1]/'visual'
 (target/'valley.bin').write_bytes(struct.pack('<i',len(out))+zlib.compress(out,4))
 import json

@@ -2,6 +2,13 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M70.9 — Faster Village Observer
+
+- Performance mode starts automatically. F4 restores full resolution, multisample antialiasing and more distant shadows.
+- Godot can skip unseen terrain and draw rigid character and workshop parts together. The new layout preserves all original terrain triangles.
+- Movement updates reuse one background worker and request smaller replies. Opening J or F3 retrieves a full report. Village rules and saves are unchanged.
+- [Benchmark and limitations](https://github.com/zackharley/living-village/blob/m70.9/PERFORMANCE.md)
+
 ## M70.8 — Bread and household earnings (M70.1–M70.8)
 
 - Press Escape for 53 · Bread wages or 7 · Scarce fuel. F3 shows earnings and work decisions. Existing scenarios keep their original rules.

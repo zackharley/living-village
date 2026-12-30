@@ -23,7 +23,7 @@ func exercise():
     var t=s.world.seconds
     s.toggle_pause()
     s._process(1)
-    assert(s.world.seconds==t and not s.thread.is_started())
+    assert(s.world.seconds==t and not s.pipe.pending)
     s.toggle_pause()
     s.open_book(false)
     assert(s.history.text.contains("Thomas") and not s.history.text.contains("Trust"))
@@ -86,5 +86,16 @@ func exercise():
     for scene in ["wages","fuel"]:
         s.start_village("53" if scene=="wages" else "7",scene)
         assert(s.world.cast[8][10].contains("primary shifts"))
+    for i in 20:
+        s.send([1,0,0,false,"motion",0])
+        s.drain()
+        assert(not s.world.has("journal"))
+    s.open_book(true)
+    assert(s.world.has("journal") and s.info.text.contains("Seed 7"))
+    s.toggle_pause()
+    s.quality=true
+    s.update_quality()
+    assert(s.sun_light.directional_shadow_max_distance==64)
+    s.send([1,0,0,false,"motion",0])
     print("Observer checks passed")
     quit()

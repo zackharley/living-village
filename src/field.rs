@@ -407,7 +407,18 @@ impl Field {
         }
         msg.into()
     }
-    fn view(&self, message: String) -> Value {
+    fn work_report(&self, i: usize) -> String {
+        let note = self.w.society.as_ref().map_or("", |s| s.notes[i].as_str());
+        let Some(book) = self.w.living_book() else {
+            return note.to_owned();
+        };
+        let d = &book.diaries[i];
+        format!(
+            "{}\n{} coins earned from primary shifts. {} returns to paid work.\n{}",
+            d.note, d.paid, d.recoveries, note
+        )
+    }
+    fn view(&self, message: String, motion: bool) -> Value {
         let w = &self.w;
         let p = &w.people[0];
         let mut actions = vec![];
@@ -426,8 +437,23 @@ impl Field {
                 actions.push(json!([verb, id, label]));
             }
         };
-        for i in 1..50 {
-            if !w.within(self.position(i), 2.) {
+        // Resolve a path once for both interaction range and animation.
+        let poses: Vec<_> = w
+            .people
+            .iter()
+            .enumerate()
+            .map(|(i, a)| {
+                let (base, activity) = w.duty(i, (self.frame % 300) as f64 / 300.);
+                let position = if i == 0 || a.destination.is_some() {
+                    self.position(i)
+                } else {
+                    base
+                };
+                (position, activity)
+            })
+            .collect();
+        for (i, &(position, _)) in poses.iter().enumerate().skip(1) {
+            if !w.within(position, 2.) {
                 continue;
             }
             offer(
@@ -477,31 +503,42 @@ impl Field {
             .iter()
             .enumerate()
             .map(|(i, a)| {
-                let [x, z] = self.position(i);
-                json!([
+                let ([x, z], activity) = poses[i];
+                let mut row = json!([
                     a.name,
                     x,
                     z,
-                    self.w.duty(i, (self.frame % 300) as f64 / 300.).1,
+                    activity,
                     a.health,
                     JOBS[a.job],
-                    a.destination.is_some(),
-                    w.intents.get(&i),
-                    a.hunger,
-                    a.fatigue,
-                    format!(
+                    a.destination.is_some()
+                ]);
+                if motion {
+                    return row;
+                }
+                row.as_array_mut().unwrap().extend([
+                    json!(w.intents.get(&i)),
+                    json!(a.hunger),
+                    json!(a.fatigue),
+                    Value::String(format!(
                         "{}\n{}\n{}",
                         w.food_report(i),
                         w.justice_report(i),
-                        w.living_book().map_or_else(|| w.society.as_ref().map_or("", |s| s.notes[i].as_str()).to_owned(), |b|{
-                        let d=&b.diaries[i];
-                        format!("{}\n{} coins earned from primary shifts. {} returns to paid work.\n{}",d.note,d.paid,d.recoveries,w.society.as_ref().unwrap().notes[i])
-                        })
-                    )
-                ])
+                        self.work_report(i)
+                    )),
+                ]);
+                row
             })
             .collect();
-        json!({"news":w.local_news(),"journal":self.journal.entries,"omitted":self.journal.omitted,"tracking":self.journal.shadow.is_some(),"cast":cast,"seconds":w.clock.now*60+self.frame%300/5,"place":w.room(0),"closed":w.door_closed,"coins":p.coins,"bread":p.inventory[0],"actions":actions,"message":message,"plane":w.plane.location,"floor":w.floor_anchor(),"seed":w.seed.to_string(),"events":w.events.iter().rev().take(10).collect::<Vec<_>>()})
+        let mut frame = json!({"cast":cast,"seconds":w.clock.now*60+self.frame%300/5,"place":w.room(0),"closed":w.door_closed,"coins":p.coins,"bread":p.inventory[0],"actions":actions,"message":message,"plane":w.plane.location,"floor":w.floor_anchor(),"seed":w.seed.to_string()});
+        if !motion {
+            frame["news"] = json!(w.local_news());
+            frame["journal"] = json!(self.journal.entries);
+            frame["omitted"] = json!(self.journal.omitted);
+            frame["tracking"] = json!(self.journal.shadow.is_some());
+            frame["events"] = json!(w.events.iter().rev().take(10).collect::<Vec<_>>());
+        }
+        frame
     }
 }
 fn slot() -> Result<std::path::PathBuf, String> {
@@ -537,6 +574,7 @@ pub fn run(seed: u64, case: &str) {
         if line == "quit" {
             break;
         }
+        let mut motion = false;
         let message = match serde_json::from_str::<(u64, f64, f64, bool, String, usize)>(&line) {
             Ok((0, _, _, _, verb, _)) if verb == "save" => {
                 game.save().map_or_else(|e| e, |_| "Game saved".into())
@@ -576,7 +614,8 @@ pub fn run(seed: u64, case: &str) {
             }
             Ok((n, x, z, run, verb, id)) if n <= 3600 => {
                 game.step(n, [x, z], run);
-                if verb.is_empty() {
+                motion = verb == "motion";
+                if motion || verb.is_empty() {
                     String::new()
                 } else {
                     game.action(&verb, id)
@@ -585,7 +624,7 @@ pub fn run(seed: u64, case: &str) {
             _ => "Invalid input".into(),
         };
         game.w.check();
-        let data = serde_json::to_vec(&game.view(message)).unwrap();
+        let data = serde_json::to_vec(&game.view(message, motion)).unwrap();
         if out
             .write_all(&(data.len() as u32).to_le_bytes())
             .and_then(|_| out.write_all(&data))
@@ -695,7 +734,7 @@ fn productive_gift_is_local_and_once() {
     g.w.body = Some(g.position(1));
     let old = g.w.people[0].coins;
     assert!(
-        g.view(String::new())["actions"]
+        g.view(String::new(), false)["actions"]
             .as_array()
             .unwrap()
             .iter()
@@ -708,4 +747,19 @@ fn productive_gift_is_local_and_once() {
     assert_eq!(g.w.production.as_ref().unwrap().planes.len(), 1);
     g.w.place(0, 0);
     assert!(!g.w.sponsor(2));
+}
+
+#[test]
+fn motion_matches_inspector() {
+    let mut f = Field::new(53, "wages");
+    f.step(310, [1., 0.], false);
+    let mut full = f.view(String::new(), false);
+    let light = f.view(String::new(), true);
+    for key in ["journal", "tracking", "omitted", "news", "events"] {
+        full.as_object_mut().unwrap().remove(key);
+    }
+    for a in full["cast"].as_array_mut().unwrap() {
+        a.as_array_mut().unwrap().truncate(7);
+    }
+    assert_eq!(full, light);
 }
