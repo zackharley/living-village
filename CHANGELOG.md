@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M70.10 — A pixelated village
+
+- [See the workshop](https://github.com/zackharley/living-village/blob/m70.10/docs/images/pixel-workshop.png). Pixel and Fine pixel use warm highlights, cooler shadows and a limited palette. Both use contact shadows and keep text sharp.
+- Press F4 to compare Pixel, Fine pixel, Classic and Full quality in the same scene. Press F2 for live frame timing and draw calls. Use Fn if needed on Mac.
+- The simulation, controls for movement and existing saves are unchanged.
+
 ## M70.9 — Faster Village Observer
 
 - Performance mode starts automatically. F4 restores full resolution, multisample antialiasing and more distant shadows.

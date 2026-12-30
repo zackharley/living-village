@@ -93,9 +93,22 @@ func exercise():
     s.open_book(true)
     assert(s.world.has("journal") and s.info.text.contains("Seed 7"))
     s.toggle_pause()
-    s.quality=true
-    s.update_quality()
-    assert(s.sun_light.directional_shadow_max_distance==64)
+    var event=InputEventKey.new()
+    event.pressed=true
+    event.keycode=KEY_F2
+    s._unhandled_input(event)
+    s.sample_at=Time.get_ticks_usec()-800000
+    s.sample_frames()
+    assert(s.meter.visible and s.meter.text.contains("FPS"))
+    event.keycode=KEY_F4
+    s._unhandled_input(event)
+    assert(s.preset==1)
+    for mode in [0,1,2,3,0]:
+        s.preset=mode
+        s.update_quality()
+        assert(s.sun_light.shadow_enabled==(mode>=2))
+        assert(s.canvas.get_camera_3d()==s.camera)
+        if mode<2:assert(s.canvas.size==[Vector2i(640,360),Vector2i(960,540)][mode])
     s.send([1,0,0,false,"motion",0])
     print("Observer checks passed")
     quit()

@@ -8,6 +8,10 @@ func measure():
     var s=load("res://observer.tscn").instantiate()
     root.add_child(s)
     s.set_process(false)
+    for arg in OS.get_cmdline_user_args():
+        if arg.begins_with("preset="):
+            s.preset=clampi(int(arg.get_slice("=",1)),0,3)
+            s.update_quality()
     s.draw_field(0)
     print("ready ms ",(Time.get_ticks_usec()-start)/1000.)
     var render=DisplayServer.get_name()!="headless"

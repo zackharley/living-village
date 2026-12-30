@@ -19,3 +19,9 @@ The first compact motion reply implementation reduced a synchronous headless exc
 Build with `cargo build --release --locked` from the root. From visual, run `godot --headless --import` and then `godot --disable-vsync --script ../scripts/observer_bench.gd` on a display. For the old release copy the same benchmark script to its scripts directory and append `-- baseline`. Use the same display, window size and renderer. Each view has four warmup frames and 12 timed frames. Headless runs only measure exchange and scene update costs. The app caps at 60 FPS.
 
 For a play check, open F3 after walking through the market, record FPS, resume, press F4 and repeat the same route. Compare at the same window size. The inspector pauses play.
+
+## M70.10 · Pixel rendering
+
+F4 cycles through Pixel (0), Fine pixel (1), Classic (2) and Full quality (3). Add `-- preset=1` to the benchmark command to select Fine pixel. F2 measures wall time while playing, including any FPS limit. The two pixel modes draw the world in a smaller viewport and enlarge it with nearest-neighbour sampling. A small ordered pattern softens colour bands. The interface renders separately.
+
+In a short single-camera comparison at 1280 × 720 in the opening workshop, the Linux software renderer averaged 116 ms per frame in Pixel, 133 ms in Fine pixel and 205 ms in Classic. Each sample covered 12 animated frames after six warmup frames with the simulation held at the start. The two pixel modes used 184 draw calls compared with 535 in Classic. These are rendering costs on Mesa llvmpipe. Measure Mac performance in the app.

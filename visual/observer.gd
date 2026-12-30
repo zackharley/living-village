@@ -59,15 +59,73 @@ func position_tool():
                 var elbow=a.elbows[1]
                 tool.global_transform=elbow.global_transform*Transform3D(Basis.IDENTITY,V(0,-.49,.15))
 
-var quality=false
+const PRESETS=["Pixel · 360p","Fine pixel · 540p","Classic","Full quality"]
+var preset=0
+var canvas=SubViewport.new()
+var picture=TextureRect.new()
+var palette=ShaderMaterial.new()
+var footprints=[]
+var meter:Label
+var sample_at=0
+var samples=0
+
+func setup_picture():
+    canvas.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+    add_child(canvas)
+    canvas.add_child(camera)
+    picture.texture=canvas.get_texture()
+    picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+    picture.size=Vector2(1280,720)
+    picture.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    palette.shader=preload("res://palette.gdshader")
+    add_child(picture)
+    var shade=StandardMaterial3D.new()
+    shade.shading_mode=BaseMaterial3D.SHADING_MODE_UNSHADED
+    shade.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+    shade.albedo_color=Color("281f385c")
+    var oval=CylinderMesh.new()
+    oval.height=.004
+    oval.top_radius=.31
+    oval.bottom_radius=.31
+    oval.radial_segments=10
+    oval.rings=0
+    oval.material=shade
+    for i in agents.size():
+        var mark=MeshInstance3D.new()
+        mark.mesh=oval
+        mark.scale.z=.66
+        mark.cast_shadow=GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+        add_child(mark)
+        footprints.append(mark)
+    get_viewport().size_changed.connect(update_quality)
+    update_quality()
+
 func update_quality():
-    # Keep UI text at the display resolution even on Retina screens.
-    var viewport=get_viewport()
-    var height=get_window().size.y
-    viewport.scaling_3d_scale=1.0 if quality else clampf(900.0/maxf(1,height),.25,1.)
-    viewport.msaa_3d=Viewport.MSAA_2X if quality else Viewport.MSAA_DISABLED
-    sun_light.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if quality else DirectionalLight3D.SHADOW_ORTHOGONAL
-    sun_light.directional_shadow_max_distance=64 if quality else 30
+    var pixel=preset<2
+    var size=get_window().size
+    var units=maxi(1,mini(size.x/16,size.y/9))
+    if pixel:units=40 if preset==0 else 60
+    elif preset==2:units=mini(units,100)
+    canvas.size=Vector2i(16,9)*units
+    canvas.msaa_3d=Viewport.MSAA_2X if preset==3 else Viewport.MSAA_DISABLED
+    picture.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR
+    picture.material=palette if pixel else null
+    sun_light.shadow_enabled=not pixel
+    sun_light.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if preset==3 else DirectionalLight3D.SHADOW_ORTHOGONAL
+    sun_light.directional_shadow_max_distance=64 if preset==3 else 30
+    for mark in footprints:mark.visible=pixel
+    sample_at=Time.get_ticks_usec()
+    samples=0
+
+func sample_frames():
+    if not meter.visible:return
+    samples+=1
+    var now=Time.get_ticks_usec()
+    var elapsed=now-sample_at
+    if elapsed<750000:return
+    meter.text="%s   ·   %.1f FPS   ·   %.1f ms   ·   %d calls"%[PRESETS[preset],samples*1e6/elapsed,elapsed/1000.0/samples,Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)]
+    samples=0
+    sample_at=now
 
 func _ready():
     Engine.max_fps=60
@@ -82,8 +140,6 @@ func _ready():
     preload("res://batch.gd").combine(shop.gate)
     tool=shop.make_plane()
     preload("res://batch.gd").combine(tool)
-    get_viewport().size_changed.connect(update_quality)
-    update_quality()
     # Warm light under the eaves keeps faces readable in the workshop shade.
     var lamp=OmniLight3D.new()
     add_child(lamp)
@@ -92,7 +148,6 @@ func _ready():
     lamp.light_energy=3.4
     lamp.omni_range=5.8
     atmosphere(true)
-    add_child(camera)
     camera.near=.07
     camera.far=250
     camera.fov=49
@@ -101,6 +156,7 @@ func _ready():
         add_child(npc)
         npc.dress(i)
         agents.append(npc)
+    setup_picture()
     controls()
     var args=OS.get_cmdline_user_args()
     var seed="7"
@@ -144,8 +200,12 @@ func controls():
     var plaque=panel(layer,22,20,270,84)
     location=label(plaque,"",16,6,238,36,25,IVORY,true)
     purse=label(plaque,"",16,43,248,26,14,GOLD)
+    meter=label(layer,"",305,22,540,36,15,IVORY)
+    meter.add_theme_stylebox_override("normal",style("112324ed","ad925c"))
+    meter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    meter.hide()
     var keys=panel(layer,282,654,716,47)
-    label(keys,"WASD Walk    Shift Run    Drag Look    E Nearby    J Journal    Esc Pause    F3 Inspect    F4 Quality",12,5,692,36,14,DIM).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    label(keys,"WASD Walk    Shift Run    Drag Look    E Nearby    J Journal    Esc Pause    F2 FPS    F3 Info    F4 Style",12,5,692,36,14,DIM).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     prompt=button(layer,"",478,594,324,toggle_actions)
     feedback=label(layer,"",240,527,800,54,16,IVORY)
     feedback.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART
@@ -194,7 +254,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M70.9    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M70.10    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -287,6 +347,7 @@ func _exit_tree():
     if child.has("stdio"):child.stdio.close()
 
 func _process(dt):
+    sample_frames()
     if pipe.receive(false):accept(pipe.result)
     if world.is_empty() or not child.has("stdio"):return
     var paused=pause_box.visible or diary.visible or menu_box.visible
@@ -312,6 +373,7 @@ func draw_field(dt):
         var a=agents[i]
         var c=world.cast[i]
         var pos=ground(Vector2(c[1],c[2]))
+        if preset<2:footprints[i].position=pos+Vector3.UP*.022
         a.pose(pos,scene_time,dt if a.last.distance_to(pos)<.85 else 0)
         a.perform(c[3] if i and c[4]>0 else "",c[5],scene_time,i)
         a.rotation.z=PI/2 if c[4]<=0 else 0
@@ -345,10 +407,14 @@ func _unhandled_input(e):
             KEY_ENTER:commit()
             KEY_ESCAPE,KEY_SPACE:toggle_pause()
             KEY_F3:open_book(true)
+            KEY_F2:
+                meter.visible=not meter.visible
+                samples=0
+                sample_at=Time.get_ticks_usec()
             KEY_F4:
-                quality=not quality
+                preset=(preset+1)%PRESETS.size()
                 update_quality()
-                show_message("Full resolution and distant shadows" if quality else "Performance mode")
+                show_message(PRESETS[preset])
             KEY_J:open_book(false)
         return
     if e is InputEventMouseMotion and e.button_mask:

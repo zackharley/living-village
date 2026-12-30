@@ -1,6 +1,8 @@
-# Village Observer • M70.9
+# Village Observer • M70.10
 
-**Performance mode is on by default.** F4 switches between performance and full quality for this session. On a Mac keyboard you may need Fn + F4. Performance mode draws the 3D scene at up to 900 pixels high on typical displays, keeps the interface sharp, uses one nearby shadow map and disables multisample antialiasing. Full quality restores native resolution, 2× MSAA and four shadow cascades. F3 shows the frame rate when you open the inspector. Both modes run the same simulation.
+**F4 cycles through four styles.** Pixel starts at 640 × 360. Fine pixel uses 960 × 540. Both keep the interface sharp and use small contact shadows under villagers. Classic brings back dynamic shadows at up to 900p. Full quality uses the window resolution with 2× MSAA and longer shadows. These choices last for the session. Switching keeps the same village, camera and simulation clock.
+
+Press **F2** while walking for live FPS, average milliseconds per frame and draw calls. F3 opens the paused inspector. On a Mac keyboard you may need Fn with the function keys.
 
 Press Escape for **53 · Bread wages** or **7 · Scarce fuel**. Open F3 and select Matilda (8) in village 53. Look below her food and justice information for primary earnings, returns to work and the latest apprenticeship comparison when available. Approach a carpenter at the workshop and press E to fund a plane. A purchase changes access to work. The research run with five extra coins is a separate staged comparison. [Bread study](bread.md)
 
