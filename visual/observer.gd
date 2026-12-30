@@ -7,6 +7,10 @@ var shop=preload("res://workshop.gd").new()
 var child={}
 var world={}
 var pipe=Pipe.new()
+var checkpoint=""
+var last_recovery=-30000
+var helper_path=""
+var previous_accumulation=true
 var agents=[]
 var scene_time=0.
 var distance=6.6
@@ -129,6 +133,8 @@ func sample_frames():
 
 func _ready():
     Engine.max_fps=60
+    previous_accumulation=Input.use_accumulated_input
+    Input.use_accumulated_input=false
 
     lighting()
     sun_light=get_child(0)
@@ -187,9 +193,13 @@ func start_village(seed,setup):
     var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
     if OS.has_feature("editor"):
         path=ProjectSettings.globalize_path("res://../target/release/village").simplify_path()
-    if FileAccess.file_exists(path):child=OS.execute_with_pipe(path,["field",seed,setup])
+    helper_path=path
+    if not FileAccess.file_exists(path):
+        show_message("Missing simulation helper. Reinstall the complete Village Observer app.")
+        return
+    child=OS.execute_with_pipe(path,["field",seed,setup,"checkpoint"])
     if not child.has("stdio"):
-        offline()
+        offline("helper launch failed")
         return
     exchange([0,0,0,false,"",0])
     draw_field(0)
@@ -254,7 +264,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M70.10    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M70.11    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -292,6 +302,7 @@ func toggle_actions():
         return
     if pause_box.visible or diary.visible or world.is_empty():return
     drain()
+    if not child.has("stdio"):return
     if world.actions.is_empty():
         show_message("Move closer to a villager, the workshop door or a stall.")
         return
@@ -310,14 +321,53 @@ func show_message(text):
     feedback.show()
     ttl=7
 
-func offline():
+func disconnect_helper(reason):
+    pipe.shutdown()
+    pipe=Pipe.new()
+    var why=str(reason)
+    if child.has("stderr"):
+        var errors=child.stderr
+        var count=mini(errors.get_length(),2048)
+        if count>0:why+=" "+errors.get_buffer(count).get_string_from_utf8()
+    if child.has("stdio"):child.stdio.close()
     child={}
-    show_message("Simulation unavailable. Keep the app bundle intact.")
+    push_warning("Village helper: "+why)
+
+func recover():
+    if checkpoint.is_empty() or helper_path.is_empty():return false
+    child=OS.execute_with_pipe(helper_path,["field","7","village","checkpoint"])
+    if not child.has("stdio"):return false
+    # Restore a complete frame, never repeat the interrupted command.
+    child.stdio.store_line("@"+checkpoint)
+    var reply=Pipe.exchange(child.stdio,JSON.stringify([0,0,0,false,"",0]))
+    if not reply is Dictionary:
+        disconnect_helper(reply)
+        return false
+    credit=0
+    residue=0
+    roster.clear()
+    menu_box.hide()
+    diary.hide()
+    inspector.hide()
+    accept(reply)
+    show_message("Reconnected. Restored a recent snapshot. Check your last action.")
+    return true
+
+func offline(reason):
+    disconnect_helper(reason)
+    var now=Time.get_ticks_msec()
+    if now-last_recovery>=30000 and not checkpoint.is_empty():
+        last_recovery=now
+        if recover():return
+    show_message("Simulation stopped. Press R to reconnect or Escape to start another village.")
 
 func accept(reply):
     if not reply is Dictionary:
-        offline()
+        offline(reply)
         return
+    if reply.has("checkpoint"):
+        checkpoint=reply.checkpoint
+        reply.erase("checkpoint")
     world=reply
     if roster.item_count==0:
         for c in world.cast:roster.add_item(c[0])
@@ -331,10 +381,12 @@ func accept(reply):
     details()
 
 func exchange(input):
+    if not child.has("stdio"):return
     accept(Pipe.exchange(child.stdio,JSON.stringify(input)))
 
 func send(input):
-    if not pipe.submit(child.stdio,JSON.stringify(input)):offline()
+    if not child.has("stdio"):return
+    if not pipe.submit(child.stdio,JSON.stringify(input)):offline("worker unavailable")
 
 func drain():
     if pipe.receive(true):accept(pipe.result)
@@ -343,6 +395,7 @@ func drain():
         credit=0
 
 func _exit_tree():
+    Input.use_accumulated_input=previous_accumulation
     pipe.shutdown()
     if child.has("stdio"):child.stdio.close()
 
@@ -390,7 +443,21 @@ func draw_field(dt):
     sun_light.light_energy=.12+.81*daylight
     get_world_3d().environment.background_energy_multiplier=.08+.92*daylight
 
+func _input(e):
+    # Handle the first drag before HUD hit testing and event coalescing.
+    if e is InputEventMouseMotion and e.button_mask and not world.is_empty():
+        if pause_box.visible or menu_box.visible or diary.visible:return
+        yaw-=.006*e.relative.x
+        tilt=clampf(tilt+.005*e.relative.y,.15,1.35)
+
 func _unhandled_input(e):
+    if not child.has("stdio"):
+        if e is InputEventKey and e.pressed and not e.echo:
+            if e.keycode==KEY_ESCAPE:toggle_pause()
+            if e.keycode==KEY_R:
+                if checkpoint.is_empty():start_village("7","village")
+                elif not recover():show_message("Reconnect failed. Press Escape for a new village.")
+        return
     if world.is_empty():return
     if e is InputEventKey and e.pressed and not e.echo:
         match e.keycode:
@@ -417,9 +484,6 @@ func _unhandled_input(e):
                 show_message(PRESETS[preset])
             KEY_J:open_book(false)
         return
-    if e is InputEventMouseMotion and e.button_mask:
-        yaw-=.006*e.relative.x
-        tilt=clampf(tilt+.005*e.relative.y,.15,1.35)
     if e is InputEventMagnifyGesture:distance=clampf(distance/e.factor,3.5,10)
     if e is InputEventPanGesture:distance=clampf(distance+e.delta.y*.5,3.5,10)
     if e is InputEventMouseButton:
@@ -520,6 +584,7 @@ func open_book(debug):
     if menu_box.visible or pause_box.visible or world.is_empty():return
     drain()
     if not world.has("journal") and child.has("stdio"):exchange([0,0,0,false,"",0])
+    if not world.has("journal"):return
     var close=diary.visible and inspector.visible==debug
     diary.visible=not close
     inspector.visible=debug and not close

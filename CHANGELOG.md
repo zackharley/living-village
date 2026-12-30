@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M70.11 — Reconnect during play and respond to the first camera drag
+
+- Read interrupted simulation replies in pieces and bound the wait for missing data. Distinguish a missing app helper from a dropped connection.
+- Restart a disconnected simulation from the latest in-memory snapshot. Press R if a retry is needed. Recent movement or an unconfirmed action may be lost. Manual saves are separate.
+- Process mouse drags before the interface and disable input accumulation during play. Pixel stays the default.
+
 ## M70.10 — A pixelated village
 
 - [See the workshop](https://github.com/zackharley/living-village/blob/m70.10/docs/images/pixel-workshop.png). Pixel and Fine pixel use warm highlights, cooler shadows and a limited palette. Both use contact shadows and keep text sharp.

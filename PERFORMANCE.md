@@ -25,3 +25,9 @@ For a play check, open F3 after walking through the market, record FPS, resume, 
 F4 cycles through Pixel (0), Fine pixel (1), Classic (2) and Full quality (3). Add `-- preset=1` to the benchmark command to select Fine pixel. F2 measures wall time while playing, including any FPS limit. The two pixel modes draw the world in a smaller viewport and enlarge it with nearest-neighbour sampling. A small ordered pattern softens colour bands. The interface renders separately.
 
 In a short single-camera comparison at 1280 × 720 in the opening workshop, the Linux software renderer averaged 116 ms per frame in Pixel, 133 ms in Fine pixel and 205 ms in Classic. Each sample covered 12 animated frames after six warmup frames with the simulation held at the start. The two pixel modes used 184 draw calls compared with 535 in Classic. These are rendering costs on Mesa llvmpipe. Measure Mac performance in the app.
+
+## M70.11 · Mac play report and recovery
+
+One player reported 40–50 FPS in Pixel, under 30 in Fine pixel and under 20 in Classic and Full quality. Hardware, route and display size are unknown. Keep Pixel as the default. The first movement event now rotates the camera before UI handling. We still need a physical Mac measurement of trackpad latency.
+
+A Linux stress run using 25,000 movement requests in each of village 7, wages 53, fuel 7 and control 7 completed without a Rust crash. The original Mac failure remains unconfirmed. The Godot test closes the pipe after a complete snapshot and compares the restored state byte for byte. A separate Linux process termination test exercised the missing reply path. The helper warning in the recovery test is intentional.

@@ -1,4 +1,8 @@
-# Village Observer • M70.10
+# Village Observer • M70.11
+
+**If the simulation disconnects**, the app tries to reconnect automatically. It keeps the latest complete snapshot in memory after full replies and about every ten seconds of movement updates. You may lose recent movement or an action whose reply never arrived. Check the journal before repeating a purchase. If the connection drops again within 30 seconds, press R to retry or Escape to choose another village. Keep using F5 for manual saves. Closing the app discards the reconnect snapshot.
+
+Camera dragging now handles movement before the interface processes it. You can start a drag over the HUD. Open menus and the journal block camera rotation.
 
 **F4 cycles through four styles.** Pixel starts at 640 × 360. Fine pixel uses 960 × 540. Both keep the interface sharp and use small contact shadows under villagers. Classic brings back dynamic shadows at up to 900p. Full quality uses the window resolution with 2× MSAA and longer shadows. These choices last for the session. Switching keeps the same village, camera and simulation clock.
 

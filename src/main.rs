@@ -18,7 +18,11 @@ fn main() {
     let seed = arg(2, 7);
     let cmd = a.get(1).map(String::as_str).unwrap_or("help");
     if cmd == "field" {
-        field::run(seed, a.get(3).map(String::as_str).unwrap_or("control"));
+        field::run(
+            seed,
+            a.get(3).map(String::as_str).unwrap_or("control"),
+            a.get(4).is_some_and(|s| s == "checkpoint"),
+        );
         return;
     }
     if cmd == "observer" {

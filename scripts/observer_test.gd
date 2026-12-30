@@ -110,5 +110,29 @@ func exercise():
         assert(s.canvas.get_camera_3d()==s.camera)
         if mode<2:assert(s.canvas.size==[Vector2i(640,360),Vector2i(960,540)][mode])
     s.send([1,0,0,false,"motion",0])
+    s.drain()
+    s.exchange([0,0,0,false,"",0])
+    var saved=s.checkpoint
+    assert(saved.length()>100)
+    var drag=InputEventMouseMotion.new()
+    drag.button_mask=MOUSE_BUTTON_MASK_LEFT
+    drag.relative=Vector2(12,4)
+    var yaw=s.yaw
+    s._input(drag)
+    assert(s.yaw!=yaw)
+    s.toggle_pause()
+    yaw=s.yaw
+    s._input(drag)
+    assert(s.yaw==yaw)
+    s.toggle_pause()
+    # Break a real worker connection and require the full saved state back.
+    s.child.stdio.close()
+    s.send([1,0,0,false,"motion",0])
+    s.drain()
+    assert(s.child.has("stdio") and s.feedback.text.contains("Reconnected"))
+    assert(s.checkpoint==saved)
+    s.send([10,0,0,false,"motion",0])
+    s.drain()
+    assert(not s.world.has("journal"))
     print("Observer checks passed")
     quit()

@@ -559,7 +559,10 @@ impl Field {
     }
     fn load() -> Result<Self, String> {
         let bytes = std::fs::read(slot()?).map_err(|_| "No saved M61 game")?;
-        let state: Self = serde_json::from_slice(&bytes).map_err(|_| "Unreadable save")?;
+        Self::decode(&bytes)
+    }
+    fn decode(bytes: &[u8]) -> Result<Self, String> {
+        let state: Self = serde_json::from_slice(bytes).map_err(|_| "Unreadable save")?;
         if state.w.people.len() != 50 || state.w.body.is_none() {
             return Err("Incompatible save".into());
         }
@@ -567,13 +570,26 @@ impl Field {
     }
 }
 
-pub fn run(seed: u64, case: &str) {
+// The client keeps only the last complete snapshot in RAM. An interrupted
+// action is never submitted twice, and recovery never touches the F5 save.
+pub fn run(seed: u64, case: &str, checkpoints: bool) {
+    let mut next_snapshot = 0;
+    let mut first = true;
     let mut game = Field::new(seed, case);
     let mut out = io::stdout().lock();
     for line in io::stdin().lock().lines().map_while(Result::ok) {
         if line == "quit" {
             break;
         }
+        if first && checkpoints && line.starts_with('@') {
+            let Ok(saved) = Field::decode(line[1..].as_bytes()) else {
+                return;
+            };
+            game = saved;
+            first = false;
+            continue;
+        }
+        first = false;
         let mut motion = false;
         let message = match serde_json::from_str::<(u64, f64, f64, bool, String, usize)>(&line) {
             Ok((0, _, _, _, verb, _)) if verb == "save" => {
@@ -624,7 +640,12 @@ pub fn run(seed: u64, case: &str) {
             _ => "Invalid input".into(),
         };
         game.w.check();
-        let data = serde_json::to_vec(&game.view(message, motion)).unwrap();
+        let mut view = game.view(message, motion);
+        if checkpoints && (!motion || game.frame >= next_snapshot) {
+            view["checkpoint"] = Value::String(serde_json::to_string(&game).unwrap());
+            next_snapshot = game.frame + 600;
+        }
+        let data = serde_json::to_vec(&view).unwrap();
         if out
             .write_all(&(data.len() as u32).to_le_bytes())
             .and_then(|_| out.write_all(&data))
