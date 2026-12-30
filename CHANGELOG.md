@@ -2,7 +2,7 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
-## M70.11 — Reconnect during play and respond to the first camera drag
+## M70.11.1 — Reconnect during play and respond to the first camera drag
 
 - Read interrupted simulation replies in pieces and bound the wait for missing data. Distinguish a missing app helper from a dropped connection.
 - Restart a disconnected simulation from the latest in-memory snapshot. Press R if a retry is needed. Recent movement or an unconfirmed action may be lost. Manual saves are separate.

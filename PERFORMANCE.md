@@ -31,3 +31,5 @@ In a short single-camera comparison at 1280 × 720 in the opening workshop, the 
 One player reported 40–50 FPS in Pixel, under 30 in Fine pixel and under 20 in Classic and Full quality. Hardware, route and display size are unknown. Keep Pixel as the default. The first movement event now rotates the camera before UI handling. We still need a physical Mac measurement of trackpad latency.
 
 A Linux stress run using 25,000 movement requests in each of village 7, wages 53, fuel 7 and control 7 completed without a Rust crash. The original Mac failure remains unconfirmed. The Godot test closes the pipe after a complete snapshot and compares the restored state byte for byte. A separate Linux process termination test exercised the missing reply path. The helper warning in the recovery test is intentional.
+
+The initial M70.11 tag failed the packaged reconnect check on Godot 4.4.1. The failure also reproduced with that version on Linux. M70.11.1 holds a file open during helper launch to prevent the new input pipe from taking descriptor zero after Godot releases the previous error stream. The same forced disconnect test then passed on 4.4.1 locally.

@@ -57,3 +57,5 @@ M63 replays examples/boundary.rs and compares all 21 trials against results/m63/
 M70 combines M64–M70. The builder compares both outputs of examples/productive.rs --trace to results/m70. See docs/productive.md before revising the release snapshot.
 
 M70.8 follows the bread supply chain. Reproduce the four examples in docs/bread.md. Review the seven departures and two Matilda paths before replacing the snapshots under results/m70.8. Keep the original M70 controls. The builder checks each CSV byte for byte.
+
+Observer release tests use the same Godot 4.4.1 build as the Mac package. Run scripts/observer_test.gd against that version when changing the pipe. The deliberate disconnect should log a closed pipe warning and finish with Observer checks passed.

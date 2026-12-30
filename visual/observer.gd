@@ -172,6 +172,15 @@ func _ready():
         if arg.begins_with("scenario="):setup=arg.substr(9)
     start_village(seed,setup)
 
+func launch_helper(seed,setup):
+    # Godot 4.4.1 closes descriptor 0 when it releases the stderr pipe.
+    # Keep it occupied during fork so the new input pipe survives dup2.
+    var guard=FileAccess.open(helper_path,FileAccess.READ)
+    if guard==null:return {}
+    var process=OS.execute_with_pipe(helper_path,["field",seed,setup,"checkpoint"])
+    guard.close()
+    return process
+
 func start_village(seed,setup):
     drain()
     pause_box.hide()
@@ -197,7 +206,7 @@ func start_village(seed,setup):
     if not FileAccess.file_exists(path):
         show_message("Missing simulation helper. Reinstall the complete Village Observer app.")
         return
-    child=OS.execute_with_pipe(path,["field",seed,setup,"checkpoint"])
+    child=launch_helper(seed,setup)
     if not child.has("stdio"):
         offline("helper launch failed")
         return
@@ -264,7 +273,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M70.11    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M70.11.1    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -335,7 +344,7 @@ func disconnect_helper(reason):
 
 func recover():
     if checkpoint.is_empty() or helper_path.is_empty():return false
-    child=OS.execute_with_pipe(helper_path,["field","7","village","checkpoint"])
+    child=launch_helper("7","village")
     if not child.has("stdio"):return false
     # Restore a complete frame, never repeat the interrupted command.
     child.stdio.store_line("@"+checkpoint)
