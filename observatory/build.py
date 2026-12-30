@@ -211,6 +211,12 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
+## Why did nobody bake?
+
+In village 2 we kept the foresters working. By day 50 the bakery held all the fuel and flour it could store. The bread stall was empty. The last baker had already left the trade.
+
+[Follow the people and replay nine conditions](https://zackharley.github.io/living-village/#collapse) · [Study and evidence](../docs/collapse.md)
+
 ## Can a family count on tomorrow’s wages?
 
 Seven foresters in village 4 heard about better paying work. Within a little over four hours, all seven had changed trades. The bakery still had fuel, so the cost of losing those workers took days to reach the bread stall.
@@ -360,7 +366,15 @@ for program, file in [("bread","bread"),("working_days","decisions"),("continuat
 bread = list(csv.DictReader(Path("results/m70.8/bread.csv").read_text().splitlines()))
 decisions = list(csv.DictReader(Path("results/m70.8/decisions.csv").read_text().splitlines()))
 assert len([r for r in decisions if r["case"]=="undiscounted" and r["old"]=="forester" and r["action"]=="changed"])==7
-payload = dict(bread=bread,decisions=decisions,production=production,trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+trial = run("cargo","run","--release","--locked","--example","collapse")
+assert trial == Path("results/m71/collapse.csv").read_bytes()
+subprocess.run(["cargo","build","--release","--locked","--example","lessons"],check=True)
+lesson_trace = subprocess.run(["target/release/examples/lessons","--scene"],capture_output=True,check=True)
+assert lesson_trace.stdout == Path("results/m71/lessons.csv").read_bytes()
+assert lesson_trace.stderr == Path("results/m71/scene.csv").read_bytes()
+collapse = list(csv.DictReader(trial.decode().splitlines()))
+assert len(collapse)==1080
+payload = dict(collapse=collapse,bread=bread,decisions=decisions,production=production,trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

@@ -59,3 +59,5 @@ M70 combines M64–M70. The builder compares both outputs of examples/productive
 M70.8 follows the bread supply chain. Reproduce the four examples in docs/bread.md. Review the seven departures and two Matilda paths before replacing the snapshots under results/m70.8. Keep the original M70 controls. The builder checks each CSV byte for byte.
 
 Observer release tests use the same Godot 4.4.1 build as the Mac package. Run scripts/observer_test.gd against that version when changing the pipe. The deliberate disconnect should log a closed pipe warning and finish with Observer checks passed.
+
+M71 compares 90 economic replays and tracks training in 20 of those conditions. See docs/collapse.md for the two commands. Verify all three snapshots and the day 50 comparison in village 2.

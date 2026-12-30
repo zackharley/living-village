@@ -1,6 +1,12 @@
-# Village Observatory · M70.8
+# Village Observatory · M71
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Why did nobody bake?
+
+In village 2 we kept the foresters working. By day 50 the bakery held all the fuel and flour it could store. The bread stall was empty. The last baker had already left the trade.
+
+[Follow the people and replay nine conditions](https://zackharley.github.io/living-village/#collapse) · [Study and evidence](../docs/collapse.md)
 
 ## Can a family count on tomorrow’s wages?
 
@@ -149,6 +155,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Acceptance gates](../docs/backlog.md)
 - [M63 · Who pays when nobody buys boards?](../docs/boundary.md)
 - [M70.1–M70.8 · When the last forester leaves](../docs/bread.md)
+- [M71 · Why did nobody bake?](../docs/collapse.md)
 - [Why did William leave?](../docs/community.md)
 - [M32 • William’s day after the workshop killing](../docs/crisis.md)
 - [Who will help William?](../docs/delegation.md)
@@ -160,7 +167,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M70.11](../docs/observer.md)
+- [Village Observer • M71](../docs/observer.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
 - [Who ate the last loaf?](../docs/player-actions.md)
@@ -335,3 +342,6 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m70.8 · decisions.csv](../results/m70.8/decisions.csv)
 - [m70.8 · held.csv](../results/m70.8/held.csv)
 - [m70.8 · households-pay.csv](../results/m70.8/households-pay.csv)
+- [m71 · collapse.csv](../results/m71/collapse.csv)
+- [m71 · lessons.csv](../results/m71/lessons.csv)
+- [m71 · scene.csv](../results/m71/scene.csv)

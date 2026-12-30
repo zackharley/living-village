@@ -1,4 +1,6 @@
-# Village Observer • M70.11
+# Village Observer • M71
+
+M71 adds a [study of the famine](collapse.md). Choose **7 · Scarce fuel** for the starting conditions. The controlled replays use an idle player. Player actions can change the outcome.
 
 **If the simulation disconnects**, the app tries to reconnect automatically. It keeps the latest complete snapshot in memory after full replies and about every ten seconds of movement updates. You may lose recent movement or an action whose reply never arrived. Check the journal before repeating a purchase. If the connection drops again within 30 seconds, press R to retry or Escape to choose another village. Keep using F5 for manual saves. Closing the app discards the reconnect snapshot.
 

@@ -7,7 +7,9 @@
 
 **[Download Village Observer for Mac](https://github.com/zackharley/living-village/releases/latest/download/Village-Observer-Mac.zip)** · [Releases](https://github.com/zackharley/living-village/releases) · [Changelog](CHANGELOG.md) · [Release guide](RELEASING.md)
 
-M70.13 uses a fixed 1280 × 720 Pixel interface and starts in Living village with [pixel rendering](docs/images/pixel-workshop.png). Press F4 to cycle styles and F2 for live FPS. [Performance measurements](PERFORMANCE.md). Press Escape and choose **53 · Bread wages** or **7 · Scarce fuel** for the experimental economy. Press E to talk or trade, J for local news, Escape to change scenarios and F5 or F9 to save or restore one game. Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
+M71 uses a fixed 1280 × 720 Pixel interface and starts in Living village with [pixel rendering](docs/images/pixel-workshop.png). Press F4 to cycle styles and F2 for live FPS. [Performance measurements](PERFORMANCE.md). Press Escape and choose **53 · Bread wages** or **7 · Scarce fuel** for the experimental economy. Press E to talk or trade, J for local news, Escape to change scenarios and F5 or F9 to save or restore one game. Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
+
+**M71 · [Why did nobody bake?](https://zackharley.github.io/living-village/#collapse)** · [The people, the evidence and the limits](docs/collapse.md) · [90 replays](results/m71/collapse.csv)
 
 **M70.8 · [The day all seven foresters quit](https://zackharley.github.io/living-village/#bread)** · [Evidence](results/m70.8)
 

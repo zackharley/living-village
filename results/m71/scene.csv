@@ -1,0 +1,33 @@
+minute,actor,event,target,john_loaves,john_hunger,john_meals,stall,trust_in_margaret
+25871,John 16,relief loaf,,1,113,35,0,
+26534,Margaret,request declined,John 16,0,66,36,0,
+26613,Margaret,threat,John 16,0,72,36,0,0
+26613,John 16,flee,,0,74,36,0,0
+26623,John 16,eat,,0,75,36,0,0
+26651,John 16,sleep,,0,78,36,0,0
+26821,John 16,eat,,0,95,36,0,0
+26845,John 16,sleep,,0,97,36,0,0
+27065,John 16,eat,,0,119,36,0,0
+27091,John 16,work,,0,122,36,0,0
+27171,John 16,eat,,0,130,36,0,0
+27180,Rose 25,request declined,John 16,0,130,36,0,0
+27190,Alan 28,request declined,John 16,0,130,36,0,0
+27193,John 16,work,,0,132,36,0,0
+27279,John 16,eat,,0,140,36,0,0
+27301,John 16,work,,0,143,36,0,0
+27365,John 16,eat,,0,149,36,0,0
+27386,John 16,work,,0,150,36,0,0
+27453,John 16,eat,,0,150,36,0,0
+27471,John 16,visit,,0,150,36,0,0
+27488,John 16,work,,0,150,36,0,0
+27579,John 16,eat,,0,150,36,0,0
+27599,John 16,work,,0,150,36,0,0
+27666,John 16,eat,,0,150,36,0,0
+27679,John 16,work,,0,150,36,0,0
+27740,John 16,eat,,0,150,36,0,0
+27756,John 16,work,,0,150,36,0,0
+27816,John 16,eat,,0,150,36,0,0
+27836,John 16,visit,,0,150,36,0,0
+27862,John 16,work,,0,150,36,0,0
+27947,John 16,eat,,0,150,36,0,0
+27964,John 16,work,,0,150,36,0,0

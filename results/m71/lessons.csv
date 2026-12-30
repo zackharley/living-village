@@ -1,0 +1,295 @@
+seed,case,minute,id,name,event,old,new,mentor,stay,train,coins,loaves,wood,shared_minutes
+7,ordinary,4491,32,Alan 32,accepted local apprenticeship,baker,smith,Rose 7,6,7,548,486,485,0
+7,ordinary,5611,32,Alan 32,training complete,smith,smith,Rose 7,6,7,548,491,479,378
+7,slow,3176,22,Agnes 22,accepted local apprenticeship,forester,smith,Rose 23,6,9,602,500,444,0
+7,slow,3187,41,Hugh 41,accepted local apprenticeship,forester,miller,Alan 9,5,8,696,493,442,0
+7,slow,3189,44,Matilda 44,accepted local apprenticeship,forester,miller,Alan 9,5,8,581,492,442,0
+7,slow,3219,29,Peter 29,accepted local apprenticeship,forester,farmer,Agnes 39,4,9,600,497,441,0
+7,slow,3251,35,Matilda 35,accepted local apprenticeship,forester,carpenter,Matilda 40,4,5,636,496,432,0
+7,slow,3335,20,John 20,accepted local apprenticeship,forester,farmer,Rose 26,4,7,619,497,428,0
+7,slow,4148,41,Hugh 41,training complete,miller,miller,Alan 9,5,8,694,451,426,295
+7,slow,4151,22,Agnes 22,training complete,smith,smith,Rose 23,6,9,601,464,425,258
+7,slow,4155,20,John 20,training complete,farmer,farmer,Rose 26,4,7,619,477,424,167
+7,slow,4160,44,Matilda 44,training complete,miller,miller,Alan 9,5,8,580,477,421,323
+7,slow,4162,29,Peter 29,training complete,farmer,farmer,Agnes 39,4,9,599,477,421,258
+7,slow,4167,35,Matilda 35,training complete,carpenter,carpenter,Matilda 40,4,5,635,477,420,211
+7,slow,4554,30,John 30,accepted local apprenticeship,baker,miller,Rose 15,6,7,567,497,387,0
+7,slow,5590,30,John 30,training complete,miller,miller,Rose 15,6,7,566,464,364,371
+7,slow,16100,2,William,accepted local apprenticeship,carpenter,miller,Alan 9,4,6,58,488,0,0
+7,slow,17109,2,William,training complete,miller,miller,Alan 9,4,6,57,449,0,308
+7,slow,19041,48,Matilda 48,accepted local apprenticeship,baker,smith,Agnes 22,6,7,625,437,0,0
+7,slow,19190,4,Matilda 4,accepted local apprenticeship,baker,smith,Rose 7,4,6,668,426,0,0
+7,slow,19989,4,Matilda 4,training complete,smith,smith,Rose 7,4,6,666,377,0,132
+7,slow,19991,48,Matilda 48,training complete,smith,smith,Agnes 22,6,7,623,377,0,318
+7,slow,20373,32,Alan 32,accepted local apprenticeship,baker,smith,Hugh 33,2,6,604,366,0,0
+7,slow,21428,32,Alan 32,training complete,smith,smith,Hugh 33,2,6,602,273,0,330
+2,ordinary,8846,35,Alan 35,accepted local apprenticeship,baker,forester,Alan 20,4,5,614,500,494,0
+2,ordinary,9930,35,Alan 35,training complete,forester,forester,Alan 20,4,5,612,478,484,396
+2,slow,3208,14,Edith 14,accepted local apprenticeship,forester,farmer,Agnes 19,8,9,609,497,457,0
+2,slow,3227,6,Hugh 6,accepted local apprenticeship,forester,smith,Peter 7,8,9,615,499,448,0
+2,slow,3235,20,Alan 20,accepted local apprenticeship,forester,smith,Peter 7,8,9,554,499,448,0
+2,slow,3240,45,John 45,accepted local apprenticeship,forester,miller,John 46,8,9,580,499,448,0
+2,slow,3332,12,John 12,accepted local apprenticeship,forester,miller,Alan 23,4,7,606,498,443,0
+2,slow,4148,6,Hugh 6,training complete,smith,smith,Peter 7,8,9,615,468,438,301
+2,slow,4152,45,John 45,training complete,miller,miller,John 46,8,9,579,481,437,234
+2,slow,4154,12,John 12,training complete,miller,miller,Alan 23,4,7,604,481,437,140
+2,slow,4156,20,Alan 20,training complete,smith,smith,Peter 7,8,9,554,494,436,172
+2,slow,4169,14,Edith 14,training complete,farmer,farmer,Agnes 19,8,9,608,494,434,228
+2,slow,8828,4,Agnes 4,accepted local apprenticeship,baker,smith,Rose 49,4,6,641,498,226,0
+2,slow,9930,4,Agnes 4,training complete,smith,smith,Rose 49,4,6,640,477,195,393
+2,slow,16301,29,Agnes 29,accepted local apprenticeship,carpenter,farmer,Agnes 19,2,6,125,497,0,0
+2,slow,17134,29,Agnes 29,training complete,farmer,farmer,Agnes 19,2,6,124,474,0,169
+2,slow,19183,35,Alan 35,accepted local apprenticeship,baker,smith,Peter 7,4,6,645,426,0,0
+2,slow,19207,17,Agnes 17,accepted local apprenticeship,baker,smith,Rose 47,7,8,676,426,0,0
+2,slow,19989,35,Alan 35,training complete,smith,smith,Peter 7,4,6,643,375,0,192
+2,slow,19999,17,Agnes 17,training complete,smith,smith,Rose 47,7,8,675,375,0,129
+2,slow,20526,32,Edith 32,accepted local apprenticeship,baker,miller,John 46,2,7,683,328,0,0
+2,slow,21454,32,Edith 32,training complete,miller,miller,John 46,2,7,681,272,0,209
+53,ordinary,3220,49,Hugh 49,accepted local apprenticeship,baker,miller,Peter 21,6,8,614,498,500,0
+53,ordinary,3339,41,Alan 41,accepted local apprenticeship,carpenter,forester,Rose 18,2,7,1,495,494,0
+53,ordinary,3367,13,Agnes 13,accepted local apprenticeship,carpenter,miller,John 43,2,9,0,493,494,0
+53,ordinary,3374,8,Matilda 8,accepted local apprenticeship,carpenter,miller,Peter 21,0,7,0,490,494,0
+53,ordinary,3412,30,Agnes 30,accepted local apprenticeship,carpenter,forester,Rose 15,0,11,0,484,494,0
+53,ordinary,3421,26,Rose 26,accepted local apprenticeship,carpenter,farmer,John 10,0,9,1,482,494,0
+53,ordinary,3436,38,Hugh 38,accepted local apprenticeship,carpenter,farmer,John 10,0,9,0,481,493,0
+53,ordinary,3988,26,Rose 26,training complete,farmer,farmer,John 10,0,9,0,476,493,78
+53,ordinary,4005,38,Hugh 38,training complete,farmer,farmer,John 10,0,9,0,464,493,34
+53,ordinary,4006,13,Agnes 13,training complete,miller,miller,John 43,2,9,0,464,493,129
+53,ordinary,4012,30,Agnes 30,training complete,forester,forester,Rose 15,0,11,0,458,493,102
+53,ordinary,4084,23,Peter 23,accepted local apprenticeship,carpenter,forester,Rose 15,1,7,0,445,496,0
+53,ordinary,4143,8,Matilda 8,training complete,miller,miller,Peter 21,0,7,0,444,496,95
+53,ordinary,4154,49,Hugh 49,training complete,miller,miller,Peter 21,6,8,613,444,496,287
+53,ordinary,4161,41,Alan 41,training complete,forester,forester,Rose 18,2,7,0,457,500,121
+53,ordinary,4449,23,Peter 23,training complete,forester,forester,Rose 15,1,7,0,481,500,198
+53,ordinary,4793,6,John 6,accepted local apprenticeship,carpenter,forester,Rose 15,0,6,1,496,487,0
+53,ordinary,5597,6,John 6,training complete,forester,forester,Rose 15,0,6,0,474,490,125
+53,ordinary,7331,28,John 28,accepted local apprenticeship,baker,forester,John 27,2,3,587,488,493,0
+53,ordinary,8484,28,John 28,training complete,forester,forester,John 27,2,3,584,475,482,346
+53,ordinary,14808,23,Peter 23,accepted local apprenticeship,forester,farmer,Hugh 38,8,9,20,500,469,0
+53,ordinary,15669,23,Peter 23,training complete,farmer,farmer,Hugh 38,8,9,18,489,463,129
+53,ordinary,37955,28,John 28,accepted local apprenticeship,forester,miller,Agnes 13,9,10,649,496,467,0
+53,ordinary,38738,28,John 28,training complete,miller,miller,Agnes 13,9,10,649,491,487,74
+53,slow,3220,49,Hugh 49,accepted local apprenticeship,baker,miller,Peter 21,6,8,614,498,494,0
+53,slow,3339,41,Alan 41,accepted local apprenticeship,carpenter,farmer,Agnes 20,2,7,1,495,483,0
+53,slow,3367,13,Agnes 13,accepted local apprenticeship,carpenter,miller,John 43,2,9,0,493,483,0
+53,slow,3374,8,Matilda 8,accepted local apprenticeship,carpenter,miller,Peter 21,0,7,0,490,483,0
+53,slow,3421,26,Rose 26,accepted local apprenticeship,carpenter,farmer,John 10,0,9,1,483,483,0
+53,slow,3436,38,Hugh 38,accepted local apprenticeship,carpenter,farmer,John 10,0,9,0,482,482,0
+53,slow,3988,26,Rose 26,training complete,farmer,farmer,John 10,0,9,0,476,482,78
+53,slow,4005,38,Hugh 38,training complete,farmer,farmer,John 10,0,9,0,463,482,34
+53,slow,4006,13,Agnes 13,training complete,miller,miller,John 43,2,9,0,463,482,129
+53,slow,4025,30,Agnes 30,accepted local apprenticeship,carpenter,farmer,John 14,0,7,0,449,482,0
+53,slow,4084,23,Peter 23,accepted local apprenticeship,carpenter,smith,Matilda 47,1,7,0,446,482,0
+53,slow,4143,8,Matilda 8,training complete,miller,miller,Peter 21,0,7,0,445,482,95
+53,slow,4154,49,Hugh 49,training complete,miller,miller,Peter 21,6,8,613,445,482,287
+53,slow,4162,41,Alan 41,training complete,farmer,farmer,Agnes 20,2,7,0,458,487,99
+53,slow,4289,6,John 6,accepted local apprenticeship,carpenter,forester,John 27,0,3,1,484,494,0
+53,slow,4400,30,Agnes 30,training complete,farmer,farmer,John 14,0,7,0,484,483,214
+53,slow,4466,23,Peter 23,training complete,smith,smith,Matilda 47,1,7,0,483,480,250
+53,slow,4653,6,John 6,training complete,forester,forester,John 27,0,3,1,497,465,290
+53,slow,4807,27,John 27,accepted local apprenticeship,forester,farmer,Hugh 37,5,6,595,496,454,0
+53,slow,5588,27,John 27,training complete,farmer,farmer,Hugh 37,5,6,594,488,455,218
+53,slow,6115,18,Rose 18,accepted local apprenticeship,forester,farmer,John 10,6,7,596,492,432,0
+53,slow,6300,15,Rose 15,accepted local apprenticeship,forester,miller,Peter 21,5,8,621,491,420,0
+53,slow,7028,18,Rose 18,training complete,farmer,farmer,John 10,6,7,595,475,418,152
+53,slow,7051,15,Rose 15,training complete,miller,miller,Peter 21,5,8,620,488,412,151
+53,slow,8907,28,John 28,accepted local apprenticeship,baker,miller,John 43,6,7,592,494,363,0
+53,slow,9931,28,John 28,training complete,miller,miller,John 43,6,7,592,476,340,251
+53,slow,30707,19,Matilda 19,accepted local apprenticeship,baker,miller,Peter 21,6,7,657,455,0,0
+53,slow,31474,4,Hugh 4,accepted local apprenticeship,baker,miller,Peter 21,4,6,664,409,0,0
+53,slow,31508,19,Matilda 19,training complete,miller,miller,Peter 21,6,7,656,406,0,100
+53,slow,31860,4,Hugh 4,training complete,miller,miller,Peter 21,4,6,664,401,0,253
+53,slow,36311,32,Edith 32,accepted local apprenticeship,baker,smith,Peter 24,4,6,616,137,0,0
+53,slow,37288,32,Edith 32,training complete,smith,smith,Peter 24,4,6,615,81,4,285
+9,ordinary,3304,21,John 21,accepted local apprenticeship,baker,forester,Alan 35,6,7,596,498,487,0
+9,ordinary,4160,21,John 21,training complete,forester,forester,Alan 35,6,7,595,492,494,199
+9,ordinary,16270,31,Rose 31,accepted local apprenticeship,reeve,forester,John 21,2,3,697,499,469,0
+9,ordinary,16288,3,Margaret,accepted local apprenticeship,reeve,miller,John 37,2,6,833,499,469,0
+9,ordinary,16317,9,Peter 9,accepted local apprenticeship,reeve,farmer,Rose 24,2,7,802,499,469,0
+9,ordinary,16321,17,John 17,accepted local apprenticeship,reeve,miller,Matilda 11,5,6,786,499,469,0
+9,ordinary,17115,9,Peter 9,training complete,farmer,farmer,Rose 24,2,7,800,474,466,233
+9,ordinary,17128,31,Rose 31,training complete,forester,forester,John 21,2,3,696,487,484,182
+9,ordinary,17134,3,Margaret,training complete,miller,miller,John 37,2,6,831,487,485,213
+9,ordinary,17136,17,John 17,training complete,miller,miller,Matilda 11,5,6,784,487,485,217
+9,ordinary,17521,42,Agnes 42,accepted local apprenticeship,reeve,miller,John 14,4,6,704,495,487,0
+9,ordinary,18429,42,Agnes 42,training complete,miller,miller,John 14,4,6,703,451,466,272
+9,ordinary,19227,22,John 22,accepted local apprenticeship,reeve,miller,John 37,7,8,776,499,468,0
+9,ordinary,20005,22,John 22,training complete,miller,miller,John 37,7,8,776,489,471,185
+9,ordinary,39065,38,Alan 38,accepted local apprenticeship,baker,forester,Alan 35,2,4,717,496,493,0
+9,ordinary,40151,38,Alan 38,training complete,forester,forester,Alan 35,2,4,715,462,470,401
+9,slow,3345,35,Alan 35,accepted local apprenticeship,forester,smith,Hugh 28,4,9,583,498,449,0
+9,slow,3362,44,Agnes 44,accepted local apprenticeship,forester,smith,Hugh 28,5,9,561,496,449,0
+9,slow,3368,41,Peter 41,accepted local apprenticeship,forester,miller,Matilda 11,5,9,638,495,449,0
+9,slow,4149,41,Peter 41,training complete,miller,miller,Matilda 11,5,9,637,454,448,228
+9,slow,4151,35,Alan 35,training complete,smith,smith,Hugh 28,4,9,583,454,447,58
+9,slow,4166,44,Agnes 44,training complete,smith,smith,Hugh 28,5,9,560,493,448,172
+9,slow,6085,38,Alan 38,accepted local apprenticeship,baker,farmer,Rose 24,5,8,627,497,386,0
+9,slow,7035,38,Alan 38,training complete,farmer,farmer,Rose 24,5,8,627,464,370,187
+9,slow,7427,4,John 4,accepted local apprenticeship,baker,miller,John 14,4,6,587,486,353,0
+9,slow,8467,4,John 4,training complete,miller,miller,John 14,4,6,585,450,334,348
+9,slow,21971,2,William,accepted local apprenticeship,carpenter,miller,Matilda 11,6,7,68,496,0,0
+9,slow,22880,2,William,training complete,miller,miller,Matilda 11,6,7,67,474,0,199
+9,slow,24679,48,Agnes 48,accepted local apprenticeship,reeve,miller,Peter 18,6,8,770,498,0,0
+9,slow,25747,48,Agnes 48,training complete,miller,miller,Peter 18,6,8,768,453,0,260
+9,slow,27806,17,John 17,accepted local apprenticeship,reeve,miller,John 4,4,6,853,431,0,0
+9,slow,28644,17,John 17,training complete,miller,miller,John 4,4,6,852,382,0,237
+9,slow,30505,21,John 21,accepted local apprenticeship,baker,miller,John 4,4,6,683,392,0,0
+9,slow,31509,21,John 21,training complete,miller,miller,John 4,4,6,682,317,0,319
+9,slow,32128,40,Agnes 40,accepted local apprenticeship,baker,miller,Agnes 25,6,8,734,294,0,0
+9,slow,32948,40,Agnes 40,training complete,miller,miller,Agnes 25,6,8,732,246,0,223
+9,slow,33377,27,John 27,accepted local apprenticeship,baker,miller,Peter 41,2,6,672,221,0,0
+9,slow,34395,27,John 27,training complete,miller,miller,Peter 41,2,6,672,145,0,417
+44,ordinary,4507,4,Rose 4,accepted local apprenticeship,baker,forester,Peter 26,2,6,561,499,499,0
+44,ordinary,5607,4,Rose 4,training complete,forester,forester,Peter 26,2,6,560,477,481,398
+44,ordinary,38056,22,Agnes 22,accepted local apprenticeship,baker,farmer,Hugh 7,7,8,755,493,471,0
+44,ordinary,38730,22,Agnes 22,training complete,farmer,farmer,Hugh 7,7,8,754,475,482,55
+44,slow,3317,20,Agnes 20,accepted local apprenticeship,forester,farmer,John 5,4,9,607,498,445,0
+44,slow,3336,4,Rose 4,accepted local apprenticeship,baker,farmer,Peter 28,6,9,557,497,445,0
+44,slow,3369,45,Edith 45,accepted local apprenticeship,forester,farmer,Peter 28,5,9,583,497,445,0
+44,slow,3389,26,Peter 26,accepted local apprenticeship,forester,farmer,Alan 8,5,9,685,494,445,0
+44,slow,3489,19,Edith 19,accepted local apprenticeship,forester,miller,Hugh 34,9,11,635,489,445,0
+44,slow,4157,19,Edith 19,training complete,miller,miller,Hugh 34,9,11,635,466,444,129
+44,slow,4161,4,Rose 4,training complete,farmer,farmer,Peter 28,6,9,556,492,444,231
+44,slow,4168,26,Peter 26,training complete,farmer,farmer,Alan 8,5,9,683,492,441,206
+44,slow,4175,45,Edith 45,training complete,farmer,farmer,Peter 28,5,9,582,492,441,103
+44,slow,4176,20,Agnes 20,training complete,farmer,farmer,John 5,4,9,606,492,441,133
+44,slow,16303,29,Alan 29,accepted local apprenticeship,carpenter,smith,Edith 44,2,7,124,497,0,0
+44,slow,16356,31,Hugh 31,accepted local apprenticeship,carpenter,smith,John 10,3,6,52,496,0,0
+44,slow,17118,29,Alan 29,training complete,smith,smith,Edith 44,2,7,124,475,0,181
+44,slow,17128,31,Hugh 31,training complete,smith,smith,John 10,3,6,51,488,0,215
+44,slow,20334,36,Edith 36,accepted local apprenticeship,baker,farmer,Agnes 17,2,4,670,391,0,0
+44,slow,20413,22,Agnes 22,accepted local apprenticeship,baker,farmer,Hugh 7,2,4,673,379,0,0
+44,slow,20505,49,Peter 49,accepted local apprenticeship,baker,farmer,Rose 4,4,5,747,354,0,0
+44,slow,21428,36,Edith 36,training complete,farmer,farmer,Agnes 17,2,4,669,305,0,348
+44,slow,21438,49,Peter 49,training complete,farmer,farmer,Rose 4,4,5,745,305,0,258
+44,slow,21446,22,Agnes 22,training complete,farmer,farmer,Hugh 7,2,4,671,304,0,214
+0,ordinary,16063,4,Edith 4,accepted local apprenticeship,baker,smith,John 34,4,6,678,498,496,0
+0,ordinary,17121,4,Edith 4,training complete,smith,smith,John 34,4,6,676,473,476,336
+0,slow,3336,49,Agnes 49,accepted local apprenticeship,forester,smith,Alan 27,4,7,614,500,449,0
+0,slow,3340,43,Matilda 43,accepted local apprenticeship,forester,smith,Alan 27,4,7,607,500,449,0
+0,slow,3399,42,Edith 42,accepted local apprenticeship,forester,miller,Rose 10,5,9,564,494,449,0
+0,slow,4149,49,Agnes 49,training complete,smith,smith,Alan 27,4,7,613,455,448,175
+0,slow,4156,42,Edith 42,training complete,miller,miller,Rose 10,5,9,564,481,446,127
+0,slow,4167,43,Matilda 43,training complete,smith,smith,Alan 27,4,7,606,494,446,198
+0,slow,4540,36,Edith 36,accepted local apprenticeship,baker,farmer,Edith 45,4,7,597,496,426,0
+0,slow,5599,36,Edith 36,training complete,farmer,farmer,Edith 45,4,7,595,463,400,390
+0,slow,23401,6,Agnes 6,accepted local apprenticeship,baker,smith,Matilda 18,6,7,679,459,0,0
+0,slow,23414,4,Edith 4,accepted local apprenticeship,baker,smith,Matilda 18,6,7,722,458,0,0
+0,slow,24309,4,Edith 4,training complete,smith,smith,Matilda 18,6,7,720,404,0,251
+0,slow,24310,6,Agnes 6,training complete,smith,smith,Matilda 18,6,7,679,404,0,175
+0,slow,24937,16,Matilda 16,accepted local apprenticeship,baker,miller,Rose 10,4,6,717,355,0,0
+0,slow,25762,16,Matilda 16,training complete,miller,miller,Rose 10,4,6,715,307,3,217
+0,slow,30602,1,Thomas,accepted local apprenticeship,carpenter,smith,Rose 23,4,6,447,0,0,0
+0,slow,30963,1,Thomas,training complete,smith,smith,Rose 23,4,6,447,0,0,224
+1,slow,3201,18,Hugh 18,accepted local apprenticeship,forester,miller,Agnes 43,8,9,586,495,456,0
+1,slow,3205,21,Peter 21,accepted local apprenticeship,forester,miller,Agnes 43,8,9,623,495,456,0
+1,slow,3218,27,Hugh 27,accepted local apprenticeship,forester,miller,Agnes 43,8,9,674,498,455,0
+1,slow,3315,23,Hugh 23,accepted local apprenticeship,forester,miller,Agnes 38,4,9,558,497,444,0
+1,slow,3376,29,Agnes 29,accepted local apprenticeship,forester,smith,Edith 14,5,9,543,494,444,0
+1,slow,4151,27,Hugh 27,training complete,miller,miller,Agnes 43,8,9,673,465,441,173
+1,slow,4158,29,Agnes 29,training complete,smith,smith,Edith 14,5,9,542,465,439,227
+1,slow,4160,23,Hugh 23,training complete,miller,miller,Agnes 38,4,9,557,465,438,131
+1,slow,4162,21,Peter 21,training complete,miller,miller,Agnes 43,8,9,621,465,437,374
+1,slow,4162,18,Hugh 18,training complete,miller,miller,Agnes 43,8,9,583,465,437,250
+1,slow,17646,2,William,accepted local apprenticeship,carpenter,miller,Agnes 43,4,6,67,497,0,0
+1,slow,18555,2,William,training complete,miller,miller,Agnes 43,4,6,66,451,0,268
+1,slow,21946,49,Edith 49,accepted local apprenticeship,baker,smith,Hugh 13,4,6,643,389,0,0
+1,slow,22068,4,Hugh 4,accepted local apprenticeship,baker,smith,Hugh 13,4,6,674,384,0,0
+1,slow,22071,28,Rose 28,accepted local apprenticeship,baker,smith,Hugh 13,4,7,655,384,0,0
+1,slow,22878,28,Rose 28,training complete,smith,smith,Hugh 13,4,7,654,336,0,139
+1,slow,22883,4,Hugh 4,training complete,smith,smith,Hugh 13,4,6,672,336,0,240
+1,slow,22893,49,Edith 49,training complete,smith,smith,Hugh 13,4,6,642,336,0,271
+3,ordinary,3033,12,Edith 12,accepted local apprenticeship,baker,miller,Matilda 46,4,7,556,492,499,0
+3,ordinary,3251,43,John 43,accepted local apprenticeship,carpenter,farmer,Matilda 8,0,7,2,497,499,0
+3,ordinary,3377,13,Alan 13,accepted local apprenticeship,baker,farmer,Matilda 8,7,9,643,493,488,0
+3,ordinary,4149,13,Alan 13,training complete,farmer,farmer,Matilda 8,7,9,643,451,487,253
+3,ordinary,4153,12,Edith 12,training complete,miller,miller,Matilda 46,4,7,555,451,486,348
+3,ordinary,4158,43,John 43,training complete,farmer,farmer,Matilda 8,0,7,0,464,485,238
+3,slow,3033,12,Edith 12,accepted local apprenticeship,baker,miller,Matilda 46,4,7,556,492,475,0
+3,slow,3244,43,John 43,accepted local apprenticeship,carpenter,farmer,Matilda 8,0,7,0,498,457,0
+3,slow,3316,41,Agnes 41,accepted local apprenticeship,forester,smith,Edith 15,4,7,649,500,446,0
+3,slow,3387,27,Agnes 27,accepted local apprenticeship,forester,smith,Agnes 42,5,11,609,494,446,0
+3,slow,3394,38,Hugh 38,accepted local apprenticeship,forester,smith,Agnes 42,5,9,566,493,446,0
+3,slow,4149,38,Hugh 38,training complete,smith,smith,Agnes 42,5,9,565,453,445,152
+3,slow,4153,12,Edith 12,training complete,miller,miller,Matilda 46,4,7,555,479,444,348
+3,slow,4156,27,Agnes 27,training complete,smith,smith,Agnes 42,5,11,607,492,440,229
+3,slow,4157,43,John 43,training complete,farmer,farmer,Matilda 8,0,7,0,492,444,222
+3,slow,4167,41,Agnes 41,training complete,smith,smith,Edith 15,4,7,648,492,444,229
+3,slow,26063,13,Alan 13,accepted local apprenticeship,baker,miller,Matilda 46,2,6,702,405,5,0
+3,slow,26242,6,Alan 6,accepted local apprenticeship,baker,smith,Rose 37,2,6,631,361,0,0
+3,slow,26250,30,Matilda 30,accepted local apprenticeship,baker,farmer,John 43,4,6,662,360,0,0
+3,slow,26281,4,Matilda 4,accepted local apprenticeship,baker,forester,Agnes 14,2,4,615,357,0,0
+3,slow,27187,30,Matilda 30,training complete,farmer,farmer,John 43,4,6,660,309,0,146
+3,slow,27193,4,Matilda 4,training complete,forester,forester,Agnes 14,2,4,614,308,0,272
+3,slow,27194,6,Alan 6,training complete,smith,smith,Rose 37,2,6,629,308,0,273
+3,slow,27208,13,Alan 13,training complete,miller,miller,Matilda 46,2,6,699,308,0,401
+4,ordinary,3356,11,Rose 11,accepted local apprenticeship,forester,miller,Agnes 41,8,9,614,495,466,0
+4,ordinary,3424,37,Agnes 37,accepted local apprenticeship,baker,smith,John 15,7,9,574,491,464,0
+4,ordinary,4146,11,Rose 11,training complete,miller,miller,Agnes 41,8,9,613,455,463,160
+4,ordinary,4157,37,Agnes 37,training complete,smith,smith,John 15,7,9,573,468,470,158
+4,ordinary,5919,48,Peter 48,accepted local apprenticeship,baker,forester,John 10,2,3,586,489,492,0
+4,ordinary,5939,12,John 12,accepted local apprenticeship,baker,forester,John 25,2,4,644,487,490,0
+4,ordinary,7055,48,Peter 48,training complete,forester,forester,John 10,2,3,585,489,482,335
+4,ordinary,7057,12,John 12,training complete,forester,forester,John 25,2,4,642,489,482,354
+4,ordinary,32136,32,Rose 32,accepted local apprenticeship,miller,farmer,John 17,4,8,850,498,461,0
+4,ordinary,32961,32,Rose 32,training complete,farmer,farmer,John 17,4,8,850,493,462,246
+4,ordinary,37603,46,John 46,accepted local apprenticeship,baker,forester,John 25,2,3,704,488,483,0
+4,ordinary,38706,46,John 46,training complete,forester,forester,John 25,2,3,702,453,456,321
+4,slow,3111,46,John 46,accepted local apprenticeship,baker,smith,John 15,4,7,595,498,449,0
+4,slow,3164,49,Hugh 49,accepted local apprenticeship,forester,smith,Peter 27,4,7,611,498,446,0
+4,slow,3164,25,John 25,accepted local apprenticeship,forester,smith,Peter 27,4,7,586,498,446,0
+4,slow,3165,11,Rose 11,accepted local apprenticeship,forester,smith,Peter 27,2,7,606,497,446,0
+4,slow,3186,38,Hugh 38,accepted local apprenticeship,forester,smith,Matilda 35,5,9,607,494,444,0
+4,slow,3199,34,Rose 34,accepted local apprenticeship,forester,smith,Matilda 35,3,9,642,500,444,0
+4,slow,3207,29,John 29,accepted local apprenticeship,carpenter,miller,Agnes 21,4,9,2,496,444,0
+4,slow,3213,18,John 18,accepted local apprenticeship,forester,farmer,John 17,4,9,616,495,444,0
+4,slow,3286,10,John 10,accepted local apprenticeship,forester,miller,Peter 22,4,6,603,497,433,0
+4,slow,3424,30,Edith 30,accepted local apprenticeship,baker,smith,John 15,9,11,591,487,431,0
+4,slow,4147,11,Rose 11,training complete,smith,smith,Peter 27,2,7,604,451,430,318
+4,slow,4148,34,Rose 34,training complete,smith,smith,Matilda 35,3,9,641,451,430,331
+4,slow,4148,38,Hugh 38,training complete,smith,smith,Matilda 35,5,9,605,451,430,314
+4,slow,4153,49,Hugh 49,training complete,smith,smith,Peter 27,4,7,609,451,430,373
+4,slow,4153,25,John 25,training complete,smith,smith,Peter 27,4,7,585,451,430,289
+4,slow,4155,29,John 29,training complete,miller,miller,Agnes 21,4,9,1,451,430,308
+4,slow,4157,30,Edith 30,training complete,smith,smith,John 15,9,11,591,451,430,167
+4,slow,4157,18,John 18,training complete,farmer,farmer,John 17,4,9,614,451,430,236
+4,slow,4161,10,John 10,training complete,miller,miller,Peter 22,4,6,602,451,429,250
+4,slow,4162,46,John 46,training complete,smith,smith,John 15,4,7,593,464,429,269
+4,slow,5967,48,Peter 48,accepted local apprenticeship,baker,miller,Agnes 41,4,6,582,492,356,0
+4,slow,7025,48,Peter 48,training complete,miller,miller,Agnes 41,4,6,582,451,335,390
+4,slow,7515,4,John 4,accepted local apprenticeship,baker,miller,Peter 22,5,6,553,499,297,0
+4,slow,8477,4,John 4,training complete,miller,miller,Peter 22,5,6,552,463,285,141
+4,slow,22061,12,John 12,accepted local apprenticeship,baker,miller,Peter 22,4,6,705,412,0,0
+4,slow,22098,37,Agnes 37,accepted local apprenticeship,baker,miller,Peter 22,7,8,634,412,0,0
+4,slow,22110,33,Agnes 33,accepted local apprenticeship,baker,farmer,John 18,5,8,640,412,0,0
+4,slow,22877,33,Agnes 33,training complete,farmer,farmer,John 18,5,8,639,363,0,159
+4,slow,22879,37,Agnes 37,training complete,miller,miller,Peter 22,7,8,632,363,0,171
+4,slow,22882,12,John 12,training complete,miller,miller,Peter 22,4,6,704,363,0,221
+5,ordinary,6237,31,Alan 31,accepted local apprenticeship,baker,miller,Peter 6,6,7,579,499,463,0
+5,ordinary,7055,31,Alan 31,training complete,miller,miller,Peter 6,6,7,578,490,480,199
+5,ordinary,26120,4,Matilda 4,accepted local apprenticeship,baker,miller,John 33,4,6,635,493,489,0
+5,ordinary,27204,4,Matilda 4,training complete,miller,miller,John 33,4,6,633,474,476,350
+5,slow,3187,35,Agnes 35,accepted local apprenticeship,forester,miller,Hugh 12,4,8,550,500,447,0
+5,slow,3198,25,Hugh 25,accepted local apprenticeship,forester,miller,Matilda 7,6,9,559,497,446,0
+5,slow,3199,29,Rose 29,accepted local apprenticeship,forester,miller,Matilda 7,4,9,631,497,446,0
+5,slow,3203,49,John 49,accepted local apprenticeship,forester,miller,Matilda 7,4,9,624,495,445,0
+5,slow,3247,36,Hugh 36,accepted local apprenticeship,forester,smith,John 5,4,9,615,499,434,0
+5,slow,3247,45,John 45,accepted local apprenticeship,forester,smith,John 5,6,9,566,499,434,0
+5,slow,4145,25,Hugh 25,training complete,miller,miller,Matilda 7,6,9,558,453,430,273
+5,slow,4147,35,Agnes 35,training complete,miller,miller,Hugh 12,4,8,549,453,429,299
+5,slow,4148,36,Hugh 36,training complete,smith,smith,John 5,4,9,614,453,429,243
+5,slow,4150,45,John 45,training complete,smith,smith,John 5,6,9,566,453,429,178
+5,slow,4158,29,Rose 29,training complete,miller,miller,Matilda 7,4,9,630,453,428,301
+5,slow,4167,49,John 49,training complete,miller,miller,Matilda 7,4,9,622,492,426,207
+5,slow,4507,31,Alan 31,accepted local apprenticeship,baker,miller,Rose 47,6,7,575,498,397,0
+5,slow,4510,39,Agnes 39,accepted local apprenticeship,baker,miller,Rose 47,4,7,639,498,397,0
+5,slow,5603,39,Agnes 39,training complete,miller,miller,Rose 47,4,7,637,491,365,322
+5,slow,5611,31,Alan 31,training complete,miller,miller,Rose 47,6,7,572,491,364,294
+5,slow,19207,21,Matilda 21,accepted local apprenticeship,baker,miller,Peter 6,7,8,678,451,0,0
+5,slow,19246,18,Agnes 18,accepted local apprenticeship,baker,miller,John 33,7,8,629,451,0,0
+5,slow,20010,18,Agnes 18,training complete,miller,miller,John 33,7,8,628,402,0,96
+5,slow,20013,21,Matilda 21,training complete,miller,miller,Peter 6,7,8,677,402,0,227
+5,slow,20529,4,Matilda 4,accepted local apprenticeship,baker,miller,Matilda 7,4,6,631,357,0,0
+5,slow,21432,4,Matilda 4,training complete,miller,miller,Matilda 7,4,6,630,304,0,219
+5,slow,22068,25,Hugh 25,accepted local apprenticeship,miller,smith,John 5,4,6,715,254,0,0
+5,slow,22877,25,Hugh 25,training complete,smith,smith,John 5,4,6,715,205,0,165

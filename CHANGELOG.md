@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M71 — Why did nobody bake?
+
+- [Explore the famine](https://zackharley.github.io/living-village/#collapse) across ten villages and nine experiments. Compare the bakery stores, workforce and survival every five days.
+- Follow Agnes from cutting wood to teaching a baker smithing. Check what John actually ate and how much time Hugh spent with his mentor.
+- Research milestone. Gameplay and the experimental bread rules remain unchanged.
+
 ## M70.13 — Continuous player footsteps
 
 - The player and camera follow confirmed positions smoothly when movement replies arrive in batches. Steps follow horizontal distance and ease into idle when you stop.
