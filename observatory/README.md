@@ -1,6 +1,12 @@
-# Village Observatory · M71
+# Village Observatory · M79
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Can a smith learn to bake?
+
+In village 7 Rose ruined her first batch. She tried again, produced seven loaves and kept her job as a smith. Compare survival when residents can return to former trades, practise alone or learn alongside experienced workers.
+
+[Follow Rose and Hugh](https://zackharley.github.io/living-village/#skills) · [Design and controls](../docs/skills.md) · [320 replays](../results/m79/recovery.csv)
 
 ## Why did nobody bake?
 
@@ -167,7 +173,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M71](../docs/observer.md)
+- [Village Observer • M79](../docs/observer.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
 - [Who ate the last loaf?](../docs/player-actions.md)
@@ -175,6 +181,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [What changed after Thomas died?](../docs/results.md)
 - [M27 • Why did Agnes go six days without a meal?](../docs/routines.md)
 - [Why did Thomas try to steal from William?](../docs/shortage.md)
+- [M72–M79 · Who bakes when the bakers leave?](../docs/skills.md)
 - [Can the village carry on without Thomas?](../docs/society.md)
 - [The Living Village • The Carpenter’s Apprentice](../docs/visual.md)
 - [Workshop experiment • M14 and M15](../docs/workshop.md)
@@ -345,3 +352,5 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m71 · collapse.csv](../results/m71/collapse.csv)
 - [m71 · lessons.csv](../results/m71/lessons.csv)
 - [m71 · scene.csv](../results/m71/scene.csv)
+- [m79 · learn.csv](../results/m79/learn.csv)
+- [m79 · recovery.csv](../results/m79/recovery.csv)

@@ -1,4 +1,6 @@
-# Village Observer • M71
+# Village Observer • M79
+
+Choose **7 · Practice** or **7 · Practice + scarcity** under Escape. Near the bakery, field, mill or woodland work point press E to try a shift. Stay there until the countdown finishes. Walking cancels without consuming inputs. Solo work can take 75 village minutes (6 minutes 15 seconds at 12×). F3 shows the most recent work note. [How workers learn](skills.md).
 
 M71 adds a [study of the famine](collapse.md). Choose **7 · Scarce fuel** for the starting conditions. The controlled replays use an idle player. Player actions can change the outcome.
 

@@ -166,7 +166,7 @@ func perform(activity,job,t,i):
             "collecting supplies","gathering materials","preparing meal":
                 chest.rotation.x=.44+.18*beat
                 arm.rotation.x=-.92-.21*beat
-            "work","market labour":
+            "work","market labour","practising":
                 var stroke=beat if j==1 or job=="baker" else -beat
                 chest.rotation.x=.19+.09*beat
                 chest.rotation.y=.12*beat

@@ -105,7 +105,9 @@ fn forecast(mut actual: World, mut without: World) -> Value {
     let mut diff = Differences::default();
     for _ in 0..DAY {
         actual.advance(1);
+        actual.player_practice(false);
         without.advance(1);
+        without.player_practice(false);
         diff.sample(&actual, &without);
     }
     diff.report(DAY)
@@ -124,6 +126,7 @@ impl Journal {
             return;
         };
         other.advance(1);
+        other.player_practice(false);
         self.diff.sample(actual, other);
         let entry = self.entries.front_mut().unwrap();
         let elapsed = actual.clock.now - entry["at"].as_u64().unwrap();
@@ -170,6 +173,8 @@ impl Field {
             "control"
                 | "free"
                 | "wages"
+                | "skills"
+                | "skills-fuel"
                 | "fuel"
                 | "productive"
                 | "village"
@@ -197,13 +202,19 @@ impl Field {
             w.begin_survival("ordinary")
         };
         w.enable_justice();
-        if matches!(case, "productive" | "wages" | "fuel") {
+        if matches!(
+            case,
+            "productive" | "wages" | "skills" | "skills-fuel" | "fuel"
+        ) {
             w.inhabit("village");
             w.productive();
             if case != "productive" {
                 w.boundary = Some(Box::default());
                 w.livelihoods();
-                if case == "fuel" {
+                if matches!(case, "skills" | "skills-fuel") {
+                    w.enable_skills(Mode::Combined);
+                }
+                if matches!(case, "fuel" | "skills-fuel") {
                     w.production
                         .as_mut()
                         .unwrap()
@@ -224,13 +235,22 @@ impl Field {
     }
     fn step(&mut self, n: u64, axis: [f64; 2], run: bool) {
         for _ in 0..n {
+            let old = self.w.body;
             self.w.steer(axis, run);
+            if self.w.body != old {
+                self.w.player_practice(true);
+            }
             if let Some(shadow) = &mut self.journal.shadow {
+                let before = shadow.body;
                 shadow.steer(axis, run);
+                if shadow.body != before {
+                    shadow.player_practice(true);
+                }
             }
             self.frame += 1;
             if self.frame % 300 == 0 {
                 self.w.advance(1);
+                self.w.player_practice(false);
                 self.journal.tick(&self.w);
             }
         }
@@ -289,6 +309,16 @@ impl Field {
         msg
     }
     fn act(&mut self, verb: &str, id: usize) -> String {
+        if verb == "practice" {
+            return if self.w.local_craft() == Some(id) && self.w.start_player_shift(id) {
+                format!(
+                    "{} · Walk to cancel.",
+                    self.w.skills().unwrap().students[0].note
+                )
+            } else {
+                "No practice available here.".into()
+            };
+        }
         if verb == "sponsor" {
             return if self.w.sponsor(id) {
                 format!(
@@ -415,13 +445,22 @@ impl Field {
         let d = &book.diaries[i];
         format!(
             "{}\n{} coins earned from primary shifts. {} returns to paid work.\n{}",
-            d.note, d.paid, d.recoveries, note
+            d.note,
+            d.paid,
+            d.recoveries,
+            self.w.skills().map_or_else(
+                || note.to_owned(),
+                |s| format!("{}\n{note}", s.students[i].note)
+            )
         )
     }
     fn view(&self, message: String, motion: bool) -> Value {
         let w = &self.w;
         let p = &w.people[0];
         let mut actions = vec![];
+        if let Some(g) = w.local_craft() {
+            actions.push(json!(["practice", g, format!("Try {} work", JOBS[g])]));
+        }
         if w.society.is_some() && p.site == 10 {
             actions.push(json!(["testify", 0, "Give eyewitness testimony"]));
             actions.push(json!(["hall", 0, "Ask the reeve about orders"]));
@@ -531,6 +570,12 @@ impl Field {
             })
             .collect();
         let mut frame = json!({"cast":cast,"seconds":w.clock.now*60+self.frame%300/5,"place":w.room(0),"closed":w.door_closed,"coins":p.coins,"bread":p.inventory[0],"actions":actions,"message":message,"plane":w.plane.location,"floor":w.floor_anchor(),"seed":w.seed.to_string()});
+        if let Some(s) = w.skills() {
+            frame["practice"] = json!(w.practice_remaining().map_or_else(
+                || s.students[0].note.clone(),
+                |m| format!("Practising · {m} village minutes left · Walk to cancel")
+            ));
+        }
         if !motion {
             frame["news"] = json!(w.local_news());
             frame["journal"] = json!(self.journal.entries);
@@ -618,7 +663,14 @@ pub fn run(seed: u64, case: &str, checkpoints: bool) {
             Ok((0, _, _, _, verb, id @ (7 | 9 | 25 | 34 | 44 | 53 | 68 | 75)))
                 if matches!(
                     verb.as_str(),
-                    "wages" | "fuel" | "productive" | "village" | "aftermath" | "winter"
+                    "wages"
+                        | "skills"
+                        | "skills-fuel"
+                        | "fuel"
+                        | "productive"
+                        | "village"
+                        | "aftermath"
+                        | "winter"
                 ) =>
             {
                 game = Field::new(id as u64, &verb);
@@ -783,4 +835,22 @@ fn motion_matches_inspector() {
         a.as_array_mut().unwrap().truncate(7);
     }
     assert_eq!(full, light);
+}
+
+#[test]
+fn practice_in_the_bakery_is_interactive() {
+    let mut game = Field::new(7, "skills-fuel");
+    game.w.place(0, 9);
+    game.w.body = Some([-6., 16.]);
+    assert_eq!(game.w.local_craft(), Some(0));
+    assert!(game.action("practice", 0).contains("Walk to cancel"));
+    assert!(
+        game.view("".into(), true)["practice"]
+            .as_str()
+            .unwrap()
+            .contains("minutes")
+    );
+    game.step(30, [0., 1.], false);
+    assert_eq!(game.w.practice_remaining(), None);
+    assert_eq!(game.w.skills().unwrap().attempts[0], 0);
 }

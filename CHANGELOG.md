@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M79 — Learning a second trade (M72–M79)
+
+- Press Escape and choose 7 · Practice or 7 · Practice + scarcity. Try a shift near a bread-chain work point with E. Walking cancels practice.
+- Residents can earn money outside their profession, learn from mistakes and work with experienced teachers. Existing scenarios retain their old rules.
+- [Follow Hugh and Rose](https://zackharley.github.io/living-village/#skills) and compare 320 matched replays.
+
 ## M71 — Why did nobody bake?
 
 - [Explore the famine](https://zackharley.github.io/living-village/#collapse) across ten villages and nine experiments. Compare the bakery stores, workforce and survival every five days.

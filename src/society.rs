@@ -531,6 +531,9 @@ impl World {
         let p = &self.people[i];
         let site = p.site;
         if let Some((job, end)) = self.society.as_ref().unwrap().training[i] {
+            if self.practice_required(job) {
+                return;
+            }
             if t >= end && site == SITES[job] {
                 self.society.as_mut().unwrap().training[i] = None;
                 self.record(i, None, "training complete", &[]);

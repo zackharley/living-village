@@ -61,3 +61,5 @@ M70.8 follows the bread supply chain. Reproduce the four examples in docs/bread.
 Observer release tests use the same Godot 4.4.1 build as the Mac package. Run scripts/observer_test.gd against that version when changing the pipe. The deliberate disconnect should log a closed pipe warning and finish with Observer checks passed.
 
 M71 compares 90 economic replays and tracks training in 20 of those conditions. See docs/collapse.md for the two commands. Verify all three snapshots and the day 50 comparison in village 2.
+
+M79 follows temporary work and learning. Reproduce recovery and learn as described in docs/skills.md. Compare the original and experimental rules in the same supply condition.

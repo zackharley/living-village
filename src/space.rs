@@ -387,6 +387,9 @@ impl World {
         self.body
             .is_some_and(|p| distance(p, point) <= r && !obstructed(p, point, self.door_closed))
     }
+    pub fn at_station(&self) -> bool {
+        self.within(MAP.roads[self.people[0].site][0], 3.)
+    }
     pub fn near_person(&self, i: Id) -> bool {
         self.within(self.duty(i, 0.).0, 2.0)
     }

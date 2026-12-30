@@ -1,3 +1,5 @@
+mod skills;
+pub use skills::*;
 mod livelihood;
 pub use livelihood::*;
 mod production;
@@ -734,6 +736,9 @@ impl World {
             if self.deliver(i) || self.aftercare(i) {
                 return true;
             }
+            if self.skill_turn(i) {
+                return true;
+            }
             self.community(i);
             self.household(i);
             if self.complain(i) {
@@ -744,6 +749,9 @@ impl World {
             }
             self.ask_food(i);
             self.adapt(i);
+            if self.seek_shift(i) {
+                return true;
+            }
         }
         let interrupt = field
             && self

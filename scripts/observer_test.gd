@@ -112,9 +112,10 @@ func exercise():
         assert(s.world.seed==seed and s.world.news.contains("Workshop"))
         s.exchange([0,0,0,false,"talk",1])
         assert(s.world.message.contains("workshop plane"))
-    for scene in ["wages","fuel"]:
+    for scene in ["wages","fuel","skills","skills-fuel"]:
         s.start_village("53" if scene=="wages" else "7",scene)
         assert(s.world.cast[8][10].contains("primary shifts"))
+        assert(s.world.has("practice")==scene.begins_with("skills"))
     for i in 20:
         s.send([1,0,0,false,"motion",0])
         s.drain()

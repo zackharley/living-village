@@ -11,7 +11,7 @@ pub struct Resource {
     pub taken: u64,
 }
 impl Resource {
-    fn refresh(&mut self, days: u64) {
+    pub(crate) fn refresh(&mut self, days: u64) {
         let gain =
             (days.saturating_mul(self.daily as u64)).min((self.capacity - self.available) as u64);
         self.available += gain as u32;
@@ -52,6 +52,8 @@ impl BenchTool {
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Production {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skills: Option<Box<Skills>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub living: Option<Box<Livelihood>>,
     pub resources: BTreeMap<String, Resource>,
     pub recipes: BTreeMap<String, Recipe>,
@@ -79,6 +81,7 @@ impl Production {
         }
         Self {
             living: None,
+            skills: None,
             resources,
             recipes,
             side: BTreeMap::new(),
@@ -96,7 +99,7 @@ impl Production {
             shared: true,
         }
     }
-    fn ready(&self, r: &Recipe, stock: &[i64; 12], site: usize) -> bool {
+    pub(crate) fn ready(&self, r: &Recipe, stock: &[i64; 12], site: usize) -> bool {
         r.site == site
             && r.quantity > 0
             && r.materials.iter().all(|(name, n)| {
@@ -108,7 +111,7 @@ impl Production {
                 .as_ref()
                 .is_none_or(|name| self.resources.get(name).is_some_and(|s| s.available > 0))
     }
-    fn consume(&mut self, r: &Recipe, stock: &mut [i64; 12]) {
+    pub(crate) fn consume(&mut self, r: &Recipe, stock: &mut [i64; 12]) {
         for (name, n) in &r.materials {
             let g = GOODS.iter().position(|g| g == name).unwrap();
             stock[g] -= i64::from(*n);
@@ -159,6 +162,11 @@ impl World {
         a.delays = 0;
         let level = a.practice[job];
         a.practice[job] = level.saturating_add(1);
+        if let Some(s) = &mut c.skills {
+            let f = &mut s.students[i].craft[job];
+            f.last = Some(self.clock.now);
+            f.recent = a.practice[job];
+        }
         if level < 12 {
             amount.saturating_sub(1).max(1)
         } else if level >= 100 && level % 4 == 0 {

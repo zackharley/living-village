@@ -209,7 +209,7 @@ func start_village(seed,setup):
     residue=0
     scene_time=0
     if child.has("stdio"):
-        exchange([0,0,0,false,setup if setup in ["wages","fuel","productive","village","aftermath","winter","public","hidden","false","quiet","few","none"] else "restart-witness" if setup=="audit-witness" else "restart",int(seed)])
+        exchange([0,0,0,false,setup if setup in ["skills","skills-fuel","wages","fuel","productive","village","aftermath","winter","public","hidden","false","quiet","few","none"] else "restart-witness" if setup=="audit-witness" else "restart",int(seed)])
         draw_field(0)
         return
     var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
@@ -251,9 +251,9 @@ func controls():
     var confirm=button(menu_box,"Confirm   ·   Enter",134,108,190,commit)
     highlight(confirm,true)
     menu_box.hide()
-    pause_box=button(layer,"Paused    ·    Resume",514,128,252,toggle_pause)
+    pause_box=button(layer,"Paused    ·    Resume",514,86,252,toggle_pause)
     pause_box.hide()
-    new_game=panel(layer,416,172,448,536)
+    new_game=panel(layer,416,130,448,578)
     label(new_game,"Restart  ·  F5 save  ·  F9 load",18,5,408,38,18,IVORY,true)
     button(new_game,"Village 7   ·   Plenty",16,53,200,func():start_village("7","control"))
     button(new_game,"Village 48   ·   Market",232,53,200,func():start_village("48","control"))
@@ -277,6 +277,8 @@ func controls():
     button(new_game,"68   ·   Two helpers",232,352,200,func():start_village("68","aftermath"))
     button(new_game,"25   ·   No priest",16,394,200,func():start_village("25","aftermath"))
     button(new_game,"75   ·   No priest",232,394,200,func():start_village("75","aftermath"))
+    button(new_game,"7   ·   Practice",16,520,200,func():start_village("7","skills"))
+    button(new_game,"7   ·   Practice + scarcity",232,520,200,func():start_village("7","skills-fuel"))
     new_game.hide()
     diary=panel(layer,22,120,670,510)
     heading=label(diary,"",20,12,600,36,24,GOLD,true)
@@ -286,7 +288,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M71    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M79    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -392,6 +394,8 @@ func accept(reply):
         checkpoint=reply.checkpoint
         reply.erase("checkpoint")
     if frozen:set_frozen(false)
+    if reply.has("practice") and reply.practice!="" and reply.practice!=world.get("practice",""):
+        show_message(reply.practice)
     world=reply
     if roster.item_count==0:
         for c in world.cast:roster.add_item(c[0])
@@ -479,7 +483,9 @@ func draw_field(dt):
                 a.advance(pos,step)
                 continue
         a.pose(pos,scene_time,step,i==0)
-        a.perform(c[3] if i and c[4]>0 else "",c[5],scene_time,i)
+        var activity=c[3] if i and c[4]>0 else ""
+        if i==0 and world.get("practice","").begins_with("Practising"):activity="practising"
+        a.perform(activity,c[5],scene_time,i)
         a.rotation.z=PI/2 if c[4]<=0 else 0
     position_tool()
     feedback.visible=ttl>0 and not diary.visible and not pause_box.visible
