@@ -27,6 +27,7 @@ var location
 var purse
 var prompt
 var feedback
+var keys
 var menu_box
 var choices
 var pause_box
@@ -66,6 +67,7 @@ func position_tool():
 const PRESETS=["Pixel · 360p","Fine pixel · 540p","Classic","Full quality"]
 var preset=0
 var canvas=SubViewport.new()
+var frozen=false
 var picture=TextureRect.new()
 var palette=ShaderMaterial.new()
 var footprints=[]
@@ -75,9 +77,10 @@ var samples=0
 
 func setup_picture():
     canvas.render_target_update_mode=SubViewport.UPDATE_ALWAYS
+    canvas.gui_disable_input=true
     add_child(canvas)
-    canvas.add_child(camera)
     picture.texture=canvas.get_texture()
+    canvas.add_child(camera)
     picture.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
     picture.size=Vector2(1280,720)
     picture.mouse_filter=Control.MOUSE_FILTER_IGNORE
@@ -106,7 +109,11 @@ func setup_picture():
 
 func update_quality():
     var pixel=preset<2
-    var size=get_window().size
+    # Bound HUD and palette work on Retina. Keep native comparison presets.
+    var window=get_window()
+    var mode=Window.CONTENT_SCALE_MODE_VIEWPORT if pixel else Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+    if window.content_scale_mode!=mode:window.content_scale_mode=mode
+    var size=window.size
     var units=maxi(1,mini(size.x/16,size.y/9))
     if pixel:units=40 if preset==0 else 60
     elif preset==2:units=mini(units,100)
@@ -114,12 +121,18 @@ func update_quality():
     canvas.msaa_3d=Viewport.MSAA_2X if preset==3 else Viewport.MSAA_DISABLED
     picture.texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_LINEAR
     picture.material=palette if pixel else null
+    set_frozen(false)
     sun_light.shadow_enabled=not pixel
     sun_light.directional_shadow_mode=DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if preset==3 else DirectionalLight3D.SHADOW_ORTHOGONAL
     sun_light.directional_shadow_max_distance=64 if preset==3 else 30
     for mark in footprints:mark.visible=pixel
     sample_at=Time.get_ticks_usec()
     samples=0
+
+func set_frozen(value):
+    frozen=value
+    # UPDATE_ONCE preserves the last pending reply or a preset change.
+    canvas.render_target_update_mode=SubViewport.UPDATE_ONCE if frozen else SubViewport.UPDATE_ALWAYS
 
 func sample_frames():
     if not meter.visible:return
@@ -223,7 +236,7 @@ func controls():
     meter.add_theme_stylebox_override("normal",style("112324ed","ad925c"))
     meter.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     meter.hide()
-    var keys=panel(layer,282,654,716,47)
+    keys=panel(layer,282,654,716,47)
     label(keys,"WASD Walk    Shift Run    Drag Look    E Nearby    J Journal    Esc Pause    F2 FPS    F3 Info    F4 Style",12,5,692,36,14,DIM).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
     prompt=button(layer,"",478,594,324,toggle_actions)
     feedback=label(layer,"",240,527,800,54,16,IVORY)
@@ -273,7 +286,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M70.11.1    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M70.12    /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -377,6 +390,7 @@ func accept(reply):
     if reply.has("checkpoint"):
         checkpoint=reply.checkpoint
         reply.erase("checkpoint")
+    if frozen:set_frozen(false)
     world=reply
     if roster.item_count==0:
         for c in world.cast:roster.add_item(c[0])
@@ -413,6 +427,9 @@ func _process(dt):
     if pipe.receive(false):accept(pipe.result)
     if world.is_empty() or not child.has("stdio"):return
     var paused=pause_box.visible or diary.visible or menu_box.visible
+    keys.visible=not paused
+    if frozen and paused:return
+    if paused!=frozen:set_frozen(paused)
     if not paused:
         scene_time+=dt
         ttl-=dt
@@ -431,20 +448,32 @@ func _process(dt):
 
 func draw_field(dt):
     if world.is_empty():return
+    var center=ground(Vector2(world.cast[0][1],world.cast[0][2]))+Vector3.UP*1.1
+    camera.position=center+(V(sin(yaw),0,cos(yaw))*cos(tilt)+Vector3.UP*sin(tilt))*distance
+    camera.look_at(center)
+    var view=camera.transform.affine_inverse()
+    var slope=tan(deg_to_rad(camera.fov*.5))
+    var holder=int(world.plane.get("actor",-1))
     for i in agents.size():
         var a=agents[i]
         var c=world.cast[i]
         var pos=ground(Vector2(c[1],c[2]))
         if preset<2:footprints[i].position=pos+Vector3.UP*.022
-        a.pose(pos,scene_time,dt if a.last.distance_to(pos)<.85 else 0)
+        var step=dt if a.last.distance_to(pos)<.85 else 0.
+        # Keep gait and heading current. Skip invisible joints only without
+        # shadow casters. Two metres cover the body, tools and a fallen pose.
+        if preset<2 and i!=0 and i!=holder:
+            var eye=view*(pos+Vector3.UP*.9)
+            var half_height=-eye.z*slope
+            if eye.z>2 or absf(eye.y)>half_height+2.3 or absf(eye.x)>half_height*16./9.+2.6:
+                a.advance(pos,step)
+                continue
+        a.pose(pos,scene_time,step)
         a.perform(c[3] if i and c[4]>0 else "",c[5],scene_time,i)
         a.rotation.z=PI/2 if c[4]<=0 else 0
     position_tool()
     feedback.visible=ttl>0 and not diary.visible and not pause_box.visible
     prompt.visible=not world.actions.is_empty() and not diary.visible and not pause_box.visible and not menu_box.visible
-    var center=agents[0].position+Vector3.UP*1.1
-    camera.position=center+(V(sin(yaw),0,cos(yaw))*cos(tilt)+Vector3.UP*sin(tilt))*distance
-    camera.look_at(center)
     terrain_material.set_shader_parameter("eye",camera.position)
     terrain_material.set_shader_parameter("toward",-camera.global_basis.z)
     terrain_material.set_shader_parameter("clip_depth",maxf(0,distance-2.55))
@@ -499,12 +528,16 @@ func _unhandled_input(e):
         if e.button_index==MOUSE_BUTTON_WHEEL_DOWN:distance=minf(10,distance*1.1)
         if e.button_index==MOUSE_BUTTON_WHEEL_UP:distance=maxf(3.5,distance/1.1)
 
-func style(fill,border="42524c",radius=7):
+func style(fill,border="42524c",shadow=false):
     var box=StyleBoxFlat.new()
     box.bg_color=Color(fill)
     box.border_color=Color(border)
-    box.set_border_width_all(1)
-    box.set_corner_radius_all(radius)
+    box.set_border_width_all(2)
+    if shadow:
+        box.shadow_color=Color("10131bd9")
+        box.shadow_size=1
+        box.shadow_offset=Vector2(3,3)
+        box.border_width_top=3
     box.content_margin_left=6
     box.content_margin_right=6
     return box
@@ -515,7 +548,7 @@ func put(parent,node,x,y,w,h):
     return node
 func panel(parent,x,y,w,h):
     var box=put(parent,Panel.new(),x,y,w,h)
-    box.add_theme_stylebox_override("panel",style("112324f5","5c6353",12))
+    box.add_theme_stylebox_override("panel",style("112324fa","96815c",true))
     return box
 func label(parent,txt,x,y,w,h,sz=14,color=IVORY,book=false):
     var item=put(parent,Label.new(),x,y,w,h)

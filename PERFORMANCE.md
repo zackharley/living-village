@@ -33,3 +33,18 @@ One player reported 40–50 FPS in Pixel, under 30 in Fine pixel and under 20 in
 A Linux stress run using 25,000 movement requests in each of village 7, wages 53, fuel 7 and control 7 completed without a Rust crash. The original Mac failure remains unconfirmed. The Godot test closes the pipe after a complete snapshot and compares the restored state byte for byte. A separate Linux process termination test exercised the missing reply path. The helper warning in the recovery test is intentional.
 
 The initial M70.11 tag failed the packaged reconnect check on Godot 4.4.1. The failure also reproduced with that version on Linux. M70.11.1 holds a file open during helper launch to prevent the new input pipe from taking descriptor zero after Godot releases the previous error stream. The same forced disconnect test then passed on 4.4.1 locally.
+
+## M70.12 · Pixel interface
+
+Pixel is the design target. Draw the village at 640 × 360, the interface and palette at 1280 × 720 and scale the composite to the window. Fine pixel keeps its 960 × 540 world. This bounds the work on large displays. Text can look softer at fractional scales. F4 retains Classic and Full quality for comparison. A separate colour viewport at world resolution cost more in our test and was discarded.
+
+Godot 4.4.1, Linux Mesa llvmpipe, 2560 × 1440 window, village 7. Use the repeat instructions above with `--resolution 2560x1440` before `--script`. Copy the updated benchmark to M70.11.1 for the baseline. Each angle samples 12 animated frames, followed by a separate 24-frame pause menu sample. Short software rendering runs vary. Measure the same route and window on Mac with F2 before drawing hardware conclusions.
+
+| Frame time | M70.11.1 | M70.12 |
+|---|---:|---:|
+| Yaw 0.12 | 90.1 ms | 61.3 ms |
+| Yaw 1.69 | 80.1 ms | 67.5 ms |
+| Yaw 3.26 | 86.7 ms | 67.9 ms |
+| Pause menu | 114.4 ms | 36.7 ms |
+
+Paused draw calls fell from 240 to 52. Godot reuses the last village image until a new reply, quality change or resume. The menu remains interactive. A separate 300-iteration headless comparison of the old and new Observer scripts using the updated actor measured 0.531 to 0.001 ms per paused process call. That isolates skipped CPU work and excludes the cost of drawing the interface. Active scene updates averaged 0.544 and 0.291 ms respectively. Pixel skips joint poses outside the camera with a margin for limbs and props. It preserves movement, heading, gait, the plane holder and all simulation steps.

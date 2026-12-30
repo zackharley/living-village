@@ -110,7 +110,7 @@ func dress(i:int):
         preload("res://batch.gd").combine(joint_node,[bundle,loaf,mallet])
     face=i*2.38
     phase=i
-func pose(p:Vector3,t:float,dt:float):
+func advance(p:Vector3,dt:float):
     var speed=0.0
     if dt>0 and dt<.3:
         var delta_pos=p-last
@@ -119,6 +119,10 @@ func pose(p:Vector3,t:float,dt:float):
         phase+=minf(3.0,speed)*dt*4.45
     position=p
     last=p
+    return speed
+
+func pose(p:Vector3,t:float,dt:float):
+    var speed=advance(p,dt)
     rotation.y=face
     var stride=clampf(speed*.49,0,1)
     waist.position.y=.874+.035*abs(sin(phase))*stride+.006*sin(t*2+face)

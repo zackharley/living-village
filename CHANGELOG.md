@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M70.12 — Pixel interface and faster menus
+
+- Pixel and Fine pixel draw square-edged controls and the palette at 1280 × 720 before scaling to your window. F4 retains the comparison modes.
+- The village image stays still behind menus and journals. Offscreen villagers keep walking and making decisions while their joint animation waits until needed.
+- Use F2 while walking to compare frame times. Larger windows should benefit most.
+
 ## M70.11.1 — Reconnect during play and respond to the first camera drag
 
 - Read interrupted simulation replies in pieces and bound the wait for missing data. Distinguish a missing app helper from a dropped connection.
