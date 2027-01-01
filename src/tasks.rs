@@ -103,8 +103,22 @@ mod tests {
 }
 
 impl World {
-    /// Share the playable opening and its warmup with offline behaviour audits.
-    pub fn playable(seed: u64, control: bool) -> Self {
+    /// Authoritative day zero. Advancing this world is the only warm-up.
+    pub fn playable(seed: u64, board_price: u32) -> Self {
+        let mut w = Self::new(seed, 50);
+        w.enable_field();
+        w.place(0, 1);
+        w.body = Some([-7.55, -1.05]);
+        w.begin_survival("ordinary");
+        w.enable_justice();
+        w.start_integrated_town(board_price);
+        w.town.as_mut().unwrap().policy = town::Policy::combined();
+        w
+    }
+
+    /// Reproduce pre-M112 datasets and test fixtures only.
+    #[doc(hidden)]
+    pub fn archived_opening(seed: u64, control: bool) -> Self {
         let mut w = World::new(seed, 50);
         for p in &mut w.people {
             p.remember_duties = true;

@@ -31,7 +31,7 @@ def compare(proc, case, seed):
 
 
 if __name__ == "__main__":
-    with subprocess.Popen(["target/release/village", "observer"], stdin=subprocess.PIPE,
+    with subprocess.Popen(["target/release/village", "archive-observer"], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as proc:
         rows = {case: [compare(proc, case, seed) for seed in range(100)]
                 for case in ("kit_race", "job_race", "credit", "refused")}

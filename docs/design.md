@@ -266,3 +266,7 @@ Use an optional, serialized production state and the existing scheduled work tra
 ## M108–M111 · Market access and paid instruction
 
 [Matched study](pathways.md). Historical towns keep their original settlement order. The Lessons experiment rotates stocked sellers, keeps two batches of starting capital plus one bill, varies retry delays, allows an immediate paid meal and links one teacher ticket to a paid novice ticket. Apply the learning bonus only after both people complete work. No vacancy or skill information from these audits is passed into travel decisions.
+
+## M112
+
+The playable world starts at minute zero with integrated institutions. Joining changes control only. Historical inputs are isolated from live starts and saves. See [the continuity study](continuity.md).

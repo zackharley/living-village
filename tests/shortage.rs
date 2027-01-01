@@ -2,7 +2,7 @@ use village::*;
 #[test]
 fn a_false_report_cannot_create_a_loaf_and_a_blow_does_not_duplicate_a_turn() {
     for case in ["false", "public", "none", "hidden"] {
-        let mut w = World::playable(7, true);
+        let mut w = World::archived_opening(7, true);
         w.advance(0);
         w.shortage(case);
         let start = w.clock.now;

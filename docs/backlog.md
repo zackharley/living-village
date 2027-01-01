@@ -223,3 +223,7 @@ Reproduce the four missed burials from M60. Test local refusals, parallel volunt
 ## After M111
 
 [Livelihoods](pathways.md). Compare the existing 180-day history with funded employers from generation. Check whether rotation protects uncompetitive firms under weaker demand. Investigate persistent hardship in Village 53, interruptible work, access to teachers and the gap between an original occupation and a learned trade.
+
+## M112
+
+Trace public work rejection reasons. Test remembered alternatives and short plans against closing times, hunger and repeated failures. Investigate entry into milling without an existing teacher. See [the decision review](continuity.md).

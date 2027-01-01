@@ -1,6 +1,10 @@
-# Village Observatory · M111
+# Village Observatory · M112
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Why did Peter keep waiting?
+
+[Follow Peter and Hugh](https://zackharley.github.io/living-village/#continuity). Thirteen carpenters shared one plane in the old opening. The current game runs funded businesses from the first morning. [Read the decision review](../docs/continuity.md) and compare 22 runs.
 
 ## Can a carpenter learn to bake?
 
@@ -193,6 +197,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [M70.1–M70.8 · When the last forester leaves](../docs/bread.md)
 - [M71 · Why did nobody bake?](../docs/collapse.md)
 - [Why did William leave?](../docs/community.md)
+- [Why Peter kept waiting for a woodworking plane](../docs/continuity.md)
 - [M32 • William’s day after the workshop killing](../docs/crisis.md)
 - [Who will help William?](../docs/delegation.md)
 - [M0 review and decision record](../docs/design.md)
@@ -205,7 +210,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M111](../docs/observer.md)
+- [Village Observer · M112](../docs/observer.md)
 - [M80–M86 · Who gets the last load of firewood?](../docs/orders.md)
 - [Can a carpenter learn to bake?](../docs/pathways.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
@@ -229,6 +234,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m106 · linked.csv](../results/m106/linked.csv)
 - [m107 · inquest.jsonl](../results/m107/inquest.jsonl)
 - [m111 · pathways.jsonl](../results/m111/pathways.jsonl)
+- [m112 · continuity.json](../results/m112/continuity.json)
 - [m12 · bench.txt](../results/m12/bench.txt)
 - [m12 · models.txt](../results/m12/models.txt)
 - [m12 · outcomes.jsonl](../results/m12/outcomes.jsonl)

@@ -2,7 +2,7 @@ use village::*;
 fn main() {
     println!("seed,arm,day,gaps,damage,deaths,carpenter_coins");
     for seed in [35, 41, 47, 53, 66, 69, 70, 77, 78, 92] {
-        let mut base = World::playable(seed, true);
+        let mut base = World::archived_opening(seed, true);
         base.advance(0);
         base.begin_survival("ordinary");
         base.enable_justice();

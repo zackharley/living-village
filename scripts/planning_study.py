@@ -5,7 +5,7 @@ import subprocess
 from plane_study import read
 
 rows = {}
-with subprocess.Popen(["target/release/village", "observer"], stdin=subprocess.PIPE,
+with subprocess.Popen(["target/release/village", "archive-observer"], stdin=subprocess.PIPE,
                       stdout=subprocess.PIPE) as proc:
     for case in ("lost", "missing", "lender"):
         rows[case] = []

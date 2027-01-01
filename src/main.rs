@@ -20,12 +20,12 @@ fn main() {
     if cmd == "field" {
         field::run(
             seed,
-            a.get(3).map(String::as_str).unwrap_or("control"),
+            a.get(3).map(String::as_str).unwrap_or("village"),
             a.get(4).is_some_and(|s| s == "checkpoint"),
         );
         return;
     }
-    if cmd == "observer" {
+    if cmd == "archive-observer" {
         observer::run();
         return;
     }
@@ -48,7 +48,7 @@ fn main() {
     let mut w = World::new(seed, 50);
     w.advance(DAY * 180 + 600);
     match cmd {
-        "serve" => serve(w),
+        "archive-serve" => serve(w),
         "chronicle" => {
             let mut stories = vec![];
             for case in [
@@ -72,7 +72,7 @@ fn main() {
             }
             println!("{}", book(stories));
         }
-        "play" => {
+        "archive-play" => {
             println!("{}", w.player("look"));
             for l in io::stdin().lock().lines().map_while(Result::ok) {
                 println!("{}", w.player(&l))
@@ -103,7 +103,7 @@ fn main() {
             println!("{}", serde_json::to_string(&w).unwrap())
         }
         _ => println!(
-            "village study [seed count] • chronicle [seed days] • play|serve|replay [seed] • compare [seed days] • dump [seed case days] • sweep [first count days] • profile"
+            "village study [seed count] • chronicle [seed days] • field [seed opening] • replay [seed] • compare [seed days] • dump [seed case days] • sweep [first count days] • profile"
         ),
     }
 }

@@ -9,7 +9,7 @@ fn main() {
         .into_iter()
         .chain((0..n).filter(|i| *i != 44 && *i != 53))
     {
-        let mut base = World::playable(seed, true);
+        let mut base = World::archived_opening(seed, true);
         base.advance(0);
         for case in ["blood", "unmarked", "ordinary"] {
             if case == "ordinary" && seed != 53 && seed != 44 && n < 50 {

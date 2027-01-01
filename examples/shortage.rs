@@ -7,7 +7,7 @@ fn main() {
         "seed,case,meals,unfed,requests,gifts,stolen,failed,demands,yielded,resisted,attacks,killed,damage,dead,rumours,lies,accused,william,day7dead"
     );
     for seed in 0..100 {
-        let mut base = World::playable(seed, true);
+        let mut base = World::archived_opening(seed, true);
         base.advance(0);
         for mode in CASES {
             let mut w = base.clone();

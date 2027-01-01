@@ -8,7 +8,7 @@ fn main() {
         "seed,case,day,boards,bread,iron,wood,wood_left,trees_cut,wood_denials,planes,shared,repairs,extra_shifts,apprentices,pots,matilda_coins,matilda_invested,matilda_boards_shifts,matilda_trade,gaps,dead,treasury,empty_hours,wood_used,starvation_hits"
     );
     for seed in [53, 9, 7, 44, 0, 1, 2, 3, 4, 5] {
-        let mut base = World::playable(seed, true);
+        let mut base = World::archived_opening(seed, true);
         base.advance(0);
         base.begin_survival("ordinary");
         base.enable_justice();

@@ -179,7 +179,7 @@ fn main() {
     );
     let n = std::env::args().nth(1).map_or(100, |s| s.parse().unwrap());
     for seed in 0..n {
-        let mut w = World::playable(seed, true);
+        let mut w = World::archived_opening(seed, true);
         w.advance(0);
         simulate(&w, "village", 90, 2);
         if seed < 10 || seed == 44 {

@@ -271,6 +271,8 @@ pub struct Mind {
     #[serde(default)]
     pub labour_retry: u64,
     pub last: Option<Plan>,
+    #[serde(default)]
+    pub decision: Option<Personal>,
     pub outcome: String,
     pub visits: u64,
     pub refused: u64,
@@ -283,7 +285,7 @@ pub struct Mind {
     #[serde(default)]
     pub crafts: BTreeMap<Id, Craft>,
 }
-#[derive(Default, Clone, Serialize, Deserialize)]
+#[derive(Default, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Policy {
     pub rotate_sales: bool,
     pub extra_reserve: bool,
@@ -859,10 +861,14 @@ impl Town {
     }
 }
 impl Town {
+    #[cfg(test)]
     fn intention(&self, w: &World, i: Id) -> Plan {
+        decide(self.personal(w, i))
+    }
+    fn personal(&self, w: &World, i: Id) -> Personal {
         let p = &w.people[i];
         let m = &self.minds[i];
-        decide(Personal {
+        Personal {
             now: w.clock.now,
             hungry: p.hunger,
             fatigue: p.fatigue,
@@ -878,7 +884,7 @@ impl Town {
             retry: m.retry,
             market_retry: m.market_retry,
             labour_retry: self.independent_labour.then_some(m.labour_retry),
-        })
+        }
     }
     fn turn(&mut self, w: &mut World, i: Id) {
         let t = w.clock.now;
@@ -924,9 +930,11 @@ impl Town {
         }
         let p = &w.people[i];
         let job = p.job;
-        let plan = self.intention(w, i);
+        let personal = self.personal(w, i);
+        let plan = decide(personal);
         let m = &mut self.minds[i];
         m.last = Some(plan);
+        m.decision = Some(personal);
         let dest = match plan {
             Plan::Attend(e) => e.site,
             Plan::Shop | Plan::Read => 0,

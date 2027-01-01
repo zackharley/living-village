@@ -24,7 +24,7 @@ struct Trace {
     price: i64,
 }
 fn run(seed: u64, case: &str, linked: bool) -> Value {
-    let mut w = World::playable(seed, true);
+    let mut w = World::archived_opening(seed, true);
     w.advance(0);
     w.begin_survival("ordinary");
     w.enable_justice();

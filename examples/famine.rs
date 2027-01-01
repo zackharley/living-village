@@ -98,7 +98,7 @@ fn main() {
         "seed,case,carried,turns,meals,unfed,hungry,failed,requests,gifts,visits,work,attacks,killings,thefts,william_meals,william_failed,william_requests,william_visits,near_carrier"
     );
     for seed in 0..100 {
-        let mut w = World::playable(seed, true);
+        let mut w = World::archived_opening(seed, true);
         w.advance(0);
         for case in ["normal", "ration", "private", "uneven", "none"] {
             run(w.clone(), case);

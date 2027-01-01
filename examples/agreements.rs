@@ -1,7 +1,7 @@
 //! First week of finished practice shifts in the low-wood opening.
 use village::*;
 fn main() {
-    let mut w = World::playable(7, true);
+    let mut w = World::archived_opening(7, true);
     w.advance(0);
     w.begin_survival("ordinary");
     w.enable_justice();

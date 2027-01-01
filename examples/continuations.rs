@@ -5,7 +5,7 @@ fn main() {
         "seed,id,minute,mentor,trade,actual_coins,held_coins,held_trade,actual_health,held_health"
     );
     for seed in [53, 9, 7, 44, 0, 1, 2, 3, 4, 5] {
-        let mut w = World::playable(seed, true);
+        let mut w = World::archived_opening(seed, true);
         w.advance(0);
         w.begin_survival("ordinary");
         w.enable_justice();

@@ -5,7 +5,7 @@ fn main() {
         "seed,case,day,good,opening,produced,imported,used,exported,rejected,closing,market,receipts,spent,treasury,cash,gaps,deaths,matilda"
     );
     for seed in [53, 7, 44] {
-        let mut base = World::playable(seed, true);
+        let mut base = World::archived_opening(seed, true);
         base.advance(0);
         base.begin_survival("ordinary");
         base.enable_justice();

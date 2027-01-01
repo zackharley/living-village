@@ -7,7 +7,9 @@
 
 **[Download Village Observer for Mac](https://github.com/zackharley/living-village/releases/latest/download/Village-Observer-Mac.zip)** · [Releases](https://github.com/zackharley/living-village/releases) · [Changelog](CHANGELOG.md) · [Release guide](RELEASING.md)
 
-M111 uses a fixed 1280 × 720 Pixel interface and starts in Living village with [pixel rendering](docs/images/pixel-workshop.png). Press F4 to cycle styles and F2 for live FPS. [Performance measurements](PERFORMANCE.md). Press Escape and choose **53 · Bread wages** or **7 · Scarce fuel** for the experimental economy. Press E to talk or trade, J for local news, Escape to change scenarios and F5 or F9 to save or restore one game. Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
+**[M112 · Why did Peter keep waiting?](https://zackharley.github.io/living-village/#continuity)** The same simulation now runs from minute zero. Press Escape to choose a village, board price and arrival time. F3 explains personal choices. Older scenarios and saves require their original release. [Mac instructions](docs/observer.md) · [Evidence and next experiments](docs/continuity.md) · [Performance](PERFORMANCE.md)
+
+Earlier studies and commands below describe historical experiments. Use the field client for current play.
 
 **M108–M111 · [Can a carpenter learn to bake?](https://zackharley.github.io/living-village/#pathways)** · [Study](docs/pathways.md) · [270 replays and 100 openings](results/m111/pathways.jsonl). Choose **3 · Learn 60d** and inspect John 44 with F3.
 
@@ -56,12 +58,12 @@ Watch a carpenter [adapt to a missing tool](docs/planning.md) in three matched s
 Read the [M16 plane experiment](docs/plane.md) to compare custody, inheritance and workshop production.
 
 ## Linux and source builds
-The download includes a Linux x86-64 build. From the extracted village directory run `./bin/village serve 7` or `./bin/village play 7`. If needed, run `chmod +x bin/village`. For a source build follow the steps below.
+The download includes a Linux x86-64 build. From the extracted village directory run `./bin/village archive-serve 7` or `./bin/village archive-play 7`. If needed, run `chmod +x bin/village`. For a source build follow the steps below.
 Use Rust 1.85.1 or newer. Cargo needs the locked dependencies once. The release executable includes the inspector and needs no network service.
 
 ```sh
 cargo build --locked --release
-target/release/village serve 7
+target/release/village archive-serve 7
 ```
 
 Open http://127.0.0.1:7878 locally. The world pauses on day 180 at 10 AM. Apply the witnessed attack, advance seven days and select a report in the chronicle. Follow its numbered links and inspect William (#2). Save this branch, select snapshot 0, restore and try concealment. Save and restore operate in memory with 32 slots including the initial state. Replay restores the **last saved or loaded** slot and runs one day. All tabs share one process. Run locally only. The server accepts loopback host names and has no authentication.
@@ -69,7 +71,7 @@ Open http://127.0.0.1:7878 locally. The world pauses on day 180 at 10 AM. Apply 
 ## Commands
 Run from the project root after building. The default seed is 7.
 ```sh
-target/release/village play 7
+target/release/village archive-play 7
 target/release/village compare 7 7 > branches.jsonl
 target/release/village dump 7 witness 7 > world.json
 python3 scripts/trace.py 11 < world.json
@@ -111,7 +113,7 @@ In the local inspector, choose **Read chronicle** to open the current snapshot i
 
 ## M12 • Situational awareness
 
-Run `bin/village serve 7`, select William and apply the witnessed attack. Advance one minute to inspect his response, or open [the included chronicle](Village-Chronicle.html) in a local browser. Use **threaten ID** in play when the target is nearby. The study uses one pre-incident world per seed and eight treatments. The earlier five-case comparison and sweep are still available.
+Run `bin/village archive-serve 7`, select William and apply the witnessed attack. Advance one minute to inspect his response, or open [the included chronicle](Village-Chronicle.html) in a local browser. Use **threaten ID** in play when the target is nearby. The study uses one pre-incident world per seed and eight treatments. The earlier five-case comparison and sweep are still available.
 
 ```sh
 bin/village study 7 1

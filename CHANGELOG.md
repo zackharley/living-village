@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M112 — One village from the first morning
+
+- Choose the village, board price and arrival time in Escape. The same economy runs from minute zero. F3 explains the last routine choice and competing options.
+- Saves use a new slot. Keep M111 for older saves and staged scenarios.
+- [Follow Peter’s missed turns and Hugh’s breakfast](https://zackharley.github.io/living-village/#continuity). Village 48 can lose everyone because nobody mills grain.
+
 ## M111 — Can a carpenter learn to bake? (M108–M111)
 
 - Select **3 · Learn 60d** in the Escape menu and inspect John 44 with F3. The new Lessons villages combine paid teaching, rotating sellers, varied job search times and emergency meal breaks.

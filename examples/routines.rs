@@ -140,7 +140,7 @@ impl Record {
 }
 fn run(seed: u64, physical: bool, trace: Option<usize>) -> Vec<Record> {
     let mut w = if physical {
-        World::playable(seed, true)
+        World::archived_opening(seed, true)
     } else {
         let mut w = World::new(seed, 50);
         w.advance(180 * DAY + 600);

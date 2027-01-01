@@ -39,7 +39,7 @@ def compare(proc, seed):
 
 
 if __name__ == "__main__":
-    with subprocess.Popen(["target/release/village", "observer"], stdin=subprocess.PIPE,
+    with subprocess.Popen(["target/release/village", "archive-observer"], stdin=subprocess.PIPE,
                           stdout=subprocess.PIPE) as proc:
         rows = [compare(proc, seed) for seed in range(100)]
         proc.stdin.write(b"quit\n")

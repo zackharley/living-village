@@ -3,7 +3,7 @@ use village::*;
 fn main() {
     println!("case,minute,worker,job,teacher,result,loaves_on_sale");
     for scenario in ["slow", "no_bakers"] {
-        let mut w = World::playable(7, true);
+        let mut w = World::archived_opening(7, true);
         w.advance(0);
         w.begin_survival("ordinary");
         w.enable_justice();

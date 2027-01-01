@@ -397,7 +397,7 @@ impl World {
 }
 #[test]
 fn transfer_rechecks_the_bag() {
-    let mut w = World::playable(7, true);
+    let mut w = World::archived_opening(7, true);
     w.people[1].inventory[0] = 1;
     w.people[2].inventory[0] = 0;
     assert!(w.take_food(2, 1, "bread theft"));
@@ -461,7 +461,7 @@ impl World {
 }
 #[test]
 fn information_alone_changes_no_inventory() {
-    let mut a = World::playable(7, true);
+    let mut a = World::archived_opening(7, true);
     let mut b = a.clone();
     a.shortage("public");
     b.shortage("false");

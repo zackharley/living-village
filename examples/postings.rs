@@ -26,7 +26,7 @@ fn main() {
     let args: Vec<_> = std::env::args().collect();
     let seed = args.get(1).map_or(53, |s| s.parse().unwrap());
     let days = args.get(2).map_or(1, |s| s.parse::<u64>().unwrap());
-    let mut w = World::playable(seed, true);
+    let mut w = World::archived_opening(seed, true);
     w.advance(0);
     w.begin_survival("ordinary");
     w.enable_justice();

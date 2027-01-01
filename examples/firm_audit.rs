@@ -20,7 +20,7 @@ fn main() {
     );
     for seed in [7, 2, 53, 9, 44, 0, 1, 3, 4, 5] {
         for stage in [80, 81, 85] {
-            let mut w = World::playable(seed, true);
+            let mut w = World::archived_opening(seed, true);
             w.advance(0);
             w.begin_survival("ordinary");
             w.enable_justice();

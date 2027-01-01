@@ -1,7 +1,7 @@
 use village::*;
 fn main() {
     for seed in [7, 44, 243, 637] {
-        let mut w = World::playable(seed, true);
+        let mut w = World::archived_opening(seed, true);
         w.advance(0);
         let start = w.clock.now;
         assert!(w.damage(Some(0), 1, 100));

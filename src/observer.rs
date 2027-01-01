@@ -1,4 +1,4 @@
-//! One private session per Godot process. No listening socket or shared save files.
+//! Historical input studies and shared checked interactions for the field client.
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
 use village::*;

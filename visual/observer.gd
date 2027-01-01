@@ -209,7 +209,7 @@ func start_village(seed,setup):
     residue=0
     scene_time=0
     if child.has("stdio"):
-        exchange([0,0,0,false,setup if setup in ["town","town2","town4","town8","town60","town-rich","town-school","town-teaching","orders","orders-fuel","firms","premium","skills","skills-fuel","wages","fuel","productive","village","aftermath","winter","public","hidden","false","quiet","few","none"] else "restart-witness" if setup=="audit-witness" else "restart",int(seed)])
+        exchange([0,0,0,false,setup,int(seed)])
         draw_field(0)
         return
     var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
@@ -253,49 +253,17 @@ func controls():
     menu_box.hide()
     pause_box=button(layer,"Paused    ·    Resume",514,5,252,toggle_pause)
     pause_box.hide()
-    new_game=panel(layer,416,49,448,661)
-    label(new_game,"Restart  ·  F5 save  ·  F9 load",18,5,408,38,18,IVORY,true)
-    button(new_game,"Village 7   ·   Plenty",16,53,200,func():start_village("7","control"))
-    button(new_game,"Village 48   ·   Market",232,53,200,func():start_village("48","control"))
-    button(new_game,"Village 44   ·   Calm",16,96,200,func():start_village("44","control"))
-    button(new_game,"44   ·   After the killing",232,96,200,func():start_village("44","audit-witness"))
-    button(new_game,"7   ·   Public handout",16,139,200,func():start_village("7","public"))
-    button(new_game,"7   ·   Concealed",232,139,200,func():start_village("7","hidden"))
-    button(new_game,"7   ·   False rumour",16,182,200,func():start_village("7","false"))
-    button(new_game,"7   ·   Five witnesses",232,182,200,func():start_village("7","few"))
-    button(new_game,"7   ·   Quiet handout",16,225,200,func():start_village("7","quiet"))
-    button(new_game,"7   ·   No food",232,225,200,func():start_village("7","none"))
-    button(new_game,"7   ·   Living village",16,268,200,func():start_village("7","village"))
-    button(new_game,"44   ·   Aftermath",232,268,200,func():start_village("44","aftermath"))
-    button(new_game,"7   ·   Failed harvest",16,310,200,func():start_village("7","winter"))
-    button(new_game,"53   ·   Matilda",232,310,200,func():start_village("53","village"))
-    button(new_game,"53   ·   Bread wages",16,478,200,func():start_village("53","wages"))
-    button(new_game,"7   ·   Scarce fuel",232,478,200,func():start_village("7","fuel"))
-    button(new_game,"53   ·   New trades",16,436,200,func():start_village("53","productive"))
-    button(new_game,"9   ·   New trades",232,436,200,func():start_village("9","productive"))
-    button(new_game,"34   ·   Recruit help",16,352,200,func():start_village("34","aftermath"))
-    button(new_game,"68   ·   Two helpers",232,352,200,func():start_village("68","aftermath"))
-    button(new_game,"25   ·   No priest",16,394,200,func():start_village("25","aftermath"))
-    button(new_game,"75   ·   No priest",232,394,200,func():start_village("75","aftermath"))
-    button(new_game,"7   ·   Practice",16,520,200,func():start_village("7","skills"))
-    button(new_game,"7   ·   Practice + scarcity",232,520,200,func():start_village("7","skills-fuel"))
-    button(new_game,"7   ·   Bakery",16,562,200,func():start_village("7","orders"))
-    button(new_game,"7   ·   Bakery + scarcity",232,562,200,func():start_village("7","orders-fuel"))
-    button(new_game,"7   ·   Firms",16,604,200,func():start_village("7","firms"))
-    button(new_game,"7   ·   High board price",232,604,200,func():start_village("7","premium"))
-    # Leave room for three rows of elapsed-day town openings.
-    for entry in new_game.get_children():
-        if entry is Button:entry.position.y=44+round((entry.position.y-53)/42.)*35
-    for k in 8:
-        var scene=["town","town2","town4","town8","town60","town-rich","town","town60"][k]
-        var title=["Town · Start","Town · +2d","Town · +4d","Town · +8d","Town · +60d","Bid 6 · +8d","53 · Start","53 · +60d"][k]
-        var choice=button(new_game,title,10+108*(k%4),540+39*(k/4),104,start_village.bind("7" if k<6 else "53",scene))
-        choice.add_theme_font_size_override("font_size",13)
-    for k in 4:
-        var title=["3 · Lessons","3 · Learn 60d","53 · Lessons","53 · Learn 60d"][k]
-        var choice=button(new_game,title,10+108*k,618,104,start_village.bind("3" if k<2 else "53","town-school" if k%2==0 else "town-teaching"))
-        choice.add_theme_font_size_override("font_size",13)
-        choice.tooltip_text="Paid lessons · six coins per board"
+    new_game=panel(layer,416,160,448,385)
+    label(new_game,"Join a village at 10 am",18,12,408,38,22,IVORY,true)
+    label(new_game,"Village number",20,67,200,34,17,GOLD,true)
+    var village_ids=menu(new_game,["7","3","53","48","44","0","1","2","4","5","9"],232,67,192)
+    for column in 2:
+        var left=16+column*216
+        label(new_game,["1 coin per board","6 coins per board"][column],left,113,200,34,16,GOLD,true)
+        for row in 3:
+            var scenario=[["birth","month","village"],["rich-start","rich-month","rich"]][column][row]
+            button(new_game,["First morning","After 30 days","After 180 days"][row],left,157+row*49,200,func():start_village(village_ids.get_item_text(village_ids.selected),scenario))
+    label(new_game,"F5 save    ·    F9 load",18,321,408,36,16,IVORY,true)
     new_game.hide()
     diary=panel(layer,22,120,670,510)
     heading=label(diary,"",20,12,600,36,24,GOLD,true)
@@ -305,7 +273,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M111   /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M112   /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -376,7 +344,7 @@ func disconnect_helper(reason):
 
 func recover():
     if checkpoint.is_empty() or helper_path.is_empty():return false
-    child=launch_helper("7","village")
+    child=launch_helper("7","birth")
     if not child.has("stdio"):return false
     # Restore a complete frame, never repeat the interrupted command.
     child.stdio.store_line("@"+checkpoint)

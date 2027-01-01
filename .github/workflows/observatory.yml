@@ -74,6 +74,7 @@ jobs:
             results/m106/*.csv
             results/m107/*.jsonl
             results/m111/*.jsonl
+            results/m112/*.json
       - name: Check published files
         run: |
           git diff --exit-code --stat

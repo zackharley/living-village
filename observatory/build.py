@@ -71,13 +71,14 @@ if hashlib.sha256(visit).hexdigest() != (out / "interaction.sha256").read_text()
 timing = run(sys.executable, "observatory/timing.py")
 if hashlib.sha256(timing).hexdigest() != (out / "timing.sha256").read_text().strip():
     sys.exit("Review the clock story before updating timing.sha256")
-field = run(sys.executable, "observatory/field.py")
+# Frozen input studies use the retired field protocol at tag m111.
+field = (current / "field.json").read_bytes()
 if hashlib.sha256(field).hexdigest() != (out / "field.sha256").read_text().strip():
     sys.exit("Review the playable stories against observatory/field.py before updating field.sha256")
 sys.dont_write_bytecode = True
 from routines import analyze
 routines, people = analyze(run("cargo", "run", "--release", "--locked", "--example", "routines").splitlines())
-purchases = run(sys.executable, "-B", "observatory/purchases.py")
+purchases = (current / "purchases.json").read_bytes()
 if hashlib.sha256(routines + people + purchases).hexdigest() != (out / "routines.sha256").read_text().strip():
     sys.exit("Review the routine outliers, purchases and personal records before updating routines.sha256")
 derived = {results / "routines.json": routines, results / "people.csv": people,
@@ -210,6 +211,10 @@ def table(columns, items):
 report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Why did Peter keep waiting?
+
+[Follow Peter and Hugh](https://zackharley.github.io/living-village/#continuity). Thirteen carpenters shared one plane in the old opening. The current game runs funded businesses from the first morning. [Read the decision review](../docs/continuity.md) and compare 22 runs.
 
 ## Can a carpenter learn to bake?
 
@@ -515,7 +520,12 @@ for v in pathways:
                 assert p[0]==q["id"] and (p[1]==0)==(q["trace"]["death"] is not None)
                 assert p[2:5]==[q["trace"]["labour"],q["trace"]["misses"],q["shifts"]]
 assert not old_runs
-payload = dict(pathways=pathways,inquest=inquest,linked=linked,town=town,firms=firms,orders=orders,skills=skills_data,collapse=collapse,bread=bread,decisions=decisions,production=production,trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+raw = run("cargo","run","--release","--locked","--example","continuity")
+assert raw == Path("results/m112/continuity.json").read_bytes(), "Review M112"
+continuity = json.loads(raw)
+assert len(continuity["runs"]) == 22
+assert sum(row[1][0] for row in continuity["historical"]["workers"]) == 5219
+payload = dict(continuity=continuity,pathways=pathways,inquest=inquest,linked=linked,town=town,firms=firms,orders=orders,skills=skills_data,collapse=collapse,bread=bread,decisions=decisions,production=production,trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

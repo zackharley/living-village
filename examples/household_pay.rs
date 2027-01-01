@@ -5,7 +5,7 @@ fn main() {
         "seed,case,head,members,opening_cash,closing_cash,net_primary,tools,closing_loaves_equivalent,changes,clear,gist,missing,cued_back,evicted,diary_bytes"
     );
     for seed in [53, 9, 7, 44, 0, 1, 2, 3, 4, 5] {
-        let mut base = World::playable(seed, true);
+        let mut base = World::archived_opening(seed, true);
         base.advance(0);
         base.begin_survival("ordinary");
         base.enable_justice();

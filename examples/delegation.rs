@@ -11,7 +11,7 @@ fn main() {
         .into_iter()
         .chain((0..n).filter(|s| ![34, 68, 25, 75, 44, 53].contains(s)))
     {
-        let mut base = World::playable(seed, true);
+        let mut base = World::archived_opening(seed, true);
         base.advance(0);
         for case in ["blood", "unmarked", "ordinary"] {
             for modern in [true, false] {

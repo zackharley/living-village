@@ -46,7 +46,7 @@ pub enum Plan {
     Supply,
     Home,
 }
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Serialize, Deserialize)]
 pub struct Personal {
     pub now: u64,
     pub hungry: i32,
@@ -60,37 +60,48 @@ pub struct Personal {
     pub market_retry: u64,
     pub labour_retry: Option<u64>,
 }
-pub fn decide(p: Personal) -> Plan {
-    if p.hungry >= 69 && p.food > 0 {
-        return Plan::Eat;
-    }
-    if p.hungry >= 69 && p.cash > 0 && p.now >= p.market_retry {
-        return Plan::Shop;
-    }
+// Enumerate every applicable strategy in priority order. The first wins.
+// Include the other candidates so the inspector can explain the trade-off.
+pub fn options(p: Personal) -> impl Iterator<Item = (Plan, &'static str)> {
     let h = p.now % DAY;
-    if p.fatigue >= 120 || h < 5 * 60 || h >= 21 * 60 {
-        return Plan::Rest;
-    }
-    if let Some(e) = p.duty.or(p.notice).filter(|e| {
+    let job = p.duty.or(p.notice).filter(|e| {
         p.now >= p.retry
             && e.confidence(p.now) >= 50
             && e.open
             && e.wage > 0
             && h >= e.start
             && h + e.duration <= e.end
-    }) {
-        return Plan::Attend(e);
-    }
-    if p.cash < 3 && p.now >= p.labour_retry.unwrap_or(p.market_retry.max(p.retry)) && h < 1020 {
-        return Plan::Read;
-    }
-    if p.duty.is_none() && p.public_job && h >= 360 && h < 1020 {
-        return Plan::Supply;
-    }
-    if p.duty.is_none() && p.now >= p.retry && h < 1020 {
-        return Plan::Read;
-    }
-    Plan::Home
+    });
+    let seek =
+        p.cash < 3 && p.now >= p.labour_retry.unwrap_or(p.market_retry.max(p.retry)) && h < 1020;
+    [
+        (p.hungry >= 69 && p.food > 0).then_some((Plan::Eat, "Hungry and carrying food")),
+        (p.hungry >= 69 && p.food == 0 && p.cash > 0 && p.now >= p.market_retry)
+            .then_some((Plan::Shop, "Hungry with money to try the market")),
+        (p.fatigue >= 120).then_some((Plan::Rest, "Exhausted")),
+        (!(300..1260).contains(&h) && p.fatigue < 120).then_some((Plan::Rest, "Night rest")),
+        job.map(|e| {
+            (
+                Plan::Attend(e),
+                if p.duty.is_some() {
+                    "Signed shift fits before closing"
+                } else {
+                    "Remembered opening fits before closing"
+                },
+            )
+        }),
+        (seek && h >= 300).then_some((Plan::Read, "Fewer than three coins, try market work")),
+        (p.duty.is_none() && p.public_job && (360..1020).contains(&h))
+            .then_some((Plan::Supply, "Usual public occupation")),
+        (!seek && p.duty.is_none() && p.now >= p.retry && (300..1020).contains(&h))
+            .then_some((Plan::Read, "No contract, check notices")),
+        Some((Plan::Home, "Return home")),
+    ]
+    .into_iter()
+    .flatten()
+}
+pub fn decide(p: Personal) -> Plan {
+    options(p).next().unwrap().0
 }
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Records {

@@ -5,7 +5,7 @@ fn main() {
         "seed,case,day,alive,foresters,bakers,harvests,wood,exports,boards,fuel_used,wood_market,wood_bakery,flour_bakery,baked,bread_exports,meals,stall,first_empty_minute,first_death_minute"
     );
     for seed in [7, 2, 53, 9, 44, 0, 1, 3, 4, 5] {
-        let mut base = World::playable(seed, true);
+        let mut base = World::archived_opening(seed, true);
         base.advance(0);
         base.begin_survival("ordinary");
         base.enable_justice();

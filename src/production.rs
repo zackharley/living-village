@@ -539,7 +539,7 @@ mod tests {
     }
     #[test]
     fn mid_shift_restart() {
-        let mut w = World::playable(53, true);
+        let mut w = World::archived_opening(53, true);
         w.advance(0);
         w.begin_survival("ordinary");
         w.enable_justice();

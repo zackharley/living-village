@@ -167,7 +167,7 @@ fn main() {
         w.body = Some([-7.55, -1.05]);
         assert!(
             serde_json::to_vec(&w).unwrap()
-                == serde_json::to_vec(&World::playable(seed, true)).unwrap()
+                == serde_json::to_vec(&World::archived_opening(seed, true)).unwrap()
         );
         for (i, p) in w.people.iter().enumerate().skip(1) {
             let x = a[i];

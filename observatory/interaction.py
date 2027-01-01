@@ -6,7 +6,7 @@ import subprocess
 
 def replay():
     rows = []
-    with subprocess.Popen(["target/release/village", "observer"],
+    with subprocess.Popen(["target/release/village", "archive-observer"],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
         for cmd in ["view", "interact 1 give", "interact 0 latch", "interact 2 give",
                     "interact 1 latch", "walk 0", "tick 18", "interact 1 bread"]:

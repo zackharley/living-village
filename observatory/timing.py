@@ -16,7 +16,7 @@ def send(child, command):
 def compare():
     rows = []
     reference = None
-    with subprocess.Popen(["target/release/village", "observer"],
+    with subprocess.Popen(["target/release/village", "archive-observer"],
                           stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
         for speed in (1, 12, 60, 120):
             send(child, "new 7 control")

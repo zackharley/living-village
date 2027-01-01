@@ -511,7 +511,7 @@ impl World {
 mod tests {
     use super::*;
     fn village() -> World {
-        let mut w = World::playable(7, true);
+        let mut w = World::archived_opening(7, true);
         w.advance(0);
         w.begin_survival("ordinary");
         w.enable_justice();

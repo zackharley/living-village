@@ -15,7 +15,7 @@ def request(proc, cmd):
 
 counts = {"open": Counter(), "shut": Counter()}
 changed = 0
-with subprocess.Popen(["target/release/village", "observer"], stdin=subprocess.PIPE,
+with subprocess.Popen(["target/release/village", "archive-observer"], stdin=subprocess.PIPE,
                       stdout=subprocess.PIPE) as proc:
     for seed in range(100):
         first = request(proc, f"new {seed} witness")

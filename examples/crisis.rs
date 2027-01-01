@@ -103,7 +103,7 @@ fn day(mut w: World, case: &str) -> Day {
 fn main() {
     let n = std::env::args().nth(1).map_or(1000, |n| n.parse().unwrap());
     for seed in 0..n {
-        let mut w = World::playable(seed, true);
+        let mut w = World::archived_opening(seed, true);
         w.advance(0);
         let results = ["calm", "threat", "witness", "without"].map(|case| day(w.clone(), case));
         println!("{}", serde_json::to_string(&(seed, results)).unwrap());
@@ -114,7 +114,7 @@ mod tests {
     use super::*;
     #[test]
     fn blocked_trade_does_not_block_a_safe_meal() {
-        let mut w = World::playable(44, true);
+        let mut w = World::archived_opening(44, true);
         w.advance(0);
         let without = day(w.clone(), "without");
         let actual = day(w, "witness");
@@ -124,7 +124,7 @@ mod tests {
     }
     #[test]
     fn witness_and_threat_preempt_work_and_do_not_modify_control() {
-        let mut w = World::playable(7, true);
+        let mut w = World::archived_opening(7, true);
         w.advance(0);
         let a = day(w.clone(), "calm");
         assert!(!day(w.clone(), "threat").response.is_empty());

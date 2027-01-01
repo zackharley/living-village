@@ -1,5 +1,5 @@
 //! Same fixed steps for the local renderer and unattended input replays.
-use crate::observer::{available, interact, start};
+use crate::observer::{available, interact};
 use serde_json::{Value, json};
 use std::io::{self, BufRead, Write};
 use village::*;
@@ -156,131 +156,43 @@ struct Field {
 }
 impl Field {
     fn new(seed: u64, case: &str) -> Self {
-        let mut w = if matches!(case, "audit-threat" | "audit-witness" | "aftermath") {
-            let mut w = World::playable(seed, true);
-            w.advance(0);
-            if case == "aftermath" {
-                w.inhabit(case);
-            }
-            if case == "audit-threat" {
-                assert!(w.threaten(0, 1));
-            } else {
-                assert!(w.damage(Some(0), 1, 100));
-            }
-            w
-        } else if matches!(
-            case,
-            "control"
-                | "free"
-                | "town"
-                | "town2"
-                | "town4"
-                | "town8"
-                | "town60"
-                | "town-rich"
-                | "town-teaching"
-                | "town-school"
-                | "wages"
-                | "skills"
-                | "skills-fuel"
-                | "orders"
-                | "orders-fuel"
-                | "firms"
-                | "premium"
-                | "fuel"
-                | "productive"
-                | "village"
-                | "winter"
-                | "public"
-                | "hidden"
-                | "false"
-                | "quiet"
-                | "few"
-                | "none"
-        ) {
-            World::playable(seed, case != "free")
+        let price = if matches!(case, "rich" | "rich-start" | "rich-month") {
+            6
         } else {
-            let mut w = start(seed, case);
-            w.enable_field();
-            w
+            1
         };
+        let days = match case {
+            "birth" | "rich-start" => 0,
+            "month" | "rich-month" => 30,
+            _ => 180,
+        };
+        let mut w = World::playable(seed, price);
+        w.advance(days * DAY + 600);
+        Self {
+            w,
+            frame: 0,
+            journal: Journal::default(),
+        }
+    }
+    // Fixtures for the historical journal and tool regression tests only.
+    #[cfg(test)]
+    fn fixture(seed: u64, case: &str) -> Self {
+        let mut w = World::archived_opening(seed, true);
         w.advance(0);
-        if matches!(
-            case,
-            "public" | "hidden" | "false" | "quiet" | "few" | "none"
-        ) {
-            w.shortage(case)
-        } else {
-            w.begin_survival("ordinary")
-        };
+        w.begin_survival("ordinary");
         w.enable_justice();
-        if matches!(
-            case,
-            "productive"
-                | "wages"
-                | "skills"
-                | "skills-fuel"
-                | "orders"
-                | "orders-fuel"
-                | "firms"
-                | "premium"
-                | "fuel"
-        ) {
+        if case != "control" {
             w.inhabit("village");
+        }
+        if matches!(case, "productive" | "skills-fuel" | "wages") {
             w.productive();
-            if case != "productive" {
-                w.boundary = Some(Box::default());
-                w.livelihoods();
-                if matches!(
-                    case,
-                    "skills" | "skills-fuel" | "orders" | "orders-fuel" | "firms" | "premium"
-                ) {
-                    w.enable_skills(Mode::Combined);
-                }
-                if matches!(case, "orders" | "orders-fuel" | "firms" | "premium") {
-                    w.open_bakery();
-                    if matches!(case, "firms" | "premium") {
-                        w.start_firms(true, true);
-                        if case == "premium" {
-                            w.boundary.as_mut().unwrap().buyers[1] =
-                                Some(Offer::new(None, 6, DAY, 0, None));
-                        }
-                    }
-                }
-                if matches!(
-                    case,
-                    "fuel" | "skills-fuel" | "orders-fuel" | "firms" | "premium"
-                ) {
-                    w.production
-                        .as_mut()
-                        .unwrap()
-                        .resources
-                        .get_mut("woodland")
-                        .unwrap()
-                        .daily = 5;
-                }
-            }
-        } else if case.starts_with("town") {
-            w.start_integrated_town(
-                if matches!(case, "town-rich" | "town-teaching" | "town-school") {
-                    6
-                } else {
-                    1
-                },
-            );
-            if matches!(case, "town-teaching" | "town-school") {
-                w.town.as_mut().unwrap().policy = town::Policy::combined();
-            }
-            let days = match case {
-                "town2" => 2,
-                "town4" => 4,
-                "town8" | "town-rich" => 8,
-                "town60" | "town-teaching" => 60,
-                _ => 0,
-            };
-            w.advance(days * DAY);
-        } else if case == "village" || case == "winter" {
-            w.inhabit(case);
+        }
+        if matches!(case, "skills-fuel" | "wages") {
+            w.boundary = Some(Box::default());
+            w.livelihoods();
+        }
+        if case == "skills-fuel" {
+            w.enable_skills(Mode::Combined);
         }
         Self {
             w,
@@ -335,7 +247,20 @@ impl Field {
     }
     fn action(&mut self, verb: &str, id: usize) -> String {
         if self.w.town.is_some()
-            && !matches!(verb, "bread" | "talk" | "give" | "latch" | "" | "motion")
+            && !matches!(
+                verb,
+                "bread"
+                    | "talk"
+                    | "give"
+                    | "credit"
+                    | "lend"
+                    | "donate"
+                    | "testify"
+                    | "hall"
+                    | "latch"
+                    | ""
+                    | "motion"
+            )
         {
             return "Unavailable in this town".into();
         }
@@ -549,6 +474,12 @@ impl Field {
                         if e.open { "opening" } else { "turned away" }
                     )
                 });
+            let reasoning=m.decision.map_or(String::new(),|p|{
+                let mut options=town::mind::options(p);
+                let reason=options.next().unwrap().1;
+                let other=options.filter(|(plan,_)|*plan!=town::mind::Plan::Home).map(|(_,why)|why).collect::<Vec<_>>().join(" · ");
+                format!("Last routine choice · Day {} {:02}:{:02}\nHunger {} · Fatigue {} · {} coins · {} bread\nWhy · {reason}\nAlso possible · {}\n",1+p.now/DAY,p.now%DAY/60,p.now%60,p.hungry,p.fatigue,p.cash,p.food,if other.is_empty(){"Only the home fallback"}else{&other})
+            });
             let intent = match m.last {
                 Some(town::mind::Plan::Attend(e)) => {
                     format!("Go to site {} for {} coins per batch", e.site, e.wage)
@@ -570,7 +501,7 @@ impl Field {
                 String::new()
             };
             return format!(
-                "{basis}\nIntent · {intent}\nLast work result · {}\n{} batches · {} coins · {} refusals · {jobs} market jobs (lifetime){training}\n{help}",
+                "{reasoning}{basis}\nIntent · {intent}\nLast work result · {}\n{} batches · {} coins · {} refusals · {jobs} market jobs (lifetime){training}\n{help}",
                 m.outcome, m.shifts, m.wages, m.refused
             );
         }
@@ -677,7 +608,22 @@ impl Field {
         offer("bench", 0, "Return plane to bench".into());
         offer("put", 0, "Set plane down".into());
         if w.town.is_some() {
-            actions.retain(|a| matches!(a[0].as_str(), Some("bread" | "talk" | "give" | "latch")));
+            actions.retain(|a| {
+                matches!(
+                    a[0].as_str(),
+                    Some(
+                        "bread"
+                            | "talk"
+                            | "give"
+                            | "credit"
+                            | "lend"
+                            | "donate"
+                            | "testify"
+                            | "hall"
+                            | "latch"
+                    )
+                )
+            });
             for a in &mut actions {
                 if a[0] == "latch" {
                     a[2] = json!("Use building door")
@@ -782,7 +728,7 @@ fn slot() -> Result<std::path::PathBuf, String> {
     let home = std::env::var_os("HOME").ok_or("No home directory")?;
     Ok(std::path::PathBuf::from(home)
         .join(".living-village")
-        .join("m61.json"))
+        .join("continuous.json"))
 }
 impl Field {
     fn save(&self) -> Result<(), String> {
@@ -795,12 +741,24 @@ impl Field {
             .map_err(|e| e.to_string())
     }
     fn load() -> Result<Self, String> {
-        let bytes = std::fs::read(slot()?).map_err(|_| "No saved M61 game")?;
+        let bytes = std::fs::read(slot()?).map_err(|_| "No continuous village saved")?;
         Self::decode(&bytes)
     }
     fn decode(bytes: &[u8]) -> Result<Self, String> {
         let state: Self = serde_json::from_slice(bytes).map_err(|_| "Unreadable save")?;
-        if state.w.people.len() != 50 || state.w.body.is_none() {
+        let live = |w: &World| {
+            w.people.len() == 50
+                && w.body.is_some()
+                && w.town.as_ref().is_some_and(|a| {
+                    a.community && a.independent_labour && a.policy == town::Policy::combined()
+                })
+                && w.society.as_ref().is_some_and(|s| s.start == 0)
+                && w.production.is_some()
+                && w.boundary.is_some()
+                && w.justice.is_some()
+                && w.scarcity.is_some()
+        };
+        if !live(&state.w) || state.journal.shadow.as_ref().is_some_and(|w| !live(w)) {
             return Err("Incompatible save".into());
         }
         Ok(state)
@@ -839,56 +797,14 @@ pub fn run(seed: u64, case: &str, checkpoints: bool) {
                 }
                 Err(e) => e,
             },
-            Ok((0, _, _, _, verb, id @ (7 | 44 | 48))) if verb == "restart" => {
-                game = Field::new(id as u64, "control");
-                String::new()
-            }
-            Ok((0, _, _, _, verb, 7))
+            Ok((0, _, _, _, verb, id))
                 if matches!(
                     verb.as_str(),
-                    "public" | "hidden" | "false" | "quiet" | "few" | "none"
-                ) =>
-            {
-                game = Field::new(7, &verb);
-                "The bread stall is empty. Open F3 to inspect food beliefs.".into()
-            }
-            Ok((0, _, _, _, verb, 3))
-                if matches!(verb.as_str(), "town-teaching" | "town-school") =>
-            {
-                game = Field::new(3, &verb);
-                "Village 3 · paid lessons · six coins per board".into()
-            }
-            Ok((0, _, _, _, verb, id @ (7 | 9 | 25 | 34 | 44 | 53 | 68 | 75)))
-                if matches!(
-                    verb.as_str(),
-                    "wages"
-                        | "skills"
-                        | "skills-fuel"
-                        | "orders"
-                        | "orders-fuel"
-                        | "firms"
-                        | "premium"
-                        | "town"
-                        | "town2"
-                        | "town4"
-                        | "town8"
-                        | "town60"
-                        | "town-rich"
-                        | "town-teaching"
-                        | "town-school"
-                        | "fuel"
-                        | "productive"
-                        | "village"
-                        | "aftermath"
-                        | "winter"
+                    "village" | "birth" | "month" | "rich-start" | "rich-month" | "rich"
                 ) =>
             {
                 game = Field::new(id as u64, &verb);
-                "A new village day begins".into()
-            }
-            Ok((0, _, _, _, verb, 44)) if verb == "restart-witness" => {
-                game = Field::new(44, "audit-witness");
-                "You killed Thomas in the workshop. William saw the attack.\nPress F3 and select William to inspect his response.".into()
+                "Continuous village history".into()
             }
             Ok((n, x, z, run, verb, id)) if n <= 3600 => {
                 game.step(n, [x, z], run);
@@ -923,8 +839,8 @@ mod tests {
     use super::*;
     #[test]
     fn walking_and_running_use_metres() {
-        let mut a = Field::new(7, "control");
-        let mut b = Field::new(7, "control");
+        let mut a = Field::fixture(7, "control");
+        let mut b = Field::fixture(7, "control");
         for g in [&mut a, &mut b] {
             g.w.body = Some([0., 0.]);
             g.w.place(0, 0);
@@ -936,8 +852,8 @@ mod tests {
     }
     #[test]
     fn partition_and_chunking() {
-        let mut a = Field::new(7, "control");
-        let mut b = Field::new(7, "control");
+        let mut a = Field::fixture(7, "control");
+        let mut b = Field::fixture(7, "control");
         for g in [&mut a, &mut b] {
             g.w.door_closed = true;
         }
@@ -957,7 +873,7 @@ mod journal_tests {
     use super::*;
     #[test]
     fn gift_is_a_transfer_even_when_routines_stay_the_same() {
-        let mut g = Field::new(7, "control");
+        let mut g = Field::fixture(7, "control");
         g.action("give", 42);
         assert!(g.journal.entries.is_empty());
         let mut expected = g.w.clone();
@@ -974,7 +890,7 @@ mod journal_tests {
     }
     #[test]
     fn waiting_reproduces_purchase_forecast() {
-        let mut g = Field::new(48, "control");
+        let mut g = Field::fixture(48, "control");
         for (n, d) in [(30, [0., 1.]), (150, [1., 0.]), (130, [0., -1.])] {
             g.step(n, d, false);
         }
@@ -991,7 +907,7 @@ mod journal_tests {
 
 #[test]
 fn save_mid_loan_preserves_journal_and_future() {
-    let mut a = Field::new(7, "village");
+    let mut a = Field::fixture(7, "village");
     let mut control = a.w.clone();
     assert!(a.action("lend", 1).contains("accepted"));
     assert_eq!(
@@ -1013,7 +929,7 @@ fn save_mid_loan_preserves_journal_and_future() {
 
 #[test]
 fn productive_gift_is_local_and_once() {
-    let mut g = Field::new(53, "productive");
+    let mut g = Field::fixture(53, "productive");
     g.w.body = Some(g.position(1));
     let old = g.w.people[0].coins;
     assert!(
@@ -1034,7 +950,7 @@ fn productive_gift_is_local_and_once() {
 
 #[test]
 fn motion_matches_inspector() {
-    let mut f = Field::new(53, "wages");
+    let mut f = Field::fixture(53, "wages");
     f.step(310, [1., 0.], false);
     let mut full = f.view(String::new(), false);
     let light = f.view(String::new(), true);
@@ -1049,7 +965,7 @@ fn motion_matches_inspector() {
 
 #[test]
 fn practice_in_the_bakery_is_interactive() {
-    let mut game = Field::new(7, "skills-fuel");
+    let mut game = Field::fixture(7, "skills-fuel");
     game.w.place(0, 9);
     game.w.body = Some([-6., 16.]);
     assert_eq!(game.w.local_craft(), Some(0));
@@ -1063,4 +979,16 @@ fn practice_in_the_bakery_is_interactive() {
     game.step(30, [0., 1.], false);
     assert_eq!(game.w.practice_remaining(), None);
     assert_eq!(game.w.skills().unwrap().attempts[0], 0);
+}
+
+#[test]
+fn joining_later_preserves_every_world_event() {
+    let early = Field::new(7, "birth");
+    let mut resumed = Field::decode(&serde_json::to_vec(&early).unwrap()).unwrap();
+    resumed.step(60 * 300, [0., 0.], false);
+    resumed.w.advance(30 * DAY - 60);
+    let later = Field::new(7, "month");
+    assert!(serde_json::to_vec(&resumed.w).unwrap() == serde_json::to_vec(&later.w).unwrap());
+    let old = Field::fixture(7, "control");
+    assert!(Field::decode(&serde_json::to_vec(&old).unwrap()).is_err());
 }

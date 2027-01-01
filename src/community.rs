@@ -406,7 +406,7 @@ impl World {
 mod tests {
     use super::*;
     fn beginning(seed: u64, blood: Option<bool>) -> World {
-        let mut w = World::playable(seed, true);
+        let mut w = World::archived_opening(seed, true);
         w.advance(0);
         w.inhabit(if blood.is_some() {
             "aftermath"

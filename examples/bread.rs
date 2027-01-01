@@ -5,7 +5,7 @@ fn main() {
         "seed,case,day,baked,sales,local_receipts,exported,export_receipts,imports,meals,opening,closing,stall,empty_hours,priced_out_hours,deaths,changes,wood,wood_delivered,foresters,carpenters,wages,one,two,three,four,five,declined,missing,matilda_job,matilda_coins,primary_net,errors,forecasts,recoveries,recovery_minutes,forgotten,pantry_draws,pending_pay,treasury,novice_shifts,regular_shifts,veteran_shifts,novice_pay,regular_pay,veteran_pay"
     );
     for seed in [53, 9, 7, 44, 0, 1, 2, 3, 4, 5, 101, 102, 103] {
-        let mut base = World::playable(seed, true);
+        let mut base = World::archived_opening(seed, true);
         base.advance(0);
         base.begin_survival("ordinary");
         base.enable_justice();

@@ -844,6 +844,10 @@ impl World {
                 self.price(0),
                 s.reserve
             ),
+            1 if self.town.is_some() => format!(
+                "Market Street · {}",
+                self.town.as_ref().unwrap().visual(self.clock.now, 1)
+            ),
             1 => format!(
                 "Workshop · Plane owned by {} · {}",
                 self.people[self.plane.owner].name,
@@ -876,7 +880,7 @@ impl World {
 mod tests {
     use super::*;
     fn opening() -> World {
-        let mut w = World::playable(7, true);
+        let mut w = World::archived_opening(7, true);
         w.advance(0);
         w.begin_survival("ordinary");
         w.enable_justice();

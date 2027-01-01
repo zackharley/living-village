@@ -348,7 +348,7 @@ impl World {
 mod tests {
     use super::*;
     fn start(seed: u64) -> World {
-        let mut w = World::playable(seed, true);
+        let mut w = World::archived_opening(seed, true);
         w.advance(0);
         w.inhabit("aftermath");
         assert!(w.damage(Some(0), 1, 100));

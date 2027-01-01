@@ -4,7 +4,7 @@ fn main() {
     let mut args = std::env::args().skip(1);
     let seed = args.next().unwrap_or_else(|| "7".into()).parse().unwrap();
     let mode = args.next().unwrap_or_else(|| "public".into());
-    let mut w = World::playable(seed, true);
+    let mut w = World::archived_opening(seed, true);
     w.advance(0);
     w.shortage(&mode);
     let start = w.clock.now;

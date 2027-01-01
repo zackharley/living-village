@@ -23,7 +23,7 @@ fn main() {
         if trace.is_some_and(|x| x != seed) {
             continue;
         }
-        let mut base = World::playable(seed, true);
+        let mut base = World::archived_opening(seed, true);
         base.advance(0);
         base.shortage("public");
         for on in [false, true] {
