@@ -215,3 +215,7 @@ Reproduce the four missed burials from M60. Test local refusals, parallel volunt
 ## After M106
 
 [Work and food](support.md) reconnects town households. Trace the remaining deaths in Village 53, explain higher tenant turnover and reconcile apprenticeships with funded positions.
+
+## After M107
+
+[Inquest](inquest.md). Test sales allocation and opening cash independently. Trace emergency work interruption, the distribution of casual jobs, and the origins of occupational concentration before adjusting survival. Retain the apprenticeship integration question.

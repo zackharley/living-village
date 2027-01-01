@@ -1,6 +1,10 @@
-# Village Observatory · M106
+# Village Observatory · M107
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Why did Peter’s household go hungry?
+
+Three carpenters shared one household. None earned a business wage in the one-coin run. [Inspect all 60 replays](https://zackharley.github.io/living-village/#inquest) · [Read the findings and design decisions](../docs/inquest.md)
 
 ## How did Alan get through the next two months?
 
@@ -191,12 +195,13 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [M62 · Where did Matilda’s savings go?](../docs/earnings.md)
 - [Would William steal a loaf?](../docs/famine.md)
 - [M87–M90 · When board sales compete with supper](../docs/firms.md)
+- [Why Peter’s household went hungry](../docs/inquest.md)
 - [M19 • What changed for Peter, Hugh and Edith?](../docs/investigation.md)
 - [Who spoke up for William?](../docs/justice.md)
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M106](../docs/observer.md)
+- [Village Observer • M107](../docs/observer.md)
 - [M80–M86 · Who gets the last load of firewood?](../docs/orders.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
@@ -217,6 +222,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m105 · deaths.csv](../results/m105/deaths.csv)
 - [m105 · town.csv](../results/m105/town.csv)
 - [m106 · linked.csv](../results/m106/linked.csv)
+- [m107 · inquest.jsonl](../results/m107/inquest.jsonl)
 - [m12 · bench.txt](../results/m12/bench.txt)
 - [m12 · models.txt](../results/m12/models.txt)
 - [m12 · outcomes.jsonl](../results/m12/outcomes.jsonl)

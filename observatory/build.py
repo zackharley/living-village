@@ -211,6 +211,10 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
+## Why did Peter’s household go hungry?
+
+Three carpenters shared one household. None earned a business wage in the one-coin run. [Inspect all 60 replays](https://zackharley.github.io/living-village/#inquest) · [Read the findings and design decisions](../docs/inquest.md)
+
 ## How did Alan get through the next two months?
 
 In Village 53, Alan earned 52 coins doing market jobs and finished day 60 alive. Five neighbours died. [Compare the four versions of each village](https://zackharley.github.io/living-village/#support) or [read the study](../docs/support.md).
@@ -461,7 +465,30 @@ for row in linked:
     if row["rules"]=="0":
         control = next(t for t in town["town"] if t["seed"]==row["seed"] and t["case"]==row["case"] and t["day"]=="60")
         assert all(row[k]==control[k] for k in ("alive","loaves","boards","shifts","closed"))
-payload = dict(linked=linked,town=town,firms=firms,orders=orders,skills=skills_data,collapse=collapse,bread=bread,decisions=decisions,production=production,trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+raw = run("cargo","run","--release","--locked","--example","inquest")
+assert raw == Path("results/m107/inquest.jsonl").read_bytes(), "Review M107 evidence"
+inquest = list(map(json.loads,raw.splitlines()))
+controls = {(int(r["seed"]),r["case"],int(r["rules"])):r for r in linked if r["rules"] in ("0","3")}
+assert len(inquest)==len(controls)==60
+for run107 in inquest:
+    old = controls.pop((run107["seed"],run107["case"],run107["rules"]))
+    people = run107["people"]
+    assert len(people)==49 and len(run107["closures"])==int(old["closed"])
+    assert " | ".join(p["name"] for p in people if p["trace"]["death"] is not None)==old["dead"]
+    assert sum(p["previous_jobs"]+p["trace"]["labour"] for p in people)==int(old["labour"])
+    assert sum(p["shifts"] for p in people)==int(old["shifts"])
+    for f in run107["closures"]:
+        assert f["opening"]+f["sales"]-f["bills"]-f["inputs"]-f["pay"]==f["cash"]
+        assert f["sold"]+f["unsold"]==f["made"]
+# Freeze observations for this historical edition only. Future policies may change outcomes.
+current107 = [x for x in inquest if x["rules"]==3]
+fatal = [p["trace"] for x in current107 for p in x["people"] if p["trace"]["death"] is not None]
+assert len(fatal)==14 and all(t["fatal_damage"] and not t["carried"] for t in fatal)
+assert sum(t["cash"]>=t["price"] for t in fatal)==2
+assert sum(t["previous_action"]=="market labour" and t["death"]-t["last_job"]==60 for t in fatal)==2
+bakers107 = [f for x in current107 for f in x["closures"] if f["trade"]=="Bakery"]
+assert len(bakers107)==43 and all(0<f["due"]-f["cash"]<=min(f["unsold"],f["rival_sales"]) for f in bakers107)
+payload = dict(inquest=inquest,linked=linked,town=town,firms=firms,orders=orders,skills=skills_data,collapse=collapse,bread=bread,decisions=decisions,production=production,trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

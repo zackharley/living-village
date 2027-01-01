@@ -547,7 +547,7 @@ impl Field {
             let jobs = self.w.planning.plans.get(&i).map_or(0, |p| p.labour);
             let help = &self.w.society.as_ref().unwrap().notes[i];
             return format!(
-                "{basis}\nIntent · {intent}\nLast work result · {}\n{} batches · {} coins · {} refusals · {jobs} market jobs\n{help}",
+                "{basis}\nIntent · {intent}\nLast work result · {}\n{} batches · {} coins · {} refusals · {jobs} market jobs (lifetime)\n{help}",
                 m.outcome, m.shifts, m.wages, m.refused
             );
         }

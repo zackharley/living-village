@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M107 — Why Peter’s household went hungry
+
+- [Follow the residents and closing businesses](https://zackharley.github.io/living-village/#inquest) across 60 replays. Inspect each resident’s market work and each closing tenant’s cash account.
+- F3 identifies market jobs as lifetime totals. The study separates work before and during the replay.
+- The economy runs under the same rules as M106. [Read the decisions and open questions](docs/inquest.md).
+
 ## M106 — Work and food after the joinery closes
 
 - Town workers can use household stores, loans, relief and local requests for help. A job refusal leaves market work open to them.

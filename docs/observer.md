@@ -1,4 +1,6 @@
-# Village Observer • M106
+# Village Observer • M107
+
+F3 labels market jobs as lifetime totals. Use the [M107 inquest](inquest.md) for jobs since the start of the experiment.
 
 Press Escape and choose **53 · Start** or **53 · +60d** for the integrated town. F3 includes market jobs and household notes. [Follow Alan](support.md).
 

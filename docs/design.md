@@ -258,3 +258,7 @@ Use an optional, serialized production state and the existing scheduled work tra
 ## M106 · Town and household turns
 
 [Integration study](support.md). Settle work once, run common social and survival actions with the town attached for sales, then select a single economic planner. Keep market work independent from job refusals. Historical scenarios retain their original order.
+
+## M107 · Review of economic outcomes
+
+[Inquest and decisions](inquest.md). Investigate deaths, abrupt closures and repeated exclusion by default. Record the actual sequence, the local options, the accounting, matched controls and what remains unknown. Classify intended consequences, deliberate simplifications, suspected artifacts and demonstrated defects separately. Document why a shortcut is acceptable and when to revisit it. A target survival rate cannot substitute for a believable mechanism.

@@ -71,3 +71,5 @@ For M90 regenerate audit.csv with the firm_audit example and firms.csv with the 
 M105 uses the town example with and without --deaths. Preserve the ordinary M90 cross-checks. Reproduce both files under results/m105.
 
 M106 adds `cargo run --release --locked --example town -- --linked`. Check the four sets of rules in results/m106/linked.csv against the archived controls. Keep M105 unchanged.
+
+M107 runs the inquest example. Keep results/m107/inquest.jsonl as the paired history for rules 0 and 3. Report work during the trial separately from earlier jobs. Follow the economic outcome review in docs/design.md when new anomalies appear.

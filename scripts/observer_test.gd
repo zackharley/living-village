@@ -124,7 +124,7 @@ func exercise():
         assert(s.world.cast[2][10].contains("Intent"))
     s.start_village("53","town60")
     assert(s.world.cast[41][0]=="Alan 41" and s.world.cast[41][4]>0)
-    assert(s.world.cast[41][10].contains("52 market jobs"))
+    assert(s.world.cast[41][10].contains("52 market jobs (lifetime)"))
     for scene in ["firms","premium"]:
         s.start_village("7",scene)
         assert(s.world.bakery.contains("Workshop") and s.world.bakery.contains("wood bid"))
