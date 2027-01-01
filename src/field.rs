@@ -178,6 +178,8 @@ impl Field {
                 | "town8"
                 | "town60"
                 | "town-rich"
+                | "town-teaching"
+                | "town-school"
                 | "wages"
                 | "skills"
                 | "skills-fuel"
@@ -259,12 +261,21 @@ impl Field {
                 }
             }
         } else if case.starts_with("town") {
-            w.start_integrated_town(if case == "town-rich" { 6 } else { 1 });
+            w.start_integrated_town(
+                if matches!(case, "town-rich" | "town-teaching" | "town-school") {
+                    6
+                } else {
+                    1
+                },
+            );
+            if matches!(case, "town-teaching" | "town-school") {
+                w.town.as_mut().unwrap().policy = town::Policy::combined();
+            }
             let days = match case {
                 "town2" => 2,
                 "town4" => 4,
                 "town8" | "town-rich" => 8,
-                "town60" => 60,
+                "town60" | "town-teaching" => 60,
                 _ => 0,
             };
             w.advance(days * DAY);
@@ -546,8 +557,20 @@ impl Field {
             };
             let jobs = self.w.planning.plans.get(&i).map_or(0, |p| p.labour);
             let help = &self.w.society.as_ref().unwrap().notes[i];
+            let training = if a.policy.apprentices {
+                let levels = &self.w.production.as_ref().unwrap().workers[i].practice;
+                let teacher = m.mentor.map_or(String::new(), |j| {
+                    format!(" · Last teacher {}", self.w.people[j].name)
+                });
+                format!(
+                    "\nBaking {} · Carpentry {} · {} lessons{teacher}",
+                    levels[0], levels[1], m.lessons
+                )
+            } else {
+                String::new()
+            };
             return format!(
-                "{basis}\nIntent · {intent}\nLast work result · {}\n{} batches · {} coins · {} refusals · {jobs} market jobs (lifetime)\n{help}",
+                "{basis}\nIntent · {intent}\nLast work result · {}\n{} batches · {} coins · {} refusals · {jobs} market jobs (lifetime){training}\n{help}",
                 m.outcome, m.shifts, m.wages, m.refused
             );
         }
@@ -829,6 +852,12 @@ pub fn run(seed: u64, case: &str, checkpoints: bool) {
                 game = Field::new(7, &verb);
                 "The bread stall is empty. Open F3 to inspect food beliefs.".into()
             }
+            Ok((0, _, _, _, verb, 3))
+                if matches!(verb.as_str(), "town-teaching" | "town-school") =>
+            {
+                game = Field::new(3, &verb);
+                "Village 3 · paid lessons · six coins per board".into()
+            }
             Ok((0, _, _, _, verb, id @ (7 | 9 | 25 | 34 | 44 | 53 | 68 | 75)))
                 if matches!(
                     verb.as_str(),
@@ -845,6 +874,8 @@ pub fn run(seed: u64, case: &str, checkpoints: bool) {
                         | "town8"
                         | "town60"
                         | "town-rich"
+                        | "town-teaching"
+                        | "town-school"
                         | "fuel"
                         | "productive"
                         | "village"

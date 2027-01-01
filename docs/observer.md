@@ -1,4 +1,6 @@
-# Village Observer • M107
+# Village Observer • M111
+
+Press Escape and use the bottom row. **3 · Lessons** and **53 · Lessons** open villages with funded teaching, staggered job searches, rotating sellers and emergency meals. Both pay six coins per board. Choose **3 · Learn 60d** and inspect John 44 with F3 to see the lessons from Rose 22. **53 · Learn 60d** shows the same rules in a village with thirteen carpenters. The other Town openings retain M106 rules. [Compare the runs](pathways.md).
 
 F3 labels market jobs as lifetime totals. Use the [M107 inquest](inquest.md) for jobs since the start of the experiment.
 

@@ -211,6 +211,10 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
+## Can a carpenter learn to bake?
+
+[Follow the workers](https://zackharley.github.io/living-village/#pathways) through 270 replays and inspect 100 village openings. [Read the market, scheduling and apprenticeship findings](../docs/pathways.md).
+
 ## Why did Peter’s household go hungry?
 
 Three carpenters shared one household. None earned a business wage in the one-coin run. [Inspect all 60 replays](https://zackharley.github.io/living-village/#inquest) · [Read the findings and design decisions](../docs/inquest.md)
@@ -488,7 +492,30 @@ assert sum(t["cash"]>=t["price"] for t in fatal)==2
 assert sum(t["previous_action"]=="market labour" and t["death"]-t["last_job"]==60 for t in fatal)==2
 bakers107 = [f for x in current107 for f in x["closures"] if f["trade"]=="Bakery"]
 assert len(bakers107)==43 and all(0<f["due"]-f["cash"]<=min(f["unsold"],f["rival_sales"]) for f in bakers107)
-payload = dict(inquest=inquest,linked=linked,town=town,firms=firms,orders=orders,skills=skills_data,collapse=collapse,bread=bread,decisions=decisions,production=production,trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+raw = run("cargo","run","--release","--locked","--example","pathways")
+assert raw == Path("results/m111/pathways.jsonl").read_bytes(), "Review M108–111"
+pathways=list(map(json.loads,raw.splitlines()))
+assert [v["seed"] for v in pathways]==list(range(100))
+old_runs={(x["seed"],x["case"]):x for x in current107}
+arms={"control","rotation","reserve","both","stagger","meal","lessons","unassisted","combined"}
+assert sum(len(v["trials"]) for v in pathways)==270
+for v in pathways:
+    if not v["trials"]:
+        continue
+    assert {(r["case"],r["arm"]) for r in v["trials"]}=={(case,arm) for case in ["town","premium","shock"] for arm in arms}
+    for r in v["trials"]:
+        assert len(r["people"])==49 and len(r["instruction"])==sum(p[5] for p in r["people"])
+        for day,i,j,site in r["instruction"]:
+            assert 1<=day<=60 and i!=j and site in (1,9)
+            assert all(r["people"][k-1][4]>0 for k in [i,j])
+        if r["arm"]=="control":
+            old=old_runs.pop((v["seed"],r["case"]))
+            assert sum(r["closures"])==len(old["closures"])
+            for p,q in zip(r["people"],old["people"]):
+                assert p[0]==q["id"] and (p[1]==0)==(q["trace"]["death"] is not None)
+                assert p[2:5]==[q["trace"]["labour"],q["trace"]["misses"],q["shifts"]]
+assert not old_runs
+payload = dict(pathways=pathways,inquest=inquest,linked=linked,town=town,firms=firms,orders=orders,skills=skills_data,collapse=collapse,bread=bread,decisions=decisions,production=production,trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

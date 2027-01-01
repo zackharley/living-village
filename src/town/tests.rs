@@ -309,3 +309,138 @@ fn integrated_replay_shares_food_without_legacy_hiring() {
         serde_json::to_vec(&copy.town).unwrap()
     );
 }
+
+#[test]
+fn sales_take_turns_skip_empty_stalls_and_survive_reload() {
+    let mut a = town().town.unwrap();
+    a.policy.rotate_sales = true;
+    for (j, n) in [50, 1].into_iter().enumerate() {
+        let f = a.properties[j].company.as_mut().unwrap();
+        f.kind = 0;
+        f.offered = n;
+    }
+    assert!(a.sale(0, 1));
+    let mut a: Town = serde_json::from_slice(&serde_json::to_vec(&a).unwrap()).unwrap();
+    assert!(!a.sale(1, 3));
+    assert!(a.sale(0, 1));
+    assert!(a.sale(0, 1));
+    assert!(a.sale(0, 1));
+    let remaining: Vec<_> = a
+        .properties
+        .iter()
+        .map(|p| p.company.as_ref().unwrap().offered)
+        .collect();
+    assert_eq!(remaining, [47, 0]);
+}
+
+#[test]
+fn meal_requires_stock_and_does_not_erase_time_owed() {
+    for stock in [0, 100] {
+        let mut w = town();
+        let mut a = w.town.take().unwrap();
+        a.policy.meal_break = true;
+        let i = 3;
+        a.notices.clear();
+        a.minds[i] = Mind::default();
+        w.place(i, 0);
+        w.people[i].hunger = 130;
+        w.people[i].coins = 0;
+        w.people[i].inventory[0] = 0;
+        w.people[i].fatigue = 0;
+        w.stock[0] = stock;
+        w.planning.market.last_job = None;
+        w.clock.cancel(i);
+        a.turn(&mut w, i);
+        assert_eq!(w.people[i].activity, "market labour");
+        let ate = u64::from(stock > 0);
+        assert_eq!(a.breaks, ate);
+        assert_eq!(w.stock[0], stock - ate as i64);
+        assert_eq!(w.people[i].coins, 1 - ate as i64);
+        assert_eq!(w.people[i].hunger == 0, stock > 0);
+        assert!(
+            w.clock
+                .entries
+                .iter()
+                .any(|&(at, _, j)| j == i && at == w.clock.now + 60 + 15 * ate)
+        );
+    }
+}
+
+#[test]
+fn teaching_requires_two_paid_tickets_and_completion() {
+    for interrupted in [false, true] {
+        let mut w = town();
+        let mut a = w.town.take().unwrap();
+        a.policy.apprentices = true;
+        let f = a.properties[1].company.as_mut().unwrap();
+        let teacher = f.staff[0];
+        let learner = 3;
+        f.staff = vec![teacher];
+        f.positions = 2;
+        f.left = 2;
+        let e = a.minds[teacher].contract.unwrap();
+        for i in [teacher, learner] {
+            w.place(i, 1);
+        }
+        w.production.as_mut().unwrap().workers[teacher].practice[1] = 30;
+        assert!(a.attend(&mut w, teacher, e));
+        w.clock.now += 10;
+        assert!(a.attend(&mut w, learner, e));
+        assert!(a.minds[learner].mentor.is_none());
+        w.place(4, 1);
+        assert!(!a.attend(&mut w, 4, e));
+        if interrupted {
+            w.people[teacher].activity = "sleep".into();
+        }
+        w.clock.now += e.duration - 10;
+        a.finish(&mut w, teacher);
+        w.clock.now += 10;
+        a.finish(&mut w, learner);
+        a.finish(&mut w, learner);
+        assert_eq!(a.minds[learner].mentor, (!interrupted).then_some(teacher));
+        assert_eq!(a.minds[learner].wages, e.wage);
+        assert_eq!(a.minds[learner].lessons, u64::from(!interrupted));
+        assert_eq!(
+            w.production.as_ref().unwrap().workers[learner].practice[1],
+            if interrupted { 1 } else { 3 }
+        );
+    }
+}
+
+#[test]
+fn combined_save_replays_and_reserves_have_to_be_funded() {
+    let mut w = village();
+    w.start_integrated_town(1);
+    w.town.as_mut().unwrap().policy = Policy::combined();
+    w.advance(DAY * 6 + 45);
+    let mut copy: World = serde_json::from_slice(&serde_json::to_vec(&w).unwrap()).unwrap();
+    for world in [&mut w, &mut copy] {
+        world.advance(DAY * 5);
+        world.check();
+    }
+    assert_eq!(w.accounts(), copy.accounts());
+    assert_eq!(
+        serde_json::to_vec(&w.town).unwrap(),
+        serde_json::to_vec(&copy.town).unwrap()
+    );
+    let mut a = w.town.take().unwrap();
+    a.policy.extra_reserve = true;
+    a.properties[1].company = None;
+    a.review(&mut w, false);
+    let proposal = *a
+        .listings
+        .iter()
+        .find(|p| p.site == 1 && p.kind == 0)
+        .unwrap();
+    assert!(proposal.capital >= 29);
+    w.place(3, 0);
+    w.people[3].coins = proposal.cost + proposal.capital - 1;
+    assert!(!a.sign(&mut w, 3, proposal));
+    w.people[3].coins += 1;
+    assert!(a.sign(&mut w, 3, proposal));
+    assert_eq!(w.people[3].coins, 0);
+    assert_eq!(
+        a.properties[1].company.as_ref().unwrap().cash,
+        proposal.capital
+    );
+}

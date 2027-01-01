@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M111 — Can a carpenter learn to bake? (M108–M111)
+
+- Select **3 · Learn 60d** in the Escape menu and inspect John 44 with F3. The new Lessons villages combine paid teaching, rotating sellers, varied job search times and emergency meal breaks.
+- Novices and teachers both occupy paid positions. A lesson requires two completed orders. Earlier openings keep their original rules.
+- [Compare 270 replays and 100 starting villages](https://zackharley.github.io/living-village/#pathways). [Read the evidence and limitations](docs/pathways.md).
+
 ## M107 — Why Peter’s household went hungry
 
 - [Follow the residents and closing businesses](https://zackharley.github.io/living-village/#inquest) across 60 replays. Inspect each resident’s market work and each closing tenant’s cash account.

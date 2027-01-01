@@ -209,7 +209,7 @@ func start_village(seed,setup):
     residue=0
     scene_time=0
     if child.has("stdio"):
-        exchange([0,0,0,false,setup if setup in ["town","town2","town4","town8","town60","town-rich","orders","orders-fuel","firms","premium","skills","skills-fuel","wages","fuel","productive","village","aftermath","winter","public","hidden","false","quiet","few","none"] else "restart-witness" if setup=="audit-witness" else "restart",int(seed)])
+        exchange([0,0,0,false,setup if setup in ["town","town2","town4","town8","town60","town-rich","town-school","town-teaching","orders","orders-fuel","firms","premium","skills","skills-fuel","wages","fuel","productive","village","aftermath","winter","public","hidden","false","quiet","few","none"] else "restart-witness" if setup=="audit-witness" else "restart",int(seed)])
         draw_field(0)
         return
     var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
@@ -283,14 +283,19 @@ func controls():
     button(new_game,"7   ·   Bakery + scarcity",232,562,200,func():start_village("7","orders-fuel"))
     button(new_game,"7   ·   Firms",16,604,200,func():start_village("7","firms"))
     button(new_game,"7   ·   High board price",232,604,200,func():start_village("7","premium"))
-    # Leave room for two rows of elapsed-day town openings.
+    # Leave room for three rows of elapsed-day town openings.
     for entry in new_game.get_children():
-        if entry is Button:entry.position.y=44+round((entry.position.y-53)/42.)*36
+        if entry is Button:entry.position.y=44+round((entry.position.y-53)/42.)*35
     for k in 8:
         var scene=["town","town2","town4","town8","town60","town-rich","town","town60"][k]
         var title=["Town · Start","Town · +2d","Town · +4d","Town · +8d","Town · +60d","Bid 6 · +8d","53 · Start","53 · +60d"][k]
-        var choice=button(new_game,title,10+108*(k%4),553+39*(k/4),104,start_village.bind("7" if k<6 else "53",scene))
+        var choice=button(new_game,title,10+108*(k%4),540+39*(k/4),104,start_village.bind("7" if k<6 else "53",scene))
         choice.add_theme_font_size_override("font_size",13)
+    for k in 4:
+        var title=["3 · Lessons","3 · Learn 60d","53 · Lessons","53 · Learn 60d"][k]
+        var choice=button(new_game,title,10+108*k,618,104,start_village.bind("3" if k<2 else "53","town-school" if k%2==0 else "town-teaching"))
+        choice.add_theme_font_size_override("font_size",13)
+        choice.tooltip_text="Paid lessons · six coins per board"
     new_game.hide()
     diary=panel(layer,22,120,670,510)
     heading=label(diary,"",20,12,600,36,24,GOLD,true)
@@ -300,7 +305,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M107   /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M111   /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)

@@ -262,3 +262,7 @@ Use an optional, serialized production state and the existing scheduled work tra
 ## M107 · Review of economic outcomes
 
 [Inquest and decisions](inquest.md). Investigate deaths, abrupt closures and repeated exclusion by default. Record the actual sequence, the local options, the accounting, matched controls and what remains unknown. Classify intended consequences, deliberate simplifications, suspected artifacts and demonstrated defects separately. Document why a shortcut is acceptable and when to revisit it. A target survival rate cannot substitute for a believable mechanism.
+
+## M108–M111 · Market access and paid instruction
+
+[Matched study](pathways.md). Historical towns keep their original settlement order. The Lessons experiment rotates stocked sellers, keeps two batches of starting capital plus one bill, varies retry delays, allows an immediate paid meal and links one teacher ticket to a paid novice ticket. Apply the learning bonus only after both people complete work. No vacancy or skill information from these audits is passed into travel decisions.

@@ -1,6 +1,10 @@
-# Village Observatory · M107
+# Village Observatory · M111
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Can a carpenter learn to bake?
+
+[Follow the workers](https://zackharley.github.io/living-village/#pathways) through 270 replays and inspect 100 village openings. [Read the market, scheduling and apprenticeship findings](../docs/pathways.md).
 
 ## Why did Peter’s household go hungry?
 
@@ -201,8 +205,9 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M107](../docs/observer.md)
+- [Village Observer • M111](../docs/observer.md)
 - [M80–M86 · Who gets the last load of firewood?](../docs/orders.md)
+- [Can a carpenter learn to bake?](../docs/pathways.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
 - [Who ate the last loaf?](../docs/player-actions.md)
@@ -223,6 +228,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m105 · town.csv](../results/m105/town.csv)
 - [m106 · linked.csv](../results/m106/linked.csv)
 - [m107 · inquest.jsonl](../results/m107/inquest.jsonl)
+- [m111 · pathways.jsonl](../results/m111/pathways.jsonl)
 - [m12 · bench.txt](../results/m12/bench.txt)
 - [m12 · models.txt](../results/m12/models.txt)
 - [m12 · outcomes.jsonl](../results/m12/outcomes.jsonl)

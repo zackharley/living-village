@@ -73,3 +73,5 @@ M105 uses the town example with and without --deaths. Preserve the ordinary M90 
 M106 adds `cargo run --release --locked --example town -- --linked`. Check the four sets of rules in results/m106/linked.csv against the archived controls. Keep M105 unchanged.
 
 M107 runs the inquest example. Keep results/m107/inquest.jsonl as the paired history for rules 0 and 3. Report work during the trial separately from earlier jobs. Follow the economic outcome review in docs/design.md when new anomalies appear.
+
+M108–M111 run `cargo run --release --locked --example pathways`. Preserve the 100 opening snapshots and 270 matched trials in results/m111/pathways.jsonl. Compare the unchanged controls to the named M107 histories. The Lessons openings in Godot use the combined rules at six coins per board.

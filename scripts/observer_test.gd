@@ -125,6 +125,14 @@ func exercise():
     s.start_village("53","town60")
     assert(s.world.cast[41][0]=="Alan 41" and s.world.cast[41][4]>0)
     assert(s.world.cast[41][10].contains("52 market jobs (lifetime)"))
+    s.start_village("53","town-school")
+    assert(s.world.cast[8][10].contains("0 lessons"))
+    var opening=s.world.seconds
+    s.start_village("53","town-teaching")
+    assert(s.world.seconds-opening==60*86400)
+    assert(s.world.cast.any(func(person):return person[10].contains("Last teacher")))
+    s.start_village("3","town-teaching")
+    assert(s.world.cast[44][10].contains("Baking 14") and s.world.cast[44][10].contains("4 lessons · Last teacher Rose 22"))
     for scene in ["firms","premium"]:
         s.start_village("7",scene)
         assert(s.world.bakery.contains("Workshop") and s.world.bakery.contains("wood bid"))

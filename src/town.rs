@@ -157,6 +157,9 @@ pub struct Company {
     lots: [Lot; 12],
     book: Option<Records>,
     jobs: BTreeMap<Id, u64>,
+    // Learner -> (teacher, end of the teacher's paid ticket, completed).
+    #[serde(default)]
+    lessons: BTreeMap<Id, (Id, u64, bool)>,
     pub attendance: Vec<Id>,
     pub max_attendance: usize,
 }
@@ -184,6 +187,7 @@ impl Company {
             lots: [Lot::default(); 12],
             book: None,
             jobs: BTreeMap::new(),
+            lessons: BTreeMap::new(),
             attendance: vec![],
             max_attendance: 0,
         }
@@ -272,9 +276,44 @@ pub struct Mind {
     pub refused: u64,
     pub shifts: u64,
     pub wages: i64,
+    #[serde(default)]
+    pub lessons: u64,
+    #[serde(default)]
+    pub mentor: Option<Id>,
+    #[serde(default)]
+    pub crafts: BTreeMap<Id, Craft>,
+}
+#[derive(Default, Clone, Serialize, Deserialize)]
+pub struct Policy {
+    pub rotate_sales: bool,
+    pub extra_reserve: bool,
+    pub stagger_search: bool,
+    pub meal_break: bool,
+    pub apprentices: bool,
+}
+impl Policy {
+    pub fn combined() -> Self {
+        Self {
+            rotate_sales: true,
+            extra_reserve: false,
+            stagger_search: true,
+            meal_break: true,
+            apprentices: true,
+        }
+    }
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Town {
+    #[serde(default)]
+    pub policy: Policy,
+    #[serde(default)]
+    next_seller: [usize; 12],
+    #[serde(default)]
+    pub breaks: u64,
+    #[serde(default)]
+    pub trained: u64,
+    #[serde(default)]
+    pub changed_trade: u64,
     #[serde(default)]
     pub community: bool,
     #[serde(default)]
@@ -372,13 +411,30 @@ impl Town {
             .sum()
     }
     pub(crate) fn sale(&mut self, g: Id, n: i64) -> bool {
-        if let Some(f) = self
+        let count = self.properties.len();
+        let start = self.next_seller[g];
+        let seller = self
             .properties
-            .iter_mut()
-            .filter_map(|p| p.company.as_mut())
-            .filter(|f| good(&self.catalog.businesses[f.kind].product) == g && f.offered > 0)
-            .max_by_key(|f| f.offered)
-        {
+            .iter()
+            .enumerate()
+            .filter_map(|(j, p)| {
+                let f = p.company.as_ref()?;
+                if f.offered <= 0 || good(&self.catalog.businesses[f.kind].product) != g {
+                    return None;
+                }
+                let rank = if self.policy.rotate_sales {
+                    -(((j + count - start % count) % count) as i64)
+                } else {
+                    f.offered
+                };
+                Some((rank, j))
+            })
+            .max();
+        if let Some((_, j)) = seller {
+            if self.policy.rotate_sales {
+                self.next_seller[g] = (j + 1) % count;
+            }
+            let f = self.properties[j].company.as_mut().unwrap();
             f.offered -= 1;
             f.cash += n;
             f.today.sales += n;
@@ -433,6 +489,7 @@ impl Town {
                     f.jobs.retain(|&i, end| {
                         *end >= now && f.staff.contains(&i) && w.people[i].activity == "work"
                     });
+                    f.lessons.retain(|i, _| f.jobs.contains_key(i));
                     if w.people[f.manager].health <= 0 {
                         if let Some(next) = f.staff.first().copied() {
                             f.manager = next;
@@ -536,7 +593,9 @@ impl Town {
                 }
                 let tr = b.terms(size);
                 let q = quote(w, b);
-                let capital = tr.overhead + p.rent + 2 * (q.input + tr.wage);
+                let bills = tr.overhead + p.rent;
+                let capital =
+                    bills * if self.policy.extra_reserve { 3 } else { 1 } + 2 * (q.input + tr.wage);
                 let daily = (q.demand / tr.units).min(tr.runs)
                     * (q.price * tr.units - q.input - tr.wage)
                     - tr.overhead
@@ -633,6 +692,7 @@ impl Town {
             let Some(until) = f.jobs.remove(&i) else {
                 continue;
             };
+            let lesson = f.lessons.remove(&i).filter(|(_, _, completed)| *completed);
             if w.work_block(i).is_some()
                 || w.needs_cleaning(p.site)
                 || w.clock.now != until
@@ -654,7 +714,29 @@ impl Town {
             w.people[i].coins += b.wage;
             let skill = &mut w.production.as_mut().unwrap().workers[i].practice[g];
             let qty = (b.yield_units - i64::from(*skill < 12)).max(1);
-            *skill = skill.saturating_add(1);
+            if self.policy.apprentices {
+                for (teacher, end, confirmed) in f.lessons.values_mut() {
+                    if *teacher == i && *end == until {
+                        *confirmed = true;
+                    }
+                }
+                let novice = *skill < 12;
+                let m = &mut self.minds[i];
+                let craft = m.crafts.entry(g).or_insert_with(|| Craft {
+                    recent: *skill,
+                    ..Default::default()
+                });
+                craft.learn(skill, w.clock.now, lesson.is_some());
+                if let Some((teacher, _, _)) = lesson {
+                    m.mentor = Some(teacher);
+                    m.lessons += 1;
+                }
+                if novice && *skill >= 12 {
+                    self.trained += 1;
+                }
+            } else {
+                *skill = skill.saturating_add(1);
+            }
             w.output[g] += qty as u64;
             let (sold, paid) = if b.export {
                 w.boundary.as_mut().unwrap().sell(g, w.clock.now, qty)
@@ -701,6 +783,9 @@ impl Town {
                 {
                     if !f.staff.contains(&i) && m.contract.is_none() && f.staff.len() < f.positions
                     {
+                        if good(&b.product) != w.people[i].job {
+                            self.changed_trade += 1;
+                        }
                         f.staff.push(i);
                         self.hired += 1;
                         if f.staff.len() == f.positions {
@@ -722,6 +807,27 @@ impl Town {
                                 .iter()
                                 .all(|(s, n)| f.lots[good(s)].count >= (reserved + 1) * n)
                         {
+                            if self.policy.apprentices {
+                                let g = good(&b.product);
+                                let workers = &w.production.as_ref().unwrap().workers;
+                                if workers[i].practice[g] < 12 {
+                                    if let Some((&teacher, &end)) =
+                                        f.jobs.iter().find(|&(&j, &end)| {
+                                            end >= t + 25
+                                                && end <= t + b.minutes
+                                                && workers[j].practice[g] >= 30
+                                                && w.local(i, j)
+                                                && w.people[j].activity == "work"
+                                                && !f
+                                                    .lessons
+                                                    .values()
+                                                    .any(|&(who, at, _)| who == j && at == end)
+                                        })
+                                    {
+                                        f.lessons.insert(i, (teacher, end, false));
+                                    }
+                                }
+                            }
                             f.jobs.insert(i, t + b.minutes);
                             f.left -= 1;
                             if !f.attendance.contains(&i) {
@@ -861,15 +967,39 @@ impl Town {
             Plan::Rest => w.schedule_task(i, "sleep", 90),
             Plan::Read => {
                 if self.independent_labour {
-                    m.labour_retry = t + 180;
+                    m.labour_retry = t + if self.policy.stagger_search {
+                        150 + draw(w.seed, t, i, 1110) % 61
+                    } else {
+                        180
+                    };
                 }
-                m.retry = m.retry.max(t + 180);
+                // A notice-board visit can also consume a casual job. Do not
+                // retry it early through the secondary search path.
+                m.retry = m.retry.max(t + 180).max(m.labour_retry);
                 if w.people[i].coins < 3 && w.job_open() {
                     let mut plan = w.planning.plans.remove(&i).unwrap_or_default();
                     w.pay_labour(i, &mut plan);
                     m.outcome = "Earned one coin at the market".into();
                     w.planning.plans.insert(i, plan);
-                    w.schedule_task(i, "market labour", 60)
+                    // Keep the whole hour owed, plus a normal meal break.
+                    let price = w.price(0);
+                    if self.policy.meal_break
+                        && w.people[i].hunger >= 120
+                        && w.people[i].inventory[0] == 0
+                        && w.buy(i, 0)
+                    {
+                        if self.sale(0, price) {
+                            w.treasury -= price;
+                        }
+                        w.people[i].inventory[0] -= 1;
+                        w.people[i].hunger = 0;
+                        w.boundary.as_mut().unwrap().meals += 1;
+                        self.breaks += 1;
+                        self.minds[i].outcome = "Bought bread before an hour of market work".into();
+                        w.schedule_task(i, "market labour", 75)
+                    } else {
+                        w.schedule_task(i, "market labour", 60)
+                    }
                 } else {
                     w.schedule_task(i, "looking for work", 30)
                 }
@@ -895,6 +1025,11 @@ impl World {
     }
     fn install_town(&mut self, catalog: Catalog) {
         let mut town = Town {
+            policy: Policy::default(),
+            next_seller: [0; 12],
+            breaks: 0,
+            trained: 0,
+            changed_trade: 0,
             catalog,
             community: false,
             independent_labour: false,

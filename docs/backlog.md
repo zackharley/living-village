@@ -219,3 +219,7 @@ Reproduce the four missed burials from M60. Test local refusals, parallel volunt
 ## After M107
 
 [Inquest](inquest.md). Test sales allocation and opening cash independently. Trace emergency work interruption, the distribution of casual jobs, and the origins of occupational concentration before adjusting survival. Retain the apprenticeship integration question.
+
+## After M111
+
+[Livelihoods](pathways.md). Compare the existing 180-day history with funded employers from generation. Check whether rotation protects uncompetitive firms under weaker demand. Investigate persistent hardship in Village 53, interruptible work, access to teachers and the gap between an original occupation and a learned trade.

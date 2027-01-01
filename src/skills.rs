@@ -43,7 +43,7 @@ impl Craft {
             (mastery.saturating_sub(self.recent) / 2).max(mastery.min(60) * rust / 60),
         )
     }
-    fn learn(&mut self, mastery: &mut u32, t: u64, taught: bool) {
+    pub(crate) fn learn(&mut self, mastery: &mut u32, t: u64, taught: bool) {
         let current = self.effective(*mastery, t);
         let rusty = current < *mastery;
         let gain = if taught { 3 } else { 1 };
