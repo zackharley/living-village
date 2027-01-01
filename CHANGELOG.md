@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M90 — A workshop that can refuse a loss (M87–M90)
+
+- Compare 7 · Firms and 7 · High board price. F3 shows the two businesses’ accounts and wood bids.
+- Workshops and bakeries pay their own bills. Scarce timber goes to the higher qualifying bid. Businesses can pause, fail and reopen after funding.
+- [Follow Village 7 and inspect 120 replays](https://zackharley.github.io/living-village/#firms). The one-coin board price leaves workshops idle. These scenarios are experimental.
+
 ## M86 — The village bakery (M80–M86)
 
 - Choose 7 · Bakery or 7 · Bakery + scarcity. Read work notices with E at market and inspect accounts with F3.

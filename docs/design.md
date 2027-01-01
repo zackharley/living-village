@@ -246,3 +246,7 @@ External buyers acquire only accepted production. Rejected units stay in the mar
 ## M64–M70 · Productive village
 
 Use an optional, serialized production state and the existing scheduled work transition. Reserve a particular plane until the user releases it. Require inputs before equipment use, pay only for successful production, charge for manufacture and repair, and record experience against the practiced trade. Decisions use personal setbacks and local encounters. WorkshopCapital.tla projects two authorized users competing for one tool with finite wear, timber and repair. It omits wages, regeneration, learning, social decisions and time. M63 remains a separate control.
+
+## M87–M90 · Enterprise accounts
+
+[Business rules and evidence](firms.md). Enterprise.tla models outstanding claims and spending from one finite account. The executable checks both businesses alongside public and personal cash and physical goods. M86 remains a separate control.

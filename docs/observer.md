@@ -1,4 +1,6 @@
-# Village Observer • M86
+# Village Observer • M90
+
+Press Escape and compare **7 · Firms** with **7 · High board price**. Both replace five wood per day. The merchant pays one coin per exported board in the first and six in the second. F3 shows managers, business status, wood bids and accounts. [Read the comparison](firms.md).
 
 Choose **7 · Bakery** or **7 · Bakery + scarcity** to play with a separate bakery till. Press E at market to read work notices. A vacancy can disappear on your way there. At a work point use E to try a shift. F3 shows bakery receipts, ingredient purchases and pay alongside village-wide temporary contracts, teaching and family transfers. [Experiment and limits](orders.md).
 

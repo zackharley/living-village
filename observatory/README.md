@@ -1,6 +1,12 @@
-# Village Observatory · M86
+# Village Observatory · M90
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Why did the carpenters stop making boards?
+
+[Compare the two businesses](https://zackharley.github.io/living-village/#firms) · [Read the audit and experiments](../docs/firms.md)
+
+The carpenter can refuse a loss. Raising the price outside buyers pay brings work back, but changes how much wood reaches the bakery.
 
 ## Who gets the last load of firewood?
 
@@ -174,12 +180,13 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [M0 review and decision record](../docs/design.md)
 - [M62 · Where did Matilda’s savings go?](../docs/earnings.md)
 - [Would William steal a loaf?](../docs/famine.md)
+- [M87–M90 · When board sales compete with supper](../docs/firms.md)
 - [M19 • What changed for Peter, Hugh and Edith?](../docs/investigation.md)
 - [Who spoke up for William?](../docs/justice.md)
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M86](../docs/observer.md)
+- [Village Observer • M90](../docs/observer.md)
 - [M80–M86 · Who gets the last load of firewood?](../docs/orders.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
@@ -363,3 +370,5 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m79 · recovery.csv](../results/m79/recovery.csv)
 - [m86 · agreements.csv](../results/m86/agreements.csv)
 - [m86 · orders.csv](../results/m86/orders.csv)
+- [m90 · audit.csv](../results/m90/audit.csv)
+- [m90 · firms.csv](../results/m90/firms.csv)

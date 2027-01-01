@@ -1,3 +1,5 @@
+mod enterprise;
+pub use enterprise::*;
 mod skills;
 pub use skills::*;
 mod livelihood;
@@ -662,6 +664,7 @@ impl World {
         let Some(i) = self.clock.pop() else {
             return false;
         };
+        self.review_firms();
         self.collect_pay(i);
         self.finish_plane(i);
         self.steps += 1;
@@ -1043,8 +1046,8 @@ impl World {
         self.treasury += price;
         p.inventory[g] += 1;
         self.stock[g] -= 1;
+        self.firm_sale(g, price);
         if g == 0 {
-            self.bakery_sale(price);
             self.seen_loaf(i);
         }
         true
@@ -1143,6 +1146,11 @@ impl World {
                         .as_ref()
                         .is_some_and(|s| s.debts[i].is_some_and(|d| d.tool && !d.overdue)),
             );
+        let timber = if job == 1 && self.enterprise(1).is_some() {
+            self.timber_price(1).unwrap()
+        } else {
+            0
+        };
         let amount = self.practice(i, job, amount);
         self.output[job] += amount;
         // Outside merchants buy one unit per shift and any overflow at one coin.
@@ -1170,10 +1178,8 @@ impl World {
         }
         self.export_income += paid;
         self.treasury += paid;
-        if job == 0 {
-            self.bakery_pay(wage);
-            self.bakery_sale(paid);
-        }
+        self.firm_cost(job, timber, wage);
+        self.firm_sale(job, paid);
         let p = &mut self.people[i];
         let repayment = p.debt.min(1).min(wage - i64::from(employer.is_some()));
         p.debt -= repayment;

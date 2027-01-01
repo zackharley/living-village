@@ -130,6 +130,9 @@ impl World {
         self.production = Some(Box::new(Production::new(self)));
     }
     pub(crate) fn ready_recipe(&mut self, i: Id) -> bool {
+        if self.people[i].job == 1 && !self.board_order() {
+            return false;
+        }
         if self.people[i].job == 1 && self.board_outbid() {
             self.bakery_mut().outbid += 1;
             return false;

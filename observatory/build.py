@@ -211,6 +211,12 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
+## Why did the carpenters stop making boards?
+
+[Compare the two businesses](https://zackharley.github.io/living-village/#firms) · [Read the audit and experiments](../docs/firms.md)
+
+The carpenter can refuse a loss. Raising the price outside buyers pay brings work back, but changes how much wood reaches the bakery.
+
 ## Who gets the last load of firewood?
 
 [Explore the bakery](https://zackharley.github.io/living-village/#orders) · [Read the study](../docs/orders.md)
@@ -409,7 +415,22 @@ for r in orders["orders"]:
         old = next(x for x in skills_data["recovery"] if x["seed"] == r["seed"]
                    and x["mode"] == "combined" and x["supply"] == r["supply"] and x["day"] == r["day"])
         assert all(old[k]==r[k] for k in ("alive","meals","baked","empty_hours","attempts","blocked","wood"))
-payload = dict(orders=orders,skills=skills_data,collapse=collapse,bread=bread,decisions=decisions,production=production,trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+firms = {}
+for program, name in (("firm_audit","audit"),("firms","firms")):
+    raw = run("cargo","run","--release","--locked","--example",program)
+    assert raw == Path(f"results/m90/{name}.csv").read_bytes(), f"Review {program}"
+    firms[name] = list(csv.DictReader(raw.decode().splitlines()))
+assert len(firms["audit"]) == 1470 and len(firms["firms"]) == 340
+for r in firms["firms"]:
+    if r["case"] == "control":
+        old = next(x for x in orders["orders"] if x["seed"] == r["seed"]
+                   and x["stage"] == "85" and x["supply"] == "5" and x["day"] == r["day"])
+        assert all(old[k] == r[k] for k in ("alive","meals","boards","till","sales","inputs","payroll"))
+        assert old["baked"] == r["loaves"] and old["empty_hours"] == r["empty"]
+        if r["day"] == "60":
+            turns = [x for x in firms["audit"] if x["seed"] == r["seed"] and x["stage"] == "85"]
+            assert sum(int(x["delays"]) for x in turns) == int(old["outbid"])
+payload = dict(firms=firms,orders=orders,skills=skills_data,collapse=collapse,bread=bread,decisions=decisions,production=production,trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

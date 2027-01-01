@@ -177,6 +177,8 @@ impl Field {
                 | "skills-fuel"
                 | "orders"
                 | "orders-fuel"
+                | "firms"
+                | "premium"
                 | "fuel"
                 | "productive"
                 | "village"
@@ -206,20 +208,41 @@ impl Field {
         w.enable_justice();
         if matches!(
             case,
-            "productive" | "wages" | "skills" | "skills-fuel" | "orders" | "orders-fuel" | "fuel"
+            "productive"
+                | "wages"
+                | "skills"
+                | "skills-fuel"
+                | "orders"
+                | "orders-fuel"
+                | "firms"
+                | "premium"
+                | "fuel"
         ) {
             w.inhabit("village");
             w.productive();
             if case != "productive" {
                 w.boundary = Some(Box::default());
                 w.livelihoods();
-                if matches!(case, "skills" | "skills-fuel" | "orders" | "orders-fuel") {
+                if matches!(
+                    case,
+                    "skills" | "skills-fuel" | "orders" | "orders-fuel" | "firms" | "premium"
+                ) {
                     w.enable_skills(Mode::Combined);
                 }
-                if matches!(case, "orders" | "orders-fuel") {
+                if matches!(case, "orders" | "orders-fuel" | "firms" | "premium") {
                     w.open_bakery();
+                    if matches!(case, "firms" | "premium") {
+                        w.start_firms(true, true);
+                        if case == "premium" {
+                            w.boundary.as_mut().unwrap().buyers[1] =
+                                Some(Offer::new(None, 6, DAY, 0, None));
+                        }
+                    }
                 }
-                if matches!(case, "fuel" | "skills-fuel" | "orders-fuel") {
+                if matches!(
+                    case,
+                    "fuel" | "skills-fuel" | "orders-fuel" | "firms" | "premium"
+                ) {
                     w.production
                         .as_mut()
                         .unwrap()
@@ -607,6 +630,14 @@ impl Field {
                     b.support
                 ));
             }
+            if w.enterprise(1).is_some() {
+                frame["bakery"]=json!([0,1].map(|g|{
+ let f=w.enterprise(g).unwrap();
+ let o=f.office.as_ref().unwrap();
+ let manager=o.manager.map_or("vacant",|i|w.people[i].name.as_str());
+ format!("{} · {:?} · {} · wood bid {}\n{} start + {} sales − {} inputs − {} pay = {} coins",["Bakery","Workshop"][g],o.status,manager,w.timber_offer(g),f.capital,f.sales,f.inputs,f.payroll,f.till)
+ }).join("\n"));
+            }
             frame["news"] = json!(w.local_news());
             frame["journal"] = json!(self.journal.entries);
             frame["omitted"] = json!(self.journal.omitted);
@@ -698,6 +729,8 @@ pub fn run(seed: u64, case: &str, checkpoints: bool) {
                         | "skills-fuel"
                         | "orders"
                         | "orders-fuel"
+                        | "firms"
+                        | "premium"
                         | "fuel"
                         | "productive"
                         | "village"

@@ -8,11 +8,10 @@ pub struct Terms {
 }
 #[derive(Clone, Serialize, Deserialize, Default)]
 pub struct Bakery {
-    pub till: i64,
-    pub capital: i64,
-    pub sales: i64,
-    pub inputs: i64,
-    pub payroll: i64,
+    #[serde(flatten)]
+    pub accounts: Enterprise,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub workshop: Option<Enterprise>,
     pub notices: bool,
     pub bargain: bool,
     pub prices: bool,
@@ -28,13 +27,15 @@ pub struct Bakery {
     pub beginner: u64,
     pub dispatches: u64,
 }
-impl Bakery {
-    pub fn check(&self) {
-        assert!(self.till >= 0);
-        assert_eq!(
-            self.till,
-            self.capital + self.sales - self.inputs - self.payroll
-        );
+impl std::ops::Deref for Bakery {
+    type Target = Enterprise;
+    fn deref(&self) -> &Enterprise {
+        &self.accounts
+    }
+}
+impl std::ops::DerefMut for Bakery {
+    fn deref_mut(&mut self) -> &mut Enterprise {
+        &mut self.accounts
     }
 }
 impl World {
@@ -43,8 +44,11 @@ impl World {
         let capital = (self.treasury / 4).min(600);
         self.treasury -= capital;
         self.school().bakery = Some(Bakery {
-            capital,
-            till: capital,
+            accounts: Enterprise {
+                capital,
+                till: capital,
+                ..Default::default()
+            },
             notices: true,
             bargain: true,
             prices: true,
@@ -84,6 +88,9 @@ impl World {
         }
     }
     pub(crate) fn board_outbid(&self) -> bool {
+        if self.enterprise(1).is_some() {
+            return false;
+        }
         self.bakery().is_some_and(|b| b.prices)
             && self.stock[7] > 0
             && self.input_quote(7) > 2
@@ -103,14 +110,17 @@ impl World {
                 })
             })
     }
+    pub fn obligations(&self, g: Id) -> i64 {
+        if g == 1 {
+            return 0;
+        }
+        if self.bakery().is_none() {
+            return 0;
+        }
+        self.active(g).map(|x| x.terms.wage + x.terms.fee).sum()
+    }
     fn free_till(&self) -> i64 {
-        self.bakery().map_or(0, |b| {
-            b.till
-                - self
-                    .active(0)
-                    .map(|x| x.terms.wage + x.terms.fee)
-                    .sum::<i64>()
-        })
+        self.available(0)
     }
     pub(crate) fn room_for_baker(&self, wage: i64) -> bool {
         if self.bakery().is_none() {
@@ -121,35 +131,30 @@ impl World {
             && s.wood_waiting.min(s.flour_waiting) > self.active(0).count() as i64
     }
     pub(crate) fn bakery_sale(&mut self, n: i64) {
-        if self.bakery().is_some() {
-            self.treasury -= n;
-            let b = self.bakery_mut();
-            b.till += n;
-            b.sales += n;
-        }
+        self.firm_sale(0, n)
     }
     pub(crate) fn bakery_pay(&mut self, n: i64) {
-        if self.bakery().is_some() {
-            let b = self.bakery_mut();
-            b.till -= n;
-            b.payroll += n;
-            self.treasury += n;
-        }
+        self.firm_cost(0, 0, n)
     }
     pub(crate) fn purchase_input(&mut self, g: Id, n: i64) -> i64 {
         if self.bakery().is_none() || n == 0 {
             return n;
         }
-        let price = self.input_quote(g);
-        if g == 7 && price > self.wood_bid() {
+        let firms = self.enterprise(1).is_some();
+        let price = if g == 7 && firms {
+            let Some(p) = self.timber_price(0) else {
+                self.bakery_mut().office.as_mut().unwrap().rejected += 1;
+                return 0;
+            };
+            p
+        } else {
+            self.input_quote(g)
+        };
+        if g == 7 && !firms && price > self.wood_bid() {
             return 0;
         }
-        let units = n.min(self.free_till().max(0) / price);
-        let cost = price * units;
-        let b = self.bakery_mut();
-        b.till -= cost;
-        b.inputs += cost;
-        self.treasury += cost;
+        let units = n.min((self.free_till() - if firms { 2 } else { 0 }).max(0) / price);
+        self.firm_cost(0, price * units, 0);
         units
     }
     fn family(&self, i: Id) -> Id {

@@ -65,3 +65,5 @@ M71 compares 90 economic replays and tracks training in 20 of those conditions. 
 M79 follows temporary work and learning. Reproduce recovery and learn as described in docs/skills.md. Compare the original and experimental rules in the same supply condition.
 
 For M86, regenerate orders.csv and agreements.csv under results/m86 with cargo run --release --locked --example orders and the agreements example respectively. The build compares both files and checks the original M79 controls.
+
+For M90 regenerate audit.csv with the firm_audit example and firms.csv with the firms example under results/m90. Keep both controls and stage labels. Use one product row per world when aggregating.

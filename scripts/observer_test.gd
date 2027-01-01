@@ -116,6 +116,9 @@ func exercise():
         s.start_village("53" if scene=="wages" else "7",scene)
         assert(s.world.cast[8][10].contains("primary shifts"))
         assert(s.world.has("practice")==scene.begins_with("skills"))
+    for scene in ["firms","premium"]:
+        s.start_village("7",scene)
+        assert(s.world.bakery.contains("Workshop") and s.world.bakery.contains("wood bid"))
     for scene in ["orders","orders-fuel"]:
         s.start_village("7",scene)
         assert(s.world.bakery.contains("Bakery accounts"))

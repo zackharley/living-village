@@ -203,3 +203,7 @@ Reproduce the four missed burials from M60. Test local refusals, parallel volunt
 ## M64–M70 · Productive trades
 
 [Review the first batch](productive.md). Investigate severe food shortages, switching frequency and skill replacement before promoting the experimental rules. Test a physical fuel allocation against the board reserve. Extend custom goods into commercial accounts.
+
+## M90 · Do workers learn that a workplace has stopped hiring?
+
+[The firm experiment](firms.md) found repeated attempts at workshops offering no viable work. In M91 trace refusals, evidence decay and known alternatives before changing worker decisions. Separate closed employers from solvent firms declining an unprofitable order.
