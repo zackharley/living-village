@@ -69,3 +69,5 @@ For M86, regenerate orders.csv and agreements.csv under results/m86 with cargo r
 For M90 regenerate audit.csv with the firm_audit example and firms.csv with the firms example under results/m90. Keep both controls and stage labels. Use one product row per world when aggregating.
 
 M105 uses the town example with and without --deaths. Preserve the ordinary M90 cross-checks. Reproduce both files under results/m105.
+
+M106 adds `cargo run --release --locked --example town -- --linked`. Check the four sets of rules in results/m106/linked.csv against the archived controls. Keep M105 unchanged.

@@ -241,6 +241,12 @@ impl World {
         }
     }
     pub(crate) fn firm_sale(&mut self, g: Id, n: i64) {
+        if let Some(a) = &mut self.town {
+            if a.sale(g, n) {
+                self.treasury -= n;
+            }
+            return;
+        }
         if self.enterprise(g).is_some() {
             self.treasury -= n;
             self.firm_mut(g).credit(n)

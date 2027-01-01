@@ -259,7 +259,7 @@ impl Field {
                 }
             }
         } else if case.starts_with("town") {
-            w.start_town(if case == "town-rich" { 6 } else { 1 });
+            w.start_integrated_town(if case == "town-rich" { 6 } else { 1 });
             let days = match case {
                 "town2" => 2,
                 "town4" => 4,
@@ -445,7 +445,13 @@ impl Field {
                 if let Some(e) = m.contract {
                     return format!(
                         "I agreed to work at {} for {} coins per batch. {}",
-                        self.w.places[e.site], e.wage, m.outcome
+                        if e.site == 1 {
+                            "the Market Street building"
+                        } else {
+                            &self.w.places[e.site]
+                        },
+                        e.wage,
+                        m.outcome
                     );
                 }
                 if let Some(e) = m
@@ -538,8 +544,10 @@ impl Field {
                 }
                 other => format!("{:?}", other.unwrap_or(town::mind::Plan::Home)),
             };
+            let jobs = self.w.planning.plans.get(&i).map_or(0, |p| p.labour);
+            let help = &self.w.society.as_ref().unwrap().notes[i];
             return format!(
-                "{basis}\nIntent · {intent}\nLast result · {}\n{} batches · {} coins · {} refusals",
+                "{basis}\nIntent · {intent}\nLast work result · {}\n{} batches · {} coins · {} refusals · {jobs} market jobs\n{help}",
                 m.outcome, m.shifts, m.wages, m.refused
             );
         }

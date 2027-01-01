@@ -177,7 +177,12 @@ impl World {
         p.coins / self.price(0) + i64::from(p.inventory[0]) < mouths
     }
     pub(crate) fn family_help(&mut self, i: Id) {
-        if !self.bakery().is_some_and(|b| b.households)
+        // A town family can quote the exact shortfall only at the market.
+        if self.town.is_some() && self.people[i].site != 0 {
+            return;
+        }
+        if !(self.town.as_ref().is_some_and(|a| a.community)
+            || self.bakery().is_some_and(|b| b.households))
             || self.people[i].hunger < 80
             || !self.exposed(i)
             || self.people[i].inventory[0] > 0
@@ -198,7 +203,13 @@ impl World {
         }) {
             self.people[j].coins -= gap;
             self.people[i].coins += gap;
-            self.bakery_mut().support += gap;
+            if let Some(a) = &mut self.town {
+                a.support += gap;
+                self.society.as_mut().unwrap().notes[i] =
+                    format!("{} helped pay for bread", self.people[j].name);
+            } else {
+                self.bakery_mut().support += gap;
+            }
             self.record(j, Some(i), "covered a family member's bread shortfall", &[]);
         }
     }

@@ -264,6 +264,8 @@ pub struct Mind {
     pub retry: u64,
     pub heard: u64,
     pub market_retry: u64,
+    #[serde(default)]
+    pub labour_retry: u64,
     pub last: Option<Plan>,
     pub outcome: String,
     pub visits: u64,
@@ -273,6 +275,12 @@ pub struct Mind {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Town {
+    #[serde(default)]
+    pub community: bool,
+    #[serde(default)]
+    pub independent_labour: bool,
+    #[serde(default)]
+    pub support: i64,
     pub catalog: Catalog,
     pub properties: Vec<Property>,
     pub minds: Vec<Mind>,
@@ -763,14 +771,11 @@ impl Town {
                 .any(|b| good(&b.product) == p.job),
             retry: m.retry,
             market_retry: m.market_retry,
+            labour_retry: self.independent_labour.then_some(m.labour_retry),
         })
     }
     fn turn(&mut self, w: &mut World, i: Id) {
         let t = w.clock.now;
-        if self.day != t / DAY {
-            self.review(w, false)
-        }
-        self.finish(w, i);
         let p = &w.people[i];
         let at = p.site;
         if at != 0
@@ -855,10 +860,14 @@ impl Town {
             }
             Plan::Rest => w.schedule_task(i, "sleep", 90),
             Plan::Read => {
-                m.retry = t + 180;
+                if self.independent_labour {
+                    m.labour_retry = t + 180;
+                }
+                m.retry = m.retry.max(t + 180);
                 if w.people[i].coins < 3 && w.job_open() {
                     let mut plan = w.planning.plans.remove(&i).unwrap_or_default();
                     w.pay_labour(i, &mut plan);
+                    m.outcome = "Earned one coin at the market".into();
                     w.planning.plans.insert(i, plan);
                     w.schedule_task(i, "market labour", 60)
                 } else {
@@ -887,6 +896,9 @@ impl World {
     fn install_town(&mut self, catalog: Catalog) {
         let mut town = Town {
             catalog,
+            community: false,
+            independent_labour: false,
+            support: 0,
             properties: vec![],
             minds: vec![Mind::default(); self.people.len()],
             notices: vec![],
@@ -927,6 +939,20 @@ impl World {
         }
         town.review(self, true);
         self.town = Some(Box::new(town));
+    }
+    pub fn start_integrated_town(&mut self, price: u32) {
+        self.start_town(price);
+        let a = self.town.as_mut().unwrap();
+        a.community = true;
+        a.independent_labour = true;
+    }
+    pub(crate) fn settle_town(&mut self, i: Id) {
+        let mut a = self.town.take().unwrap();
+        if a.day != self.clock.now / DAY {
+            a.review(self, false)
+        }
+        a.finish(self, i);
+        self.town = Some(a);
     }
     pub(crate) fn town_turn(&mut self, i: Id) {
         let mut town = self.town.take().unwrap();

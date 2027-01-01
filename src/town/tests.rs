@@ -227,3 +227,85 @@ fn save_mid_conversion_and_replay_with_bounded_history() {
     assert!(f.dropped > 0);
     assert!(a.max_staff <= 4);
 }
+
+#[test]
+fn a_refusal_does_not_reserve_or_block_market_work() {
+    let mut w = village();
+    w.start_integrated_town(6);
+    let mut a = w.town.take().unwrap();
+    let i = a.properties[1].company.as_ref().unwrap().staff[0];
+    let e = a.minds[i].contract.unwrap();
+    a.properties[1].company = None;
+    w.place(i, 1);
+    w.people[i].coins = 0;
+    w.people[i].fatigue = 0;
+    w.people[i].hunger = 95;
+    w.people[i].inventory[0] = 0;
+    assert!(!a.attend(&mut w, i, e));
+    assert_eq!(a.intention(&w, i), Plan::Read);
+    w.planning.market.last_job = Some((w.clock.now, 2));
+    assert_eq!(a.intention(&w, i), Plan::Read);
+    w.place(i, 0);
+    a.turn(&mut w, i);
+    assert_eq!(w.people[i].coins, 0);
+    assert!(a.minds[i].retry >= w.clock.now + DAY);
+    assert_ne!(a.intention(&w, i), Plan::Read);
+}
+
+#[test]
+fn family_can_cover_a_local_quote_and_the_tenant_gets_paid_once() {
+    let mut w = village();
+    w.start_integrated_town(1);
+    let s = w.society.as_mut().unwrap();
+    s.families[1] = House::Head;
+    s.families[2] = House::Dependent(1);
+    for i in [1, 2] {
+        w.place(i, 3);
+        w.people[i].activity = "visit".into();
+    }
+    w.people[1].coins = 100;
+    w.people[2].coins = 0;
+    w.people[2].inventory[0] = 0;
+    w.people[2].hunger = 100;
+    w.family_help(2);
+    assert_eq!(w.people[2].coins, 0);
+    w.place(1, 0);
+    w.place(2, 0);
+    let price = w.price(0);
+    let f = w.town.as_mut().unwrap().properties[0]
+        .company
+        .as_mut()
+        .unwrap();
+    f.offered = 1;
+    let cash = f.cash;
+    let total = w.accounts().0;
+    w.family_help(2);
+    w.family_help(2);
+    assert_eq!(w.people[2].coins, price);
+    assert!(w.buy(2, 0));
+    let f = w.town.as_ref().unwrap().properties[0]
+        .company
+        .as_ref()
+        .unwrap();
+    assert_eq!((f.cash, f.offered), (cash + price, 0));
+    assert_eq!(w.accounts().0, total);
+}
+#[test]
+fn integrated_replay_shares_food_without_legacy_hiring() {
+    let mut w = village();
+    w.start_integrated_town(1);
+    w.advance(3 * DAY);
+    let mut copy: World = serde_json::from_slice(&serde_json::to_vec(&w).unwrap()).unwrap();
+    for world in [&mut w, &mut copy] {
+        world.advance(5 * DAY);
+        world.check();
+    }
+    let s = w.society.as_ref().unwrap();
+    assert!(s.shared > 0);
+    assert_eq!((s.shipments, s.hired), (0, 0));
+    assert_eq!(w.accounts(), copy.accounts());
+    assert_eq!(
+        serde_json::to_vec(&w.town).unwrap(),
+        serde_json::to_vec(&copy.town).unwrap()
+    );
+}

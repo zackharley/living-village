@@ -58,6 +58,7 @@ pub struct Personal {
     pub public_job: bool,
     pub retry: u64,
     pub market_retry: u64,
+    pub labour_retry: Option<u64>,
 }
 pub fn decide(p: Personal) -> Plan {
     if p.hungry >= 69 && p.food > 0 {
@@ -80,7 +81,7 @@ pub fn decide(p: Personal) -> Plan {
     }) {
         return Plan::Attend(e);
     }
-    if p.cash < 3 && p.now >= p.market_retry && p.now >= p.retry && h < 1020 {
+    if p.cash < 3 && p.now >= p.labour_retry.unwrap_or(p.market_retry.max(p.retry)) && h < 1020 {
         return Plan::Read;
     }
     if p.duty.is_none() && p.public_job && h >= 360 && h < 1020 {

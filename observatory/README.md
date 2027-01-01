@@ -1,6 +1,10 @@
-# Village Observatory · M105
+# Village Observatory · M106
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## How did Alan get through the next two months?
+
+In Village 53, Alan earned 52 coins doing market jobs and finished day 60 alive. Five neighbours died. [Compare the four versions of each village](https://zackharley.github.io/living-village/#support) or [read the study](../docs/support.md).
 
 ## What happened to Thomas’s workshop?
 
@@ -192,7 +196,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M105](../docs/observer.md)
+- [Village Observer • M106](../docs/observer.md)
 - [M80–M86 · Who gets the last load of firewood?](../docs/orders.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
@@ -203,6 +207,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Why did Thomas try to steal from William?](../docs/shortage.md)
 - [M72–M79 · Who bakes when the bakers leave?](../docs/skills.md)
 - [Can the village carry on without Thomas?](../docs/society.md)
+- [Work and food after the joinery closes](../docs/support.md)
 - [M91–M105 · Who took over Thomas’s workshop?](../docs/town.md)
 - [The Living Village • The Carpenter’s Apprentice](../docs/visual.md)
 - [Workshop experiment • M14 and M15](../docs/workshop.md)
@@ -211,6 +216,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 
 - [m105 · deaths.csv](../results/m105/deaths.csv)
 - [m105 · town.csv](../results/m105/town.csv)
+- [m106 · linked.csv](../results/m106/linked.csv)
 - [m12 · bench.txt](../results/m12/bench.txt)
 - [m12 · models.txt](../results/m12/models.txt)
 - [m12 · outcomes.jsonl](../results/m12/outcomes.jsonl)

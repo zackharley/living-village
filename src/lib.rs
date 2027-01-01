@@ -743,9 +743,14 @@ impl World {
             if self.deliver(i) || self.aftercare(i) {
                 return true;
             }
+            let integrated = self.town.as_ref().is_some_and(|a| a.community);
             if self.town.is_some() {
-                self.town_turn(i);
-                return true;
+                self.settle_town(i);
+                if !integrated {
+                    self.town_turn(i);
+                    return true;
+                }
+                self.intents.entry(i).or_default();
             }
             if self.skill_turn(i) {
                 return true;
@@ -759,6 +764,10 @@ impl World {
                 return true;
             }
             self.ask_food(i);
+            if integrated {
+                self.town_turn(i);
+                return true;
+            }
             self.adapt(i);
             if self.seek_shift(i) {
                 return true;
@@ -1055,9 +1064,6 @@ impl World {
         p.inventory[g] += 1;
         self.stock[g] -= 1;
         self.firm_sale(g, price);
-        if self.town.as_mut().is_some_and(|a| a.sale(g, price)) {
-            self.treasury -= price;
-        }
         if g == 0 {
             self.seen_loaf(i);
         }

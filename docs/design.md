@@ -254,3 +254,7 @@ Use an optional, serialized production state and the existing scheduled work tra
 ## M91–M105 · Markets, evidence and tenancy
 
 [Town contracts](town.md). The optional Town uses dated evidence for intentions and checks authoritative state at execution. Tenancy.tla covers one property and two positions. Keep historical controls separate.
+
+## M106 · Town and household turns
+
+[Integration study](support.md). Settle work once, run common social and survival actions with the town attached for sales, then select a single economic planner. Keep market work independent from job refusals. Historical scenarios retain their original order.

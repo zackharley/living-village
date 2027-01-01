@@ -125,7 +125,8 @@ impl World {
 
         if self.living() {
             self.follow_up(i);
-            if self.people[i].job == 1
+            if self.town.is_none()
+                && self.people[i].job == 1
                 && self.people[i].site != 1
                 && !self.plane_right(i)
                 && self.local(i, self.plane.owner)
@@ -141,11 +142,13 @@ impl World {
         self.family_help(i);
         self.agreements(i);
 
-        if self.people[i].site == 0 {
-            self.cart();
+        // Town firms buy their own inputs and sign their own staff.
+        if self.town.is_none() {
+            if self.people[i].site == 0 {
+                self.cart();
+            }
+            self.rebuild(i);
         }
-
-        self.rebuild(i);
 
         self.office(i);
 

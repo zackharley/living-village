@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M106 — Work and food after the joinery closes
+
+- Town workers can use household stores, loans, relief and local requests for help. A job refusal leaves market work open to them.
+- Press Escape and choose 53 · Start or 53 · +60d. F3 shows market jobs and household notes.
+- [Follow Alan in 120 matched runs](https://zackharley.github.io/living-village/#support). Deaths fell from 23 to 14 and business closures rose from 43 to 63 across the 30 paired scenarios.
+
 ## M105 — Market Street changes hands (M91–M105)
 
 - Follow the same property through vacancy, conversion and a new tenancy in Village 7. Choose Town openings with Escape. F3 shows accounts and work decisions.

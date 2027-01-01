@@ -211,3 +211,7 @@ Reproduce the four missed burials from M60. Test local refusals, parallel volunt
 ## After M105 · Access to work and food
 
 [Market Street](town.md) identifies carpenter deaths with bread on sale. Compare day labour, support and alternative trades independently. Test start-up cash and tenant churn separately.
+
+## After M106
+
+[Work and food](support.md) reconnects town households. Trace the remaining deaths in Village 53, explain higher tenant turnover and reconcile apprenticeships with funded positions.
