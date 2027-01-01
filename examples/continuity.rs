@@ -64,7 +64,15 @@ fn historical() -> Value {
 }
 fn trial(seed: u64, bid: u32) -> Value {
     use town::mind::{Plan, options};
-    let mut w = World::playable(seed, bid);
+    // Frozen M112 setup, before paid public production was retired.
+    let mut w = World::new(seed, 50);
+    w.enable_field();
+    w.place(0, 1);
+    w.body = Some([-7.55, -1.05]);
+    w.begin_survival("ordinary");
+    w.enable_justice();
+    w.start_archived_integrated_town(bid);
+    w.town.as_mut().unwrap().policy = town::Policy::combined();
     let millers = w.people.iter().skip(1).filter(|a| a.job == 4).count();
     let mut days = vec![];
     let mut decisions = 0;

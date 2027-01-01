@@ -1070,7 +1070,11 @@ impl World {
         true
     }
     pub fn work(&mut self, i: Id) -> bool {
-        if self.town.is_some() && self.people[i].job < 2 {
+        if self
+            .town
+            .as_ref()
+            .is_some_and(|a| a.defined_industries() || self.people[i].job < 2)
+        {
             return false;
         }
         if self

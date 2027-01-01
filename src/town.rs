@@ -4,14 +4,14 @@ use std::collections::{BTreeMap, VecDeque};
 pub mod mind;
 use mind::*;
 use mind::{Plan, Source, Terms};
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 pub struct Size {
     pub positions: usize,
     pub storage: i64,
     pub overhead: i64,
     pub factor: i64,
 }
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 pub struct Trade {
     pub name: String,
     pub visual: String,
@@ -58,14 +58,52 @@ impl Trade {
                 .all(|(s, n)| (1..=1000000).contains(n) && GOODS.contains(&s.as_str()))
     }
 }
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Serialize, Deserialize)]
 pub struct Catalog {
+    // Only archived experiments predate explicit sourcing.
+    #[serde(default)]
+    imports: Option<BTreeMap<String, u32>>,
     pub openings: Vec<(usize, Id, usize)>,
     pub sizes: Vec<Size>,
     pub businesses: Vec<Trade>,
 }
 impl Catalog {
     pub fn parse(s: &str) -> Option<Self> {
+        let c = Self::parse_research(s)?;
+        let imports = c.imports.as_ref()?;
+        if imports
+            .iter()
+            .any(|(g, price)| !GOODS.contains(&g.as_str()) || *price == 0)
+        {
+            return None;
+        }
+        // Resolve from imports and primary producers. A closed dependency
+        // cycle cannot bootstrap itself from the village's starting stock.
+        let mut known: std::collections::BTreeSet<_> = imports.keys().collect();
+        loop {
+            let before = known.len();
+            for b in &c.businesses {
+                if b.name.trim().is_empty() || b.visual.trim().is_empty() {
+                    return None;
+                }
+                if b.inputs.keys().all(|g| known.contains(g)) {
+                    known.insert(&b.product);
+                }
+            }
+            if known.len() == before {
+                break;
+            }
+        }
+        if !known.iter().any(|g| g.as_str() == "bread")
+            || c.businesses
+                .iter()
+                .any(|b| !b.inputs.keys().all(|g| known.contains(g)))
+        {
+            return None;
+        }
+        Some(c)
+    }
+    fn parse_research(s: &str) -> Option<Self> {
         let c: Self = serde_json::from_str(s).ok()?;
         let mut sites = std::collections::BTreeSet::new();
         (c.sizes.len() == 3
@@ -448,6 +486,19 @@ impl Town {
     }
 }
 impl Town {
+    pub fn matches_live_catalog(&self, boundary: &Boundary) -> bool {
+        self.catalog.imports.as_ref().is_some_and(|imports| {
+            imports.iter().all(|(g, price)| {
+                GOODS
+                    .iter()
+                    .position(|&x| x == g)
+                    .is_some_and(|i| boundary.suppliers[i].is_some_and(|o| o.price == *price))
+            })
+        }) && Catalog::parse(include_str!("../data/town.json")).as_ref() == Some(&self.catalog)
+    }
+    pub fn defined_industries(&self) -> bool {
+        self.catalog.imports.is_some()
+    }
     fn post(&mut self, t: u64) {
         self.notices.clear();
         for p in &self.properties {
@@ -470,6 +521,11 @@ impl Town {
         }
     }
     fn review(&mut self, w: &mut World, first: bool) {
+        if let Some(imports) = &self.catalog.imports {
+            for g in imports.keys() {
+                w.restock(good(g), 150);
+            }
+        }
         let now = w.clock.now;
         self.day = now / DAY;
         self.listings.clear();
@@ -799,6 +855,9 @@ impl Town {
                         m.contract = Some(Evidence {
                             at: t,
                             source: Source::Contract,
+                            start: b.open * 60,
+                            end: b.close * 60,
+                            duration: b.minutes,
                             ..e
                         });
                         m.notice = None;
@@ -879,11 +938,12 @@ impl Town {
             cash: p.coins,
             duty: m.contract,
             notice: m.notice,
-            public_job: !self
-                .catalog
-                .businesses
-                .iter()
-                .any(|b| good(&b.product) == p.job),
+            public_job: self.catalog.imports.is_none()
+                && !self
+                    .catalog
+                    .businesses
+                    .iter()
+                    .any(|b| good(&b.product) == p.job),
             retry: m.retry,
             market_retry: m.market_retry,
             labour_retry: self.independent_labour.then_some(m.labour_retry),
@@ -1024,14 +1084,36 @@ impl Town {
     }
 }
 impl World {
-    pub fn start_town(&mut self, board_price: u32) {
+    pub fn start_archived_town(&mut self, board_price: u32) {
+        self.open_town(
+            board_price,
+            Catalog::parse_research(include_str!("../data/town-research.json")).unwrap(),
+        );
+    }
+    pub(crate) fn open_live_town(&mut self, board_price: u32) {
+        self.open_town(
+            board_price,
+            Catalog::parse(include_str!("../data/town.json"))
+                .expect("Every industry needs defined inputs and a source"),
+        );
+        let a = self.town.as_mut().unwrap();
+        a.community = true;
+        a.independent_labour = true;
+        a.policy = Policy::combined();
+    }
+    fn open_town(&mut self, board_price: u32, catalog: Catalog) {
         assert!(self.town.is_none() && self.production.is_none() && self.body.is_some());
         self.inhabit("village");
         self.productive();
         self.boundary = Some(Box::default());
         self.boundary.as_mut().unwrap().buyers[1] =
             Some(Offer::new(None, board_price, DAY, 0, None));
-        let catalog = Catalog::parse(include_str!("../data/town.json")).unwrap();
+        if let Some(imports) = &catalog.imports {
+            for (g, &price) in imports {
+                self.boundary.as_mut().unwrap().suppliers[good(g)] =
+                    Some(Offer::new(None, price, DAY, 0, None));
+            }
+        }
         self.install_town(catalog);
     }
     fn install_town(&mut self, catalog: Catalog) {
@@ -1086,8 +1168,8 @@ impl World {
         town.review(self, true);
         self.town = Some(Box::new(town));
     }
-    pub fn start_integrated_town(&mut self, price: u32) {
-        self.start_town(price);
+    pub fn start_archived_integrated_town(&mut self, price: u32) {
+        self.start_archived_town(price);
         let a = self.town.as_mut().unwrap();
         a.community = true;
         a.independent_labour = true;

@@ -728,7 +728,7 @@ fn slot() -> Result<std::path::PathBuf, String> {
     let home = std::env::var_os("HOME").ok_or("No home directory")?;
     Ok(std::path::PathBuf::from(home)
         .join(".living-village")
-        .join("continuous.json"))
+        .join("industries.json"))
 }
 impl Field {
     fn save(&self) -> Result<(), String> {
@@ -750,7 +750,12 @@ impl Field {
             w.people.len() == 50
                 && w.body.is_some()
                 && w.town.as_ref().is_some_and(|a| {
-                    a.community && a.independent_labour && a.policy == town::Policy::combined()
+                    w.boundary
+                        .as_ref()
+                        .is_some_and(|b| a.matches_live_catalog(b))
+                        && a.community
+                        && a.independent_labour
+                        && a.policy == town::Policy::combined()
                 })
                 && w.society.as_ref().is_some_and(|s| s.start == 0)
                 && w.production.is_some()

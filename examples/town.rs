@@ -37,7 +37,7 @@ fn main() {
                     w.open_bakery();
                     w.start_firms(true, true);
                 } else {
-                    w.start_town(if case == "premium" || case == "shock" {
+                    w.start_archived_town(if case == "premium" || case == "shock" {
                         6
                     } else {
                         1

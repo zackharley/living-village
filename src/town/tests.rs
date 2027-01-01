@@ -8,7 +8,7 @@ fn village() -> World {
 }
 fn town() -> World {
     let mut w = village();
-    w.start_town(6);
+    w.start_archived_town(6);
     w
 }
 #[test]
@@ -148,7 +148,7 @@ fn candle_definition_uses_normal_production_and_closes_when_buyer_leaves() {
     w.inhabit("village");
     w.productive();
     w.boundary = Some(Box::default());
-    let catalog = Catalog::parse(include_str!("../../data/test-chandler.json")).unwrap();
+    let catalog = Catalog::parse_research(include_str!("../../data/test-chandler.json")).unwrap();
     w.stock[10] = 100;
     w.boundary.as_mut().unwrap().buyers[8] = Some(Offer::new(None, 5, DAY, 0, None));
     w.people[1].job = 8;
@@ -205,7 +205,7 @@ fn weighted_cost_leaves_rounding_in_remaining_stock() {
 #[test]
 fn save_mid_conversion_and_replay_with_bounded_history() {
     let mut w = village();
-    w.start_town(1);
+    w.start_archived_town(1);
     w.advance(4 * DAY);
     assert_eq!(
         w.town.as_ref().unwrap().visual(w.clock.now, 1),
@@ -231,7 +231,7 @@ fn save_mid_conversion_and_replay_with_bounded_history() {
 #[test]
 fn a_refusal_does_not_reserve_or_block_market_work() {
     let mut w = village();
-    w.start_integrated_town(6);
+    w.start_archived_integrated_town(6);
     let mut a = w.town.take().unwrap();
     let i = a.properties[1].company.as_ref().unwrap().staff[0];
     let e = a.minds[i].contract.unwrap();
@@ -255,7 +255,7 @@ fn a_refusal_does_not_reserve_or_block_market_work() {
 #[test]
 fn family_can_cover_a_local_quote_and_the_tenant_gets_paid_once() {
     let mut w = village();
-    w.start_integrated_town(1);
+    w.start_archived_integrated_town(1);
     let s = w.society.as_mut().unwrap();
     s.families[1] = House::Head;
     s.families[2] = House::Dependent(1);
@@ -293,7 +293,7 @@ fn family_can_cover_a_local_quote_and_the_tenant_gets_paid_once() {
 #[test]
 fn integrated_replay_shares_food_without_legacy_hiring() {
     let mut w = village();
-    w.start_integrated_town(1);
+    w.start_archived_integrated_town(1);
     w.advance(3 * DAY);
     let mut copy: World = serde_json::from_slice(&serde_json::to_vec(&w).unwrap()).unwrap();
     for world in [&mut w, &mut copy] {
@@ -410,7 +410,7 @@ fn teaching_requires_two_paid_tickets_and_completion() {
 #[test]
 fn combined_save_replays_and_reserves_have_to_be_funded() {
     let mut w = village();
-    w.start_integrated_town(1);
+    w.start_archived_integrated_town(1);
     w.town.as_mut().unwrap().policy = Policy::combined();
     w.advance(DAY * 6 + 45);
     let mut copy: World = serde_json::from_slice(&serde_json::to_vec(&w).unwrap()).unwrap();
@@ -496,4 +496,48 @@ fn no_shift_scheduling_even_when_every_employee_is_absent() {
         a.properties[1].company.as_ref().unwrap().staff.len(),
         capacity
     );
+}
+
+// Zach wants a complete production chain or an explicit outside supplier.
+// Inventory present on day zero must never disguise a missing industry.
+#[test]
+fn industry_sources_must_be_defined_before_opening() {
+    let live = include_str!("../../data/town.json");
+    assert!(Catalog::parse(live).is_some());
+    let mut c: serde_json::Value = serde_json::from_str(live).unwrap();
+    c["imports"].as_object_mut().unwrap().remove("flour");
+    assert!(Catalog::parse(&c.to_string()).is_none());
+    let mut mill = c["businesses"][0].clone();
+    mill["name"] = "Mill".into();
+    mill["product"] = "flour".into();
+    mill["inputs"] = serde_json::json!({"bread":1});
+    c["businesses"].as_array_mut().unwrap().push(mill);
+    assert!(Catalog::parse(&c.to_string()).is_none());
+    c["businesses"][2]["inputs"] = serde_json::json!({"wood":1});
+    assert!(Catalog::parse(&c.to_string()).is_some());
+}
+
+// An assigned trade describes a person's experience. It cannot create
+// goods or pay wages without a business. Imports must consume real money.
+#[test]
+fn no_unregistered_production_and_imports_are_paid() {
+    let mut w = World::playable(48, 1);
+    for job in 0..JOBS.len() {
+        w.people[1].job = job;
+        w.place(1, SITES[job]);
+        assert!(!w.town.as_ref().unwrap().personal(&w, 1).public_job);
+        assert!(!w.work(1));
+    }
+    let flour = good("flour");
+    w.stock[flour] = 0;
+    let cash = w.treasury;
+    assert_eq!(w.restock(flour, 10), 10);
+    assert_eq!(w.treasury, cash - 10);
+    assert_eq!(w.boundary.as_ref().unwrap().imports[flour], 10);
+    let mut live = World::playable(48, 1);
+    live.advance(30 * DAY);
+    let trade = live.boundary.as_ref().unwrap();
+    assert!(trade.imports[flour] > 0 && trade.imports[good("wood")] > 0);
+    assert!(live.output[2..].iter().all(|&n| n == 0));
+    assert!(live.output[0] > 0);
 }

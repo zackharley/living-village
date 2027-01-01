@@ -30,9 +30,9 @@ fn run(seed: u64, case: &str, linked: bool) -> Value {
     w.enable_justice();
     let bid = if case == "town" { 1 } else { 6 };
     if linked {
-        w.start_integrated_town(bid)
+        w.start_archived_integrated_town(bid)
     } else {
-        w.start_town(bid)
+        w.start_archived_town(bid)
     }
     let start = w.clock.now;
     let prior = w.planning.plans.clone();

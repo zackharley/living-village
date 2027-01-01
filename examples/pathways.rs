@@ -4,7 +4,7 @@ use village::{town::Policy, *};
 
 fn trial(base: &World, case: &str, arm: &str) -> Value {
     let mut w = base.clone();
-    w.start_integrated_town(if case == "town" { 1 } else { 6 });
+    w.start_archived_integrated_town(if case == "town" { 1 } else { 6 });
     let options = match arm {
         "combined" => Policy::combined(),
         "unassisted" => Policy {

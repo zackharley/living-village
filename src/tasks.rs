@@ -111,8 +111,7 @@ impl World {
         w.body = Some([-7.55, -1.05]);
         w.begin_survival("ordinary");
         w.enable_justice();
-        w.start_integrated_town(board_price);
-        w.town.as_mut().unwrap().policy = town::Policy::combined();
+        w.open_live_town(board_price);
         w
     }
 
