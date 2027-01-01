@@ -207,3 +207,7 @@ Reproduce the four missed burials from M60. Test local refusals, parallel volunt
 ## M90 · Do workers learn that a workplace has stopped hiring?
 
 [The firm experiment](firms.md) found repeated attempts at workshops offering no viable work. In M91 trace refusals, evidence decay and known alternatives before changing worker decisions. Separate closed employers from solvent firms declining an unprofitable order.
+
+## After M105 · Access to work and food
+
+[Market Street](town.md) identifies carpenter deaths with bread on sale. Compare day labour, support and alternative trades independently. Test start-up cash and tenant churn separately.

@@ -172,6 +172,12 @@ impl Field {
             case,
             "control"
                 | "free"
+                | "town"
+                | "town2"
+                | "town4"
+                | "town8"
+                | "town60"
+                | "town-rich"
                 | "wages"
                 | "skills"
                 | "skills-fuel"
@@ -252,6 +258,16 @@ impl Field {
                         .daily = 5;
                 }
             }
+        } else if case.starts_with("town") {
+            w.start_town(if case == "town-rich" { 6 } else { 1 });
+            let days = match case {
+                "town2" => 2,
+                "town4" => 4,
+                "town8" | "town-rich" => 8,
+                "town60" => 60,
+                _ => 0,
+            };
+            w.advance(days * DAY);
         } else if case == "village" || case == "winter" {
             w.inhabit(case);
         }
@@ -307,6 +323,11 @@ impl Field {
         [x, z]
     }
     fn action(&mut self, verb: &str, id: usize) -> String {
+        if self.w.town.is_some()
+            && !matches!(verb, "bread" | "talk" | "give" | "latch" | "" | "motion")
+        {
+            return "Unavailable in this town".into();
+        }
         if self.w.society.is_none()
             || !matches!(
                 verb,
@@ -419,6 +440,29 @@ impl Field {
             && self.w.within(self.position(id), 2.)
         {
             let p = &self.w.people[id];
+            if let Some(a) = &self.w.town {
+                let m = &a.minds[id];
+                if let Some(e) = m.contract {
+                    return format!(
+                        "I agreed to work at {} for {} coins per batch. {}",
+                        self.w.places[e.site], e.wage, m.outcome
+                    );
+                }
+                if let Some(e) = m
+                    .notice
+                    .filter(|e| e.open && e.confidence(self.w.clock.now) > 0)
+                {
+                    return format!(
+                        "I heard about a job paying {} coins per batch. It may be filled by now.",
+                        e.wage
+                    );
+                }
+                return if m.outcome.is_empty() {
+                    "I haven't heard of an opening lately.".to_owned()
+                } else {
+                    m.outcome.clone()
+                };
+            }
             let mut answer = self.w.conversation(id);
             if let Some(c) = &self.w.production {
                 if p.job == 1 {
@@ -473,6 +517,32 @@ impl Field {
         msg.into()
     }
     fn work_report(&self, i: usize) -> String {
+        if let Some(a) = &self.w.town {
+            let m = &a.minds[i];
+            let t = self.w.clock.now;
+            let basis = m
+                .contract
+                .or(m.notice)
+                .map_or("No current lead".to_owned(), |e| {
+                    format!(
+                        "{:?} · {} minutes ago · confidence {}% · {}",
+                        e.source,
+                        t.saturating_sub(e.at),
+                        e.confidence(t),
+                        if e.open { "opening" } else { "turned away" }
+                    )
+                });
+            let intent = match m.last {
+                Some(town::mind::Plan::Attend(e)) => {
+                    format!("Go to site {} for {} coins per batch", e.site, e.wage)
+                }
+                other => format!("{:?}", other.unwrap_or(town::mind::Plan::Home)),
+            };
+            return format!(
+                "{basis}\nIntent · {intent}\nLast result · {}\n{} batches · {} coins · {} refusals",
+                m.outcome, m.shifts, m.wages, m.refused
+            );
+        }
         let note = self.w.society.as_ref().map_or("", |s| s.notes[i].as_str());
         let Some(book) = self.w.living_book() else {
             return note.to_owned();
@@ -575,6 +645,14 @@ impl Field {
         );
         offer("bench", 0, "Return plane to bench".into());
         offer("put", 0, "Set plane down".into());
+        if w.town.is_some() {
+            actions.retain(|a| matches!(a[0].as_str(), Some("bread" | "talk" | "give" | "latch")));
+            for a in &mut actions {
+                if a[0] == "latch" {
+                    a[2] = json!("Use building door")
+                }
+            }
+        }
         let cast: Vec<_> = w
             .people
             .iter()
@@ -608,6 +686,28 @@ impl Field {
             })
             .collect();
         let mut frame = json!({"cast":cast,"seconds":w.clock.now*60+self.frame%300/5,"place":w.room(0),"closed":w.door_closed,"coins":p.coins,"bread":p.inventory[0],"actions":actions,"message":message,"plane":w.plane.location,"floor":w.floor_anchor(),"seed":w.seed.to_string()});
+        if let Some(a) = &w.town {
+            let look = a.visual(w.clock.now, 1);
+            frame["property"] = json!(look);
+            if p.site == 1 {
+                frame["place"] = json!(format!("Market street · {look}"));
+            }
+            if !motion {
+                let mut text = String::new();
+                for lot in &a.properties {
+                    if let Some(f) = &lot.company {
+                        let q = f.statement(7);
+                        text.push_str(&format!("{} · {} · {} of {} positions\n{} coins · 7d profit {} · cash flow {}\n",a.visual(w.clock.now,lot.site),w.people[f.manager].name,f.staff.len(),a.catalog.sizes[lot.size].positions,f.cash,q.profit(),q.flow()));
+                    } else {
+                        text.push_str("Vacant property\n")
+                    }
+                }
+                if let Some(line) = a.log.back() {
+                    text.push_str(line);
+                }
+                frame["bakery"] = json!(text);
+            }
+        }
         if let Some(s) = w.skills() {
             frame["practice"] = json!(w.practice_remaining().map_or_else(
                 || s.students[0].note.clone(),
@@ -731,6 +831,12 @@ pub fn run(seed: u64, case: &str, checkpoints: bool) {
                         | "orders-fuel"
                         | "firms"
                         | "premium"
+                        | "town"
+                        | "town2"
+                        | "town4"
+                        | "town8"
+                        | "town60"
+                        | "town-rich"
                         | "fuel"
                         | "productive"
                         | "village"

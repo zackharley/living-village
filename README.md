@@ -7,7 +7,9 @@
 
 **[Download Village Observer for Mac](https://github.com/zackharley/living-village/releases/latest/download/Village-Observer-Mac.zip)** · [Releases](https://github.com/zackharley/living-village/releases) · [Changelog](CHANGELOG.md) · [Release guide](RELEASING.md)
 
-M90 uses a fixed 1280 × 720 Pixel interface and starts in Living village with [pixel rendering](docs/images/pixel-workshop.png). Press F4 to cycle styles and F2 for live FPS. [Performance measurements](PERFORMANCE.md). Press Escape and choose **53 · Bread wages** or **7 · Scarce fuel** for the experimental economy. Press E to talk or trade, J for local news, Escape to change scenarios and F5 or F9 to save or restore one game. Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
+M105 uses a fixed 1280 × 720 Pixel interface and starts in Living village with [pixel rendering](docs/images/pixel-workshop.png). Press F4 to cycle styles and F2 for live FPS. [Performance measurements](PERFORMANCE.md). Press Escape and choose **53 · Bread wages** or **7 · Scarce fuel** for the experimental economy. Press E to talk or trade, J for local news, Escape to change scenarios and F5 or F9 to save or restore one game. Use main for current source. Each milestone release includes an Intel and Apple Silicon Mac app and a SHA-256 checksum. Builds are ad hoc signed without Apple notarization. [Mac instructions](docs/observer.md).
+
+**M91–M105 · [Who took over Thomas’s workshop?](https://zackharley.github.io/living-village/#town)** · [Study](docs/town.md) · [Daily results](results/m105/town.csv). Choose **Town · +8d** in the Mac app and press F3.
 
 **M87–M90 · [What did a profitable workshop cost the village?](https://zackharley.github.io/living-village/#firms)** · [Audit and study](docs/firms.md) · [Accounts](results/m90/firms.csv). Compare **7 · Firms** with **7 · High board price** and press F3.
 

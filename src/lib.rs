@@ -1,4 +1,5 @@
 mod enterprise;
+pub mod town;
 pub use enterprise::*;
 mod skills;
 pub use skills::*;
@@ -204,6 +205,8 @@ pub struct Body {
 #[derive(Clone, Serialize, Deserialize)]
 pub struct World {
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub town: Option<Box<town::Town>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub society: Option<Society>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub justice: Option<Justice>,
@@ -261,6 +264,7 @@ impl World {
             intents: Default::default(),
             scarcity: None,
             justice: None,
+            town: None,
             society: None,
             needs_at: Default::default(),
             body: None,
@@ -739,6 +743,10 @@ impl World {
             if self.deliver(i) || self.aftercare(i) {
                 return true;
             }
+            if self.town.is_some() {
+                self.town_turn(i);
+                return true;
+            }
             if self.skill_turn(i) {
                 return true;
             }
@@ -1047,12 +1055,18 @@ impl World {
         p.inventory[g] += 1;
         self.stock[g] -= 1;
         self.firm_sale(g, price);
+        if self.town.as_mut().is_some_and(|a| a.sale(g, price)) {
+            self.treasury -= price;
+        }
         if g == 0 {
             self.seen_loaf(i);
         }
         true
     }
     pub fn work(&mut self, i: Id) -> bool {
+        if self.town.is_some() && self.people[i].job < 2 {
+            return false;
+        }
         if self
             .society
             .as_ref()

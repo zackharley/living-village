@@ -250,3 +250,7 @@ Use an optional, serialized production state and the existing scheduled work tra
 ## M87–M90 · Enterprise accounts
 
 [Business rules and evidence](firms.md). Enterprise.tla models outstanding claims and spending from one finite account. The executable checks both businesses alongside public and personal cash and physical goods. M86 remains a separate control.
+
+## M91–M105 · Markets, evidence and tenancy
+
+[Town contracts](town.md). The optional Town uses dated evidence for intentions and checks authoritative state at execution. Tenancy.tla covers one property and two positions. Keep historical controls separate.

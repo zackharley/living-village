@@ -121,6 +121,9 @@ impl World {
             goods[4] += s.flour_waiting;
             goods[7] += s.wood_waiting;
         }
+        if let Some(a) = &self.town {
+            cash += a.balances(&mut goods)
+        }
         (cash, goods)
     }
 }

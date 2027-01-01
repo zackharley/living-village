@@ -209,7 +209,7 @@ func start_village(seed,setup):
     residue=0
     scene_time=0
     if child.has("stdio"):
-        exchange([0,0,0,false,setup if setup in ["orders","orders-fuel","firms","premium","skills","skills-fuel","wages","fuel","productive","village","aftermath","winter","public","hidden","false","quiet","few","none"] else "restart-witness" if setup=="audit-witness" else "restart",int(seed)])
+        exchange([0,0,0,false,setup if setup in ["town","town2","town4","town8","town60","town-rich","orders","orders-fuel","firms","premium","skills","skills-fuel","wages","fuel","productive","village","aftermath","winter","public","hidden","false","quiet","few","none"] else "restart-witness" if setup=="audit-witness" else "restart",int(seed)])
         draw_field(0)
         return
     var path=OS.get_executable_path().get_base_dir().path_join("../Helpers/village").simplify_path()
@@ -283,6 +283,13 @@ func controls():
     button(new_game,"7   ·   Bakery + scarcity",232,562,200,func():start_village("7","orders-fuel"))
     button(new_game,"7   ·   Firms",16,604,200,func():start_village("7","firms"))
     button(new_game,"7   ·   High board price",232,604,200,func():start_village("7","premium"))
+    # Leave room for two rows of elapsed-day town openings.
+    for entry in new_game.get_children():
+        if entry is Button:entry.position.y=44+round((entry.position.y-53)/42.)*36
+    for k in 6:
+        var scene=["town","town2","town4","town8","town60","town-rich"][k]
+        var title=["Town · Start","Town · +2d","Town · +4d","Town · +8d","Town · +60d","High bid · +8d"][k]
+        button(new_game,title,12+143*(k%3),553+39*(k/3),138,start_village.bind("7",scene))
     new_game.hide()
     diary=panel(layer,22,120,670,510)
     heading=label(diary,"",20,12,600,36,24,GOLD,true)
@@ -292,7 +299,7 @@ func controls():
     history.add_theme_color_override("default_color",IVORY)
     diary.hide()
     inspector=panel(layer,862,18,398,615)
-    label(inspector,"M90    /    Observer",15,10,320,34,22,GOLD,true)
+    label(inspector,"M105   /    Observer",15,10,320,34,22,GOLD,true)
     roster=menu(inspector,[],15,54,364)
     roster.item_selected.connect(func(_i):details())
     info=put(inspector,RichTextLabel.new(),17,104,360,490)
@@ -409,6 +416,8 @@ func accept(reply):
     prompt.visible=world.actions.size()>0
     if prompt.visible:prompt.text="E    ·    "+world.actions[0][2]+("    +" if world.actions.size()>1 else "")
     if world.message!="":show_message(world.message)
+    shop.display(world.get("property","workshop"))
+    tool.visible=not world.has("property")
     shop.set_shut(world.closed)
     details()
 

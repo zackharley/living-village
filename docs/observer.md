@@ -1,4 +1,6 @@
-# Village Observer • M90
+# Village Observer • M105
+
+Press Escape to compare **Town · Start**, **+2d**, **+4d**, **+8d** and **+60d** in Village 7. Each opens a new simulation at the selected elapsed day. **High bid · +8d** changes the price paid for boards. F3 shows property accounts and personal decision evidence. [Study and limits](town.md).
 
 Press Escape and compare **7 · Firms** with **7 · High board price**. Both replace five wood per day. The merchant pays one coin per exported board in the first and six in the second. F3 shows managers, business status, wood bids and accounts. [Read the comparison](firms.md).
 

@@ -1,0 +1,229 @@
+use super::*;
+fn village() -> World {
+    let mut w = World::playable(7, true);
+    w.advance(0);
+    w.begin_survival("ordinary");
+    w.enable_justice();
+    w
+}
+fn town() -> World {
+    let mut w = village();
+    w.start_town(6);
+    w
+}
+#[test]
+fn hidden_closure_cannot_cancel_the_trip() {
+    let mut a = town();
+    let i = a.town.as_ref().unwrap().properties[1]
+        .company
+        .as_ref()
+        .unwrap()
+        .staff[0];
+    a.place(i, 3);
+    a.people[i].hunger = 0;
+    a.people[i].fatigue = 0;
+    let mut b = a.clone();
+    b.stock[0] = 0;
+    let t = b.town.as_mut().unwrap();
+    assert!(t.transfer(1, Owner::Village, Owner::Individual(3)));
+    t.properties[1].company = None;
+    let plan = |w: &World| w.town.as_ref().unwrap().intention(w, i);
+    let Plan::Attend(e) = plan(&a) else {
+        panic!("expected work")
+    };
+    assert_eq!(plan(&a), plan(&b));
+    b.place(i, 1);
+    let mut t = b.town.take().unwrap();
+    assert!(!t.attend(&mut b, i, e));
+    assert_eq!(t.minds[i].notice.unwrap().source, Source::Visit);
+    assert_ne!(t.intention(&b, i), plan(&a));
+}
+#[test]
+fn hidden_stock_and_price_do_not_change_a_shopping_plan() {
+    let mut w = town();
+    w.people[3].coins = 3;
+    w.people[3].inventory[0] = 0;
+    w.people[3].hunger = 110;
+    w.place(3, 3);
+    let a = w.town.as_ref().unwrap().intention(&w, 3);
+    w.stock[0] = 0;
+    assert_eq!(a, Plan::Shop);
+    assert_eq!(w.town.as_ref().unwrap().intention(&w, 3), a);
+    w.place(3, 0);
+    assert!(!w.buy(3, 0));
+    assert_eq!(w.people[3].coins, 3);
+}
+#[test]
+fn payroll_does_not_update_an_old_register() {
+    let mut w = town();
+    let f = w.town.as_mut().unwrap().properties[1]
+        .company
+        .as_mut()
+        .unwrap();
+    let i = f.manager;
+    assert!(f.records(i + 1).is_none());
+    let copy = f.records(i).unwrap();
+    f.cash -= 17;
+    assert_eq!(f.records(i).unwrap(), copy);
+    assert!(!f.destroy_records(i + 1));
+    assert!(f.destroy_records(i));
+    assert!(f.records(i).is_none());
+    assert_eq!(copy.cash, f.opening);
+}
+#[test]
+fn dated_reports_lose_detail_and_bids_expire() {
+    let w = town();
+    let t = w.clock.now;
+    let mut e = w
+        .town
+        .as_ref()
+        .unwrap()
+        .minds
+        .iter()
+        .find_map(|x| x.contract)
+        .unwrap();
+    e.source = Source::Report(1);
+    assert_eq!(
+        [t, t + 2 * DAY, t + 6 * DAY].map(|now| e.confidence(now)),
+        [60, 30, 0]
+    );
+    let q = Quote {
+        at: t,
+        price: 3,
+        input: 1,
+        demand: 20,
+        on_sale: 0,
+    };
+    let book = Records {
+        cash: 200,
+        ..Default::default()
+    };
+    let terms = Terms {
+        capacity: 4,
+        wage: 1,
+        units: 2,
+        runs: 5,
+        overhead: 2,
+    };
+    assert_eq!(
+        [t, t + 2 * DAY, t + 6 * DAY].map(|now| budget(now, book, q, terms).batches),
+        [10, 5, 0]
+    );
+}
+#[test]
+fn conversion_checks_location_funds_and_generation() {
+    let mut w = town();
+    let mut a = w.town.take().unwrap();
+    let p = &mut a.properties[1];
+    p.company = None;
+    let prop = Proposal {
+        site: 1,
+        kind: 0,
+        generation: p.generation,
+        at: w.clock.now,
+        cost: 12,
+        rent: 1,
+        capital: 15,
+        daily: 10,
+    };
+    a.listings.push(prop);
+    w.people[3].coins = 40;
+    w.place(3, 3);
+    assert!(!a.sign(&mut w, 3, prop));
+    w.place(3, 0);
+    w.people[3].coins = 26;
+    assert!(!a.sign(&mut w, 3, prop));
+    w.people[3].coins = 40;
+    assert!(a.sign(&mut w, 3, prop));
+    assert_eq!(w.people[3].coins, 13);
+    assert_eq!(a.visual(w.clock.now + 2 * DAY - 1, 1), "converting");
+    assert_eq!(a.visual(w.clock.now + 2 * DAY, 1), "bakery");
+    a.properties[1].company = None;
+    w.people[3].coins = 40;
+    assert!(!a.sign(&mut w, 3, prop));
+}
+#[test]
+fn candle_definition_uses_normal_production_and_closes_when_buyer_leaves() {
+    let mut w = village();
+    w.inhabit("village");
+    w.productive();
+    w.boundary = Some(Box::default());
+    let catalog = Catalog::parse(include_str!("../../data/test-chandler.json")).unwrap();
+    w.stock[10] = 100;
+    w.boundary.as_mut().unwrap().buyers[8] = Some(Offer::new(None, 5, DAY, 0, None));
+    w.people[1].job = 8;
+    w.install_town(catalog);
+    let before = w.output[8];
+    w.advance(2 * DAY);
+    let f = w.town.as_ref().unwrap().properties[0]
+        .company
+        .as_ref()
+        .unwrap();
+    assert!(
+        w.output[8] > before && f.total.wages > 0 && f.total.sales > 0 && f.total.materials > 0
+    );
+    assert!(f.max_attendance <= 2);
+    w.boundary.as_mut().unwrap().buyers[8] = Some(Offer::new(Some(0), 0, DAY, 0, None));
+    w.advance(4 * DAY);
+    assert!(w.town.as_ref().unwrap().properties[0].company.is_none());
+}
+#[test]
+fn one_payment_per_ticket_and_interruption_cancels() {
+    let mut w = town();
+    let mut a = w.town.take().unwrap();
+    let i = a.properties[1].company.as_ref().unwrap().staff[0];
+    let e = a.minds[i].contract.unwrap();
+    w.place(i, 1);
+    assert!(a.attend(&mut w, i, e));
+    assert!(!a.attend(&mut w, i, e));
+    w.clock.now += e.duration;
+    w.people[i].activity = "sleep".into();
+    a.finish(&mut w, i);
+    assert_eq!(a.minds[i].wages, 0);
+    assert!(a.attend(&mut w, i, e));
+    w.clock.now += e.duration;
+    a.finish(&mut w, i);
+    a.finish(&mut w, i);
+    assert_eq!(a.minds[i].wages, e.wage);
+}
+#[test]
+fn weighted_cost_leaves_rounding_in_remaining_stock() {
+    let mut l = Lot { count: 3, value: 7 };
+    assert_eq!(l.take(1), 2);
+    assert_eq!(l.take(2), 5);
+    let a = Account {
+        sales: 12,
+        purchases: 7,
+        materials: 2,
+        wages: 3,
+        overhead: 1,
+        rent: 1,
+        ..Default::default()
+    };
+    assert_eq!((a.profit(), a.flow()), (5, 0));
+}
+#[test]
+fn save_mid_conversion_and_replay_with_bounded_history() {
+    let mut w = village();
+    w.start_town(1);
+    w.advance(4 * DAY);
+    assert_eq!(
+        w.town.as_ref().unwrap().visual(w.clock.now, 1),
+        "converting"
+    );
+    let mut copy: World = serde_json::from_slice(&serde_json::to_vec(&w).unwrap()).unwrap();
+    for x in [&mut w, &mut copy] {
+        x.advance(35 * DAY);
+        x.check();
+    }
+    assert_eq!(w.accounts(), copy.accounts());
+    assert_eq!(
+        serde_json::to_vec(&w.town).unwrap(),
+        serde_json::to_vec(&copy.town).unwrap()
+    );
+    let a = w.town.unwrap();
+    let f = a.properties[0].company.as_ref().unwrap();
+    assert_eq!(f.history.len(), 30);
+    assert!(f.dropped > 0);
+    assert!(a.max_staff <= 4);
+}

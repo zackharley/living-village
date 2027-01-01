@@ -67,3 +67,5 @@ M79 follows temporary work and learning. Reproduce recovery and learn as describ
 For M86, regenerate orders.csv and agreements.csv under results/m86 with cargo run --release --locked --example orders and the agreements example respectively. The build compares both files and checks the original M79 controls.
 
 For M90 regenerate audit.csv with the firm_audit example and firms.csv with the firms example under results/m90. Keep both controls and stage labels. Use one product row per world when aggregating.
+
+M105 uses the town example with and without --deaths. Preserve the ordinary M90 cross-checks. Reproduce both files under results/m105.

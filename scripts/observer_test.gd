@@ -116,6 +116,12 @@ func exercise():
         s.start_village("53" if scene=="wages" else "7",scene)
         assert(s.world.cast[8][10].contains("primary shifts"))
         assert(s.world.has("practice")==scene.begins_with("skills"))
+    var views={"town":"workshop","town2":"vacant","town4":"converting","town8":"bakery","town60":"bakery","town-rich":"workshop"}
+    for scenario in views:
+        s.start_village("7",scenario)
+        assert(s.world.property==views[scenario] and not s.tool.visible)
+        assert(s.shop.interiors[s.world.property].visible)
+        assert(s.world.cast[2][10].contains("Intent"))
     for scene in ["firms","premium"]:
         s.start_village("7",scene)
         assert(s.world.bakery.contains("Workshop") and s.world.bakery.contains("wood bid"))

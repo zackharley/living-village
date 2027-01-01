@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M105 — Market Street changes hands (M91–M105)
+
+- Follow the same property through vacancy, conversion and a new tenancy in Village 7. Choose Town openings with Escape. F3 shows accounts and work decisions.
+- Businesses use data-defined recipes, property capacity, signed positions, daily plans and financial history. Workers can act on old information.
+- [Compare 40 replays](https://zackharley.github.io/living-village/#town). The town is experimental. Displaced carpenters can lose access to food despite stocked markets.
+
 ## M90 — A workshop that can refuse a loss (M87–M90)
 
 - Compare 7 · Firms and 7 · High board price. F3 shows the two businesses’ accounts and wood bids.

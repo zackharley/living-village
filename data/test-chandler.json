@@ -1,0 +1,11 @@
+{
+  "openings": [[0,1,0]],
+  "sizes": [
+    {"positions":2,"storage":50,"overhead":2,"factor":1},
+    {"positions":4,"storage":150,"overhead":5,"factor":2},
+    {"positions":8,"storage":400,"overhead":12,"factor":4}
+  ],
+  "businesses": [
+    {"name":"Chandler","visual":"workshop","minimum":0,"product":"candles","inputs":{"wool":1},"yield_units":3,"minutes":90,"open":7,"close":17,"wage":2,"overhead_percent":100,"conversion":4,"days":1,"export":true}
+  ]
+}

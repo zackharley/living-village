@@ -1,6 +1,12 @@
-# Village Observatory · M90
+# Village Observatory · M105
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## What happened to Thomas’s workshop?
+
+[Follow the tenants](https://zackharley.github.io/living-village/#town) · [Study and limitations](../docs/town.md)
+
+Edith rented the empty building and opened a bakery. Why did the business change hands five more times? Compare the daily staff lists, cash balances and earnings in ten villages.
 
 ## Why did the carpenters stop making boards?
 
@@ -186,7 +192,7 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M90](../docs/observer.md)
+- [Village Observer • M105](../docs/observer.md)
 - [M80–M86 · Who gets the last load of firewood?](../docs/orders.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
@@ -197,11 +203,14 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Why did Thomas try to steal from William?](../docs/shortage.md)
 - [M72–M79 · Who bakes when the bakers leave?](../docs/skills.md)
 - [Can the village carry on without Thomas?](../docs/society.md)
+- [M91–M105 · Who took over Thomas’s workshop?](../docs/town.md)
 - [The Living Village • The Carpenter’s Apprentice](../docs/visual.md)
 - [Workshop experiment • M14 and M15](../docs/workshop.md)
 
 ## Data by milestone
 
+- [m105 · deaths.csv](../results/m105/deaths.csv)
+- [m105 · town.csv](../results/m105/town.csv)
 - [m12 · bench.txt](../results/m12/bench.txt)
 - [m12 · models.txt](../results/m12/models.txt)
 - [m12 · outcomes.jsonl](../results/m12/outcomes.jsonl)

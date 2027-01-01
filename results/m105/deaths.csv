@@ -1,0 +1,24 @@
+seed,case,day,person,trade,hunger,cash,carried,market,price,completed,refused,last_week_hungry,empty,unaffordable
+53,town,7,Alan 41,carpenter,150,0,0,174,1,0,0,160,0,160
+53,town,9,Agnes 33,carpenter,150,0,0,154,1,0,0,158,0,157
+53,town,10,Rose 26,carpenter,150,1,0,193,1,0,1,175,0,173
+53,town,11,John 46,carpenter,150,0,0,180,1,0,0,162,0,160
+53,town,15,Matilda 8,carpenter,150,0,0,207,1,0,0,172,0,171
+53,town,15,Peter 23,carpenter,150,0,0,207,1,0,0,154,0,152
+53,town,16,William,carpenter,150,0,0,225,1,0,0,99,0,96
+53,town,18,Thomas,carpenter,150,0,0,299,1,0,0,127,0,125
+53,premium,9,Agnes 33,carpenter,150,0,0,145,1,0,0,158,0,157
+53,premium,14,Alan 41,carpenter,150,0,0,188,1,0,0,162,0,160
+53,premium,15,Agnes 13,carpenter,150,0,0,142,1,0,0,137,0,135
+53,premium,56,Agnes 30,carpenter,150,0,0,150,1,0,0,117,0,113
+53,shock,9,Agnes 33,carpenter,150,0,0,145,1,0,0,158,0,157
+53,shock,14,Alan 41,carpenter,150,0,0,189,1,0,0,162,0,160
+53,shock,15,Agnes 13,carpenter,150,0,0,142,1,0,0,137,0,135
+53,shock,38,John 46,carpenter,150,0,0,220,1,0,0,123,0,120
+53,shock,51,Agnes 30,carpenter,150,0,0,251,1,0,0,139,0,138
+53,shock,56,Agnes 5,carpenter,150,1,0,245,1,43,1,175,0,173
+44,town,29,Agnes 32,carpenter,150,0,0,255,1,0,0,156,0,154
+0,town,22,Rose 24,carpenter,150,0,0,149,1,0,2,130,0,127
+0,town,40,Thomas,carpenter,150,0,0,155,1,0,0,116,0,112
+3,town,41,Thomas,carpenter,150,0,0,259,1,0,1,123,0,120
+3,town,53,William,carpenter,150,0,0,289,1,11,1,113,0,111

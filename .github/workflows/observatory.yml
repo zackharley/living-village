@@ -70,6 +70,7 @@ jobs:
             results/m79/*.csv
             results/m86/*.csv
             results/m90/*.csv
+            results/m105/*.csv
       - name: Check published files
         run: |
           git diff --exit-code --stat

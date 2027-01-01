@@ -211,6 +211,12 @@ report = f"""# Village Observatory · {version.upper()}
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
 
+## What happened to Thomas’s workshop?
+
+[Follow the tenants](https://zackharley.github.io/living-village/#town) · [Study and limitations](../docs/town.md)
+
+Edith rented the empty building and opened a bakery. Why did the business change hands five more times? Compare the daily staff lists, cash balances and earnings in ten villages.
+
 ## Why did the carpenters stop making boards?
 
 [Compare the two businesses](https://zackharley.github.io/living-village/#firms) · [Read the audit and experiments](../docs/firms.md)
@@ -430,7 +436,19 @@ for r in firms["firms"]:
         if r["day"] == "60":
             turns = [x for x in firms["audit"] if x["seed"] == r["seed"] and x["stage"] == "85"]
             assert sum(int(x["delays"]) for x in turns) == int(old["outbid"])
-payload = dict(firms=firms,orders=orders,skills=skills_data,collapse=collapse,bread=bread,decisions=decisions,production=production,trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
+town = {}
+for name, args in (("town",[]),("deaths",["--","--deaths"])):
+    raw = run("cargo","run","--release","--locked","--example","town",*args)
+    assert raw == Path(f"results/m105/{name}.csv").read_bytes(), f"Review {name}"
+    town[name] = list(csv.DictReader(raw.decode().splitlines()))
+assert len(town["town"]) == 2400
+for r in town["town"]:
+    if r["day"] == "60":
+        assert 49-int(r["alive"]) == sum(d["seed"]==r["seed"] and d["case"]==r["case"] for d in town["deaths"])
+    if r["case"]=="legacy" and r["day"] in ("30","60"):
+        old = next(x for x in firms["firms"] if x["seed"]==r["seed"] and x["case"]=="ordinary" and x["day"]==r["day"])
+        assert all(old[k]==r[k] for k in ("alive","meals","loaves","boards"))
+payload = dict(town=town,firms=firms,orders=orders,skills=skills_data,collapse=collapse,bread=bread,decisions=decisions,production=production,trade=trade_rows,wallets=wallets,earnings=[r for r in accounts if r["trade"]=="carpenter"],delegation=trials,encounters=encounters,community=trial_rows,society=list(csv.DictReader(totals)),homes=list(csv.DictReader(homes)),justice=list(csv.DictReader(justice.decode().splitlines())),shortage=list(csv.DictReader(shortage.decode().splitlines())),famine=list(csv.DictReader(shock.decode().splitlines())),crisis=[v for _,v in paired],follow=list(map(json.loads,follow.splitlines())),editions=editions, latest=json.loads(routines), shopping=json.loads(purchases),
                routines=json.loads(Path("results/m27/routines.json").read_text()), purchases=json.loads(Path("results/m27/purchases.json").read_text()), field=json.loads(field), timing=json.loads(timing), visit=json.loads(visit), audit=json.loads(audit), cases=cases, study=study, art=art, data=data, summary=summary, story=story, version=version.upper(), rows=rows,
                book=base64.b64encode(book).decode(), docs={str(p):p.read_text() for p in docs},
                files={str(p):base64.b64encode(derived[p] if p in derived else p.read_bytes()).decode() for p in files})

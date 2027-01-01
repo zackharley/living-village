@@ -1,0 +1,939 @@
+//! Optional M105 settlement. Properties persist across tenant changes.
+use super::*;
+use std::collections::{BTreeMap, VecDeque};
+pub mod mind;
+use mind::*;
+use mind::{Plan, Source, Terms};
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Size {
+    pub positions: usize,
+    pub storage: i64,
+    pub overhead: i64,
+    pub factor: i64,
+}
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Trade {
+    pub name: String,
+    pub visual: String,
+    pub minimum: usize,
+    pub product: String,
+    pub inputs: BTreeMap<String, i64>,
+    pub yield_units: i64,
+    pub minutes: u64,
+    pub open: u64,
+    pub close: u64,
+    pub wage: i64,
+    pub overhead_percent: i64,
+    pub conversion: i64,
+    pub days: u64,
+    pub export: bool,
+}
+fn good(s: &str) -> usize {
+    GOODS.iter().position(|x| *x == s).unwrap()
+}
+impl Trade {
+    fn terms(&self, size: &Size) -> Terms {
+        Terms {
+            capacity: size.positions,
+            wage: self.wage,
+            units: self.yield_units,
+            runs: ((self.close - self.open) * 60 / self.minutes) as i64,
+            overhead: (size.overhead * self.overhead_percent + 99) / 100,
+        }
+    }
+    fn valid(&self) -> bool {
+        self.open < self.close
+            && self.close <= 24
+            && self.minutes > 0
+            && self.minutes <= (self.close - self.open) * 60
+            && self.yield_units > 0
+            && (1..=10000).contains(&self.wage)
+            && (0..=1000000).contains(&self.conversion)
+            && (1..=3650).contains(&self.days)
+            && (0..=10000).contains(&self.overhead_percent)
+            && GOODS.contains(&self.product.as_str())
+            && self
+                .inputs
+                .iter()
+                .all(|(s, n)| (1..=1000000).contains(n) && GOODS.contains(&s.as_str()))
+    }
+}
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Catalog {
+    pub openings: Vec<(usize, Id, usize)>,
+    pub sizes: Vec<Size>,
+    pub businesses: Vec<Trade>,
+}
+impl Catalog {
+    pub fn parse(s: &str) -> Option<Self> {
+        let c: Self = serde_json::from_str(s).ok()?;
+        let mut sites = std::collections::BTreeSet::new();
+        (c.sizes.len() == 3
+            && !c.openings.is_empty()
+            && c.openings.iter().all(|&(k, site, size)| {
+                site > 0
+                    && site < 15
+                    && sites.insert(site)
+                    && size < 3
+                    && c.businesses.get(k).is_some_and(|b| b.minimum <= size)
+            })
+            && c.sizes.iter().all(|s| {
+                (1..=1000).contains(&s.positions)
+                    && (1..=1_000_000).contains(&s.storage)
+                    && (0..=10000).contains(&s.overhead)
+                    && (1..=100).contains(&s.factor)
+            })
+            && c.businesses
+                .iter()
+                .all(|b| b.valid() && b.minimum < 3 && b.yield_units <= c.sizes[b.minimum].storage))
+        .then_some(c)
+    }
+}
+#[derive(Clone, Copy, Default, Serialize, Deserialize)]
+pub struct Account {
+    pub sales: i64,
+    pub purchases: i64,
+    pub materials: i64,
+    pub wages: i64,
+    pub overhead: i64,
+    pub rent: i64,
+    pub sold: i64,
+    pub made: i64,
+    pub shifts: i64,
+}
+impl Account {
+    pub fn profit(&self) -> i64 {
+        self.sales - self.materials - self.wages - self.overhead - self.rent
+    }
+    pub fn flow(&self) -> i64 {
+        self.profit() + self.materials - self.purchases
+    }
+    fn add(&mut self, a: Self) {
+        self.sales += a.sales;
+        self.purchases += a.purchases;
+        self.materials += a.materials;
+        self.wages += a.wages;
+        self.overhead += a.overhead;
+        self.rent += a.rent;
+        self.sold += a.sold;
+        self.made += a.made;
+        self.shifts += a.shifts;
+    }
+}
+#[derive(Clone, Copy, Default, Serialize, Deserialize)]
+struct Lot {
+    count: i64,
+    value: i64,
+}
+impl Lot {
+    fn take(&mut self, n: i64) -> i64 {
+        assert!(n > 0 && n <= self.count);
+        let cost = self.value * n / self.count;
+        self.count -= n;
+        self.value -= cost;
+        cost
+    }
+}
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Company {
+    pub kind: usize,
+    pub manager: Id,
+    pub owner: Owner,
+    pub cash: i64,
+    pub opening: i64,
+    pub rent: i64,
+    pub staff: Vec<Id>,
+    pub positions: usize,
+    pub target: i64,
+    pub left: i64,
+    pub today: Account,
+    pub total: Account,
+    pub history: VecDeque<Account>,
+    pub dropped: u64,
+    pub ready: u64,
+    pub idle: u64,
+    pub offered: i64,
+    pub margin: i64,
+    lots: [Lot; 12],
+    book: Option<Records>,
+    jobs: BTreeMap<Id, u64>,
+    pub attendance: Vec<Id>,
+    pub max_attendance: usize,
+}
+impl Company {
+    fn new(kind: usize, owner: Owner, manager: Id, cash: i64, rent: i64, ready: u64) -> Self {
+        Self {
+            kind,
+            owner,
+            manager,
+            cash,
+            opening: cash,
+            rent,
+            staff: vec![],
+            positions: 0,
+            target: 0,
+            left: 0,
+            today: Account::default(),
+            total: Account::default(),
+            history: VecDeque::new(),
+            dropped: 0,
+            ready,
+            idle: 0,
+            offered: 0,
+            margin: 0,
+            lots: [Lot::default(); 12],
+            book: None,
+            jobs: BTreeMap::new(),
+            attendance: vec![],
+            max_attendance: 0,
+        }
+    }
+    pub fn inventory_cost(&self) -> i64 {
+        self.lots.iter().map(|l| l.value).sum()
+    }
+    /// Completed accounting days only. Current work is available in today.
+    pub fn statement(&self, days: usize) -> Account {
+        let mut a = Account::default();
+        for d in self.history.iter().rev().take(days) {
+            a.add(*d)
+        }
+        a
+    }
+    pub fn records(&self, actor: Id) -> Option<Records> {
+        if actor == self.manager
+            || matches!(self.owner,Owner::Family(i)|Owner::Individual(i) if i==actor)
+        {
+            self.book
+        } else {
+            None
+        }
+    }
+    pub fn destroy_records(&mut self, actor: Id) -> bool {
+        if self.records(actor).is_none() {
+            return false;
+        }
+        self.book = None;
+        true
+    }
+    fn inspect(&mut self, t: u64) {
+        self.book = Some(Records {
+            at: t,
+            cash: self.cash,
+            materials: self.lots.map(|l| l.count),
+            sold: self.history.back().map_or(0, |a| a.sold),
+            unsold: self.offered,
+            profit: self.statement(7).profit(),
+        });
+    }
+    fn close_day(&mut self) {
+        self.total.add(self.today);
+        self.history.push_back(std::mem::take(&mut self.today));
+        if self.history.len() > 30 {
+            self.history.pop_front();
+            self.dropped += 1;
+        }
+        self.attendance.clear();
+    }
+    fn check(&self, size: &Size) {
+        let mut a = self.total;
+        a.add(self.today);
+        assert_eq!(self.cash, self.opening + a.flow());
+        assert_eq!(self.inventory_cost(), a.purchases - a.materials);
+        assert!(
+            self.cash >= 0
+                && self.staff.len() <= size.positions
+                && self.max_attendance <= size.positions
+        );
+        assert!(self.lots.iter().map(|l| l.count).sum::<i64>() <= size.storage);
+    }
+}
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Property {
+    pub site: Id,
+    pub size: usize,
+    pub owner: Owner,
+    pub generation: u64,
+    pub fitted: usize,
+    pub company: Option<Company>,
+    pub rent: i64,
+}
+#[derive(Clone, Default, Serialize, Deserialize)]
+pub struct Mind {
+    pub contract: Option<Evidence>,
+    pub notice: Option<Evidence>,
+    pub retry: u64,
+    pub heard: u64,
+    pub market_retry: u64,
+    pub last: Option<Plan>,
+    pub outcome: String,
+    pub visits: u64,
+    pub refused: u64,
+    pub shifts: u64,
+    pub wages: i64,
+}
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Town {
+    pub catalog: Catalog,
+    pub properties: Vec<Property>,
+    pub minds: Vec<Mind>,
+    pub notices: Vec<Evidence>,
+    pub listings: Vec<Proposal>,
+    pub log: VecDeque<String>,
+    pub omitted: u64,
+    pub external: i64,
+    pub conversions: i64,
+    pub ended: u64,
+    pub hired: u64,
+    pub max_staff: usize,
+    pub accounts: Account,
+    day: u64,
+}
+fn deposit(w: &mut World, o: Owner, n: i64) {
+    match o {
+        Owner::Village => w.treasury += n,
+        Owner::Individual(i) | Owner::Family(i) => w.people[i].coins += n,
+    }
+}
+fn price(w: &World, g: Id) -> i64 {
+    1 + i64::from(w.stock[g] < 50) + i64::from(w.stock[g] < 10)
+}
+fn quote(w: &World, b: &Trade) -> Quote {
+    let g = good(&b.product);
+    let n = w.people.len() as i64;
+    let input = b.inputs.iter().map(|(s, k)| price(w, good(s)) * k).sum();
+    let (unit, demand) = if b.export {
+        w.boundary.as_ref().unwrap().buyers[g].map_or((1, 100), |mut o| {
+            (i64::from(o.price), o.accept(w.clock.now, 100))
+        })
+    } else {
+        (w.price(g), (n * 5 - w.stock[g]).max(0))
+    };
+    Quote {
+        at: w.clock.now,
+        price: unit,
+        input,
+        demand,
+        on_sale: w.stock[g],
+    }
+}
+impl Town {
+    fn log(&mut self, t: u64, s: String) {
+        if self.log.len() == 64 {
+            self.log.pop_front();
+            self.omitted += 1
+        }
+        self.log.push_back(format!("Day {} · {s}", t / DAY));
+    }
+    pub fn visual(&self, t: u64, site: Id) -> &str {
+        self.properties
+            .iter()
+            .find(|p| p.site == site)
+            .and_then(|p| p.company.as_ref())
+            .map_or("vacant", |f| {
+                if t < f.ready {
+                    "converting"
+                } else {
+                    &self.catalog.businesses[f.kind].visual
+                }
+            })
+    }
+    pub fn transfer(&mut self, site: Id, from: Owner, to: Owner) -> bool {
+        if matches!(to,Owner::Individual(i)|Owner::Family(i) if i>=self.minds.len()) {
+            return false;
+        }
+        let Some(p) = self
+            .properties
+            .iter_mut()
+            .find(|p| p.site == site && p.owner == from)
+        else {
+            return false;
+        };
+        p.owner = to;
+        true
+    }
+    pub(crate) fn balances(&self, goods: &mut [i64; 12]) -> i64 {
+        self.properties
+            .iter()
+            .filter_map(|p| p.company.as_ref())
+            .map(|f| {
+                for (g, l) in f.lots.iter().enumerate() {
+                    goods[g] += l.count
+                }
+                f.cash
+            })
+            .sum()
+    }
+    pub(crate) fn sale(&mut self, g: Id, n: i64) -> bool {
+        if let Some(f) = self
+            .properties
+            .iter_mut()
+            .filter_map(|p| p.company.as_mut())
+            .filter(|f| good(&self.catalog.businesses[f.kind].product) == g && f.offered > 0)
+            .max_by_key(|f| f.offered)
+        {
+            f.offered -= 1;
+            f.cash += n;
+            f.today.sales += n;
+            f.today.sold += 1;
+            true
+        } else {
+            false
+        }
+    }
+}
+impl Town {
+    fn post(&mut self, t: u64) {
+        self.notices.clear();
+        for p in &self.properties {
+            let Some(f) = &p.company else { continue };
+            if f.ready > t || f.staff.len() >= f.positions {
+                continue;
+            }
+            let b = &self.catalog.businesses[f.kind];
+            self.notices.push(Evidence {
+                at: t,
+                site: p.site,
+                generation: p.generation,
+                source: Source::Notice,
+                open: true,
+                wage: b.wage,
+                start: b.open * 60,
+                end: b.close * 60,
+                duration: b.minutes,
+            });
+        }
+    }
+    fn review(&mut self, w: &mut World, first: bool) {
+        let now = w.clock.now;
+        self.day = now / DAY;
+        self.listings.clear();
+        let mut orders = Vec::new();
+        for index in 0..self.properties.len() {
+            let p = &mut self.properties[index];
+            let size = &self.catalog.sizes[p.size];
+            if let Some(mut f) = p.company.take() {
+                if f.ready > now {
+                    p.company = Some(f);
+                    continue;
+                }
+                let b = &self.catalog.businesses[f.kind];
+                let tr = b.terms(size);
+                if !first {
+                    self.accounts.add(f.today);
+                    f.close_day();
+                    f.staff.retain(|&i| w.people[i].health > 0);
+                    f.jobs.retain(|&i, end| {
+                        *end >= now && f.staff.contains(&i) && w.people[i].activity == "work"
+                    });
+                    if w.people[f.manager].health <= 0 {
+                        if let Some(next) = f.staff.first().copied() {
+                            f.manager = next;
+                        } else {
+                            f.idle = 3;
+                        }
+                    }
+                }
+                let q = quote(w, b);
+                // Daily inspection refreshes the firm's register. The planning function
+                // gets only the authorized copy and the market's published terms.
+                f.inspect(now);
+                let book = f.records(f.manager).unwrap();
+                let plan = budget(now, book, q, tr);
+                f.margin = plan.margin;
+                f.idle = if w.people[f.manager].health <= 0
+                    || plan.margin <= 0
+                    || f.cash < tr.overhead + f.rent + tr.wage
+                {
+                    f.idle + 1
+                } else {
+                    0
+                };
+                if f.jobs.is_empty() && (f.idle >= 3 || f.cash < tr.overhead + f.rent) {
+                    let site = p.site;
+                    let name = b.name.clone();
+                    deposit(w, f.owner, f.cash);
+                    for (g, l) in f.lots.iter().enumerate() {
+                        w.stock[g] += l.count
+                    }
+                    p.generation += 1;
+                    self.ended += 1;
+                    self.log(now,format!("{name} closed at site {site}. Cash returned to owner: {}. Last projected batch margin: {}.",f.cash,f.margin));
+                } else {
+                    if f.cash >= tr.overhead + f.rent {
+                        f.cash -= tr.overhead + f.rent;
+                        f.today.overhead += tr.overhead;
+                        f.today.rent += f.rent;
+                        self.external += tr.overhead;
+                        deposit(w, p.owner, f.rent);
+                    }
+                    f.target = plan.batches;
+                    f.left = plan.batches;
+                    if first || f.positions < plan.positions || self.day % 7 == 0 {
+                        f.positions = plan.positions;
+                        while f.staff.len() > f.positions && f.jobs.is_empty() {
+                            f.staff.pop();
+                        }
+                    }
+                    if first {
+                        for i in 1..w.people.len() {
+                            if f.staff.len() >= f.positions {
+                                break;
+                            }
+                            if w.people[i].job != good(&b.product)
+                                || w.people[i].health == 0
+                                || self.minds[i].contract.is_some()
+                            {
+                                continue;
+                            }
+                            f.staff.push(i);
+                            self.minds[i].contract = Some(Evidence {
+                                at: now,
+                                site: p.site,
+                                generation: p.generation,
+                                source: Source::Contract,
+                                open: true,
+                                wage: b.wage,
+                                start: b.open * 60,
+                                end: b.close * 60,
+                                duration: b.minutes,
+                            });
+                        }
+                    }
+                    // Submit dated orders. Higher affordable margins have priority.
+                    for (s, &n) in &b.inputs {
+                        let g = good(s);
+                        let count = (plan.batches * n - book.materials[g]).max(0);
+                        let ask = price(w, g);
+                        if count > 0 {
+                            orders.push((
+                                g,
+                                std::cmp::Reverse(ask + plan.margin / n),
+                                index,
+                                count,
+                                ask,
+                            ));
+                        }
+                    }
+                    self.max_staff = self.max_staff.max(f.staff.len());
+                    f.check(size);
+                    p.company = Some(f);
+                    continue;
+                }
+            }
+            let p = &self.properties[index];
+            let size = &self.catalog.sizes[p.size];
+            for (kind, b) in self.catalog.businesses.iter().enumerate() {
+                if p.size < b.minimum {
+                    continue;
+                }
+                let tr = b.terms(size);
+                let q = quote(w, b);
+                let capital = tr.overhead + p.rent + 2 * (q.input + tr.wage);
+                let daily = (q.demand / tr.units).min(tr.runs)
+                    * (q.price * tr.units - q.input - tr.wage)
+                    - tr.overhead
+                    - p.rent;
+                self.listings.push(Proposal {
+                    at: now,
+                    site: p.site,
+                    generation: p.generation,
+                    kind,
+                    cost: if p.fitted == kind {
+                        0
+                    } else {
+                        b.conversion * size.factor
+                    },
+                    rent: p.rent,
+                    capital,
+                    daily,
+                });
+            }
+        }
+        orders.sort_unstable();
+        for (g, _, index, desired, ask) in orders {
+            let p = &mut self.properties[index];
+            let f = p.company.as_mut().unwrap();
+            let b = &self.catalog.businesses[f.kind];
+            let room =
+                self.catalog.sizes[p.size].storage - f.lots.iter().map(|l| l.count).sum::<i64>();
+            let count = desired
+                .min(room)
+                .min(w.stock[g])
+                .min((f.cash - f.target * b.wage).max(0) / ask);
+            w.stock[g] -= count;
+            w.treasury += count * ask;
+            f.lots[g].count += count;
+            f.lots[g].value += count * ask;
+            f.cash -= count * ask;
+            f.today.purchases += count * ask;
+        }
+        self.post(now);
+    }
+    fn sign(&mut self, w: &mut World, i: Id, offer: Proposal) -> bool {
+        if !self.listings.contains(&offer)
+            || w.clock.now < offer.at
+            || w.clock.now - offer.at > DAY
+            || w.people[i].health <= 0
+            || w.people[i].site != 0
+            || w.people[i].destination.is_some()
+        {
+            return false;
+        }
+        let Some(p) = self.properties.iter_mut().find(|p| {
+            p.site == offer.site && p.generation == offer.generation && p.company.is_none()
+        }) else {
+            return false;
+        };
+        let b = &self.catalog.businesses[offer.kind];
+        let cost = if p.fitted == offer.kind {
+            0
+        } else {
+            b.conversion * self.catalog.sizes[p.size].factor
+        };
+        if cost != offer.cost
+            || p.rent != offer.rent
+            || p.size < b.minimum
+            || w.people[i].coins < cost + offer.capital
+        {
+            return false;
+        }
+        w.people[i].coins -= cost + offer.capital;
+        self.external += cost;
+        self.conversions += cost;
+        p.generation += 1;
+        let days = if p.fitted == offer.kind { 0 } else { b.days };
+        p.fitted = offer.kind;
+        let ready = w.clock.now + days * DAY;
+        p.company = Some(Company::new(
+            offer.kind,
+            Owner::Individual(i),
+            i,
+            offer.capital,
+            p.rent,
+            ready,
+        ));
+        let msg = format!(
+            "{} leased site {} for a {}. Conversion cost {} coins and takes {} days.",
+            w.people[i].name, offer.site, b.name, cost, days
+        );
+        self.log(w.clock.now, msg);
+        true
+    }
+    fn finish(&mut self, w: &mut World, i: Id) {
+        for p in &mut self.properties {
+            let Some(f) = &mut p.company else { continue };
+            let Some(until) = f.jobs.remove(&i) else {
+                continue;
+            };
+            if w.work_block(i).is_some()
+                || w.needs_cleaning(p.site)
+                || w.clock.now != until
+                || w.people[i].activity != "work"
+                || w.people[i].site != p.site
+                || w.people[i].health <= 0
+            {
+                continue;
+            }
+            let b = &self.catalog.businesses[f.kind];
+            let g = good(&b.product);
+            for (s, &n) in &b.inputs {
+                let k = good(s);
+                f.today.materials += f.lots[k].take(n);
+                w.boundary.as_mut().unwrap().ingredients[k] += n;
+            }
+            f.cash -= b.wage;
+            f.today.wages += b.wage;
+            w.people[i].coins += b.wage;
+            let skill = &mut w.production.as_mut().unwrap().workers[i].practice[g];
+            let qty = (b.yield_units - i64::from(*skill < 12)).max(1);
+            *skill = skill.saturating_add(1);
+            w.output[g] += qty as u64;
+            let (sold, paid) = if b.export {
+                w.boundary.as_mut().unwrap().sell(g, w.clock.now, qty)
+            } else {
+                (0, 0)
+            };
+            w.export_income += paid;
+            f.cash += paid;
+            f.today.sales += paid;
+            f.today.made += qty;
+            f.today.sold += sold;
+            f.today.shifts += 1;
+            w.stock[g] += qty - sold;
+            f.offered += qty - sold;
+            let m = &mut self.minds[i];
+            m.shifts += 1;
+            m.wages += b.wage;
+            m.outcome = format!("Made {qty} {} for {} coins", b.product, b.wage);
+        }
+    }
+    fn attend(&mut self, w: &mut World, i: Id, e: Evidence) -> bool {
+        let t = w.clock.now;
+        if w.people[i].site != e.site
+            || w.people[i].destination.is_some()
+            || w.work_block(i).is_some()
+            || w.needs_cleaning(e.site)
+        {
+            return false;
+        }
+        let m = &mut self.minds[i];
+        m.visits += 1;
+        if let Some(p) = self
+            .properties
+            .iter_mut()
+            .find(|p| p.site == e.site && p.generation == e.generation)
+        {
+            if let Some(f) = &mut p.company {
+                let b = &self.catalog.businesses[f.kind];
+                if t >= f.ready
+                    && t % DAY >= b.open * 60
+                    && t % DAY + b.minutes <= b.close * 60
+                    && e.wage == b.wage
+                    && !f.jobs.contains_key(&i)
+                {
+                    if !f.staff.contains(&i) && m.contract.is_none() && f.staff.len() < f.positions
+                    {
+                        f.staff.push(i);
+                        self.hired += 1;
+                        if f.staff.len() == f.positions {
+                            self.notices.retain(|x| x.site != p.site);
+                        }
+                        m.contract = Some(Evidence {
+                            at: t,
+                            source: Source::Contract,
+                            ..e
+                        });
+                        m.notice = None;
+                        self.max_staff = self.max_staff.max(f.staff.len());
+                    }
+                    if f.staff.contains(&i) {
+                        let reserved = f.jobs.len() as i64;
+                        if f.left > 0
+                            && f.cash >= (reserved + 1) * b.wage
+                            && b.inputs
+                                .iter()
+                                .all(|(s, n)| f.lots[good(s)].count >= (reserved + 1) * n)
+                        {
+                            f.jobs.insert(i, t + b.minutes);
+                            f.left -= 1;
+                            if !f.attendance.contains(&i) {
+                                f.attendance.push(i)
+                            }
+                            f.max_attendance = f.max_attendance.max(f.attendance.len());
+                            m.outcome = format!("Assigned {} work at site {}", b.name, p.site);
+                            w.schedule_task(i, "work", b.minutes);
+                            return true;
+                        }
+                        m.outcome = "No funded batch with materials. Check again tomorrow.".into();
+                        m.retry = (t / DAY + 1) * DAY;
+                        return false;
+                    }
+                }
+            }
+        }
+        m.contract = None;
+        m.notice = Some(Evidence {
+            at: t,
+            source: Source::Visit,
+            open: false,
+            ..e
+        });
+        m.retry = t + DAY;
+        m.refused += 1;
+        m.outcome = "Visited the property. The position is no longer available.".into();
+        false
+    }
+}
+impl Town {
+    fn intention(&self, w: &World, i: Id) -> Plan {
+        let p = &w.people[i];
+        let m = &self.minds[i];
+        decide(Personal {
+            now: w.clock.now,
+            hungry: p.hunger,
+            fatigue: p.fatigue,
+            food: p.inventory[0],
+            cash: p.coins,
+            duty: m.contract,
+            notice: m.notice,
+            public_job: !self
+                .catalog
+                .businesses
+                .iter()
+                .any(|b| good(&b.product) == p.job),
+            retry: m.retry,
+            market_retry: m.market_retry,
+        })
+    }
+    fn turn(&mut self, w: &mut World, i: Id) {
+        let t = w.clock.now;
+        if self.day != t / DAY {
+            self.review(w, false)
+        }
+        self.finish(w, i);
+        let p = &w.people[i];
+        let at = p.site;
+        if at != 0
+            && self.minds[i].contract.is_none()
+            && self.minds[i].notice.is_none_or(|e| e.confidence(t) == 0)
+        {
+            // Only a direct reader can pass a posting on. Preserve the original date.
+            if let Some((j, e)) = w.present[at]
+                .iter()
+                .copied()
+                .filter(|&j| j != i && w.local(i, j) && w.people[j].activity != "sleep")
+                .find_map(|j| {
+                    self.minds[j]
+                        .notice
+                        .filter(|e| e.source == Source::Notice && e.confidence(t) == 100)
+                        .map(|e| (j, e))
+                })
+            {
+                self.minds[i].notice = Some(Evidence {
+                    source: Source::Report(j),
+                    ..e
+                });
+                self.minds[i].heard += 1;
+            }
+        }
+        if at == 0 {
+            let m = &mut self.minds[i];
+            if m.contract.is_none() && t >= m.retry {
+                m.notice = self.notices.iter().copied().max_by_key(|e| e.wage);
+            }
+            if !self
+                .properties
+                .iter()
+                .any(|p| p.company.as_ref().is_some_and(|f| f.manager == i))
+            {
+                if let Some(offer) = invest(t, p.coins, p.traits[0], &self.listings) {
+                    self.sign(w, i, offer);
+                }
+            }
+        }
+        let p = &w.people[i];
+        let job = p.job;
+        let plan = self.intention(w, i);
+        let m = &mut self.minds[i];
+        m.last = Some(plan);
+        let dest = match plan {
+            Plan::Attend(e) => e.site,
+            Plan::Shop | Plan::Read => 0,
+            Plan::Rest | Plan::Home => p.home,
+            Plan::Supply => SITES[job],
+            Plan::Eat => at,
+        };
+        if at != dest {
+            let d = w.travel(i, dest);
+            w.clock.add(t + d.max(1), i);
+            return;
+        }
+        match plan {
+            Plan::Attend(e) => {
+                if !self.attend(w, i, e) {
+                    w.schedule_task(i, "waiting for work", 60)
+                }
+            }
+            Plan::Shop => {
+                let price = w.price(0);
+                if w.buy(i, 0) {
+                    if self.sale(0, price) {
+                        w.treasury -= price
+                    }
+                    w.schedule_task(i, "market", 5)
+                } else {
+                    m.outcome = format!("Could not buy bread at {price} coins");
+                    m.market_retry = t + 180;
+                    w.schedule_task(i, "no food", 25)
+                }
+            }
+            Plan::Eat => {
+                w.people[i].inventory[0] -= 1;
+                w.people[i].hunger = 0;
+                w.boundary.as_mut().unwrap().meals += 1;
+                w.schedule_task(i, "eat", 15)
+            }
+            Plan::Rest => w.schedule_task(i, "sleep", 90),
+            Plan::Read => {
+                m.retry = t + 180;
+                if w.people[i].coins < 3 && w.job_open() {
+                    let mut plan = w.planning.plans.remove(&i).unwrap_or_default();
+                    w.pay_labour(i, &mut plan);
+                    w.planning.plans.insert(i, plan);
+                    w.schedule_task(i, "market labour", 60)
+                } else {
+                    w.schedule_task(i, "looking for work", 30)
+                }
+            }
+            Plan::Supply => {
+                let done = w.work(i);
+                w.schedule_task(i, if done { "work" } else { "waiting for work" }, 90)
+            }
+            Plan::Home => w.schedule_task(i, "visit", 75),
+        }
+    }
+}
+impl World {
+    pub fn start_town(&mut self, board_price: u32) {
+        assert!(self.town.is_none() && self.production.is_none() && self.body.is_some());
+        self.inhabit("village");
+        self.productive();
+        self.boundary = Some(Box::default());
+        self.boundary.as_mut().unwrap().buyers[1] =
+            Some(Offer::new(None, board_price, DAY, 0, None));
+        let catalog = Catalog::parse(include_str!("../data/town.json")).unwrap();
+        self.install_town(catalog);
+    }
+    fn install_town(&mut self, catalog: Catalog) {
+        let mut town = Town {
+            catalog,
+            properties: vec![],
+            minds: vec![Mind::default(); self.people.len()],
+            notices: vec![],
+            listings: vec![],
+            log: VecDeque::new(),
+            omitted: 0,
+            external: 0,
+            conversions: 0,
+            ended: 0,
+            hired: 0,
+            max_staff: 0,
+            accounts: Account::default(),
+            day: self.clock.now / DAY,
+        };
+        for &(kind, site, size) in &town.catalog.openings {
+            assert!(size >= town.catalog.businesses[kind].minimum && size < 3);
+            let capital = self.treasury.min(300);
+            self.treasury -= capital;
+            let manager = (1..self.people.len())
+                .find(|&i| self.people[i].job == good(&town.catalog.businesses[kind].product))
+                .unwrap_or(1);
+            town.properties.push(Property {
+                site,
+                size,
+                owner: Owner::Village,
+                generation: 1,
+                fitted: kind,
+                company: Some(Company::new(
+                    kind,
+                    Owner::Village,
+                    manager,
+                    capital,
+                    0,
+                    self.clock.now,
+                )),
+                rent: 1,
+            });
+        }
+        town.review(self, true);
+        self.town = Some(Box::new(town));
+    }
+    pub(crate) fn town_turn(&mut self, i: Id) {
+        let mut town = self.town.take().unwrap();
+        town.turn(self, i);
+        self.town = Some(town)
+    }
+}
+
+#[cfg(test)]
+mod tests;
