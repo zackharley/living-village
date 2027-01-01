@@ -1,0 +1,20 @@
+minute,id,worker,trade,teacher,result,loaves
+3219,44,Matilda 44,miller,Matilda 8,Guided practice · 5 flour · 1 coin · Skill 3,498
+3247,41,Hugh 41,miller,Agnes 37,Guided practice · 0 flour · 0 coins · Skill 3,496
+3255,29,Peter 29,farmer,John 38,Guided practice · 5 grain · 1 coin · Skill 3,500
+3364,44,Matilda 44,miller,Alan 9,Guided practice · 2 flour · 1 coin · Skill 6,496
+4177,29,Peter 29,farmer,Agnes 39,Guided practice · 2 grain · 1 coin · Skill 6,490
+4185,44,Matilda 44,miller,Rose 15,Guided practice · 5 flour · 1 coin · Skill 9,490
+4223,41,Hugh 41,miller,,Solo practice · 5 flour · 1 coin · Skill 4,490
+4230,20,John 20,farmer,,Solo practice · 0 grain · 0 coins · Skill 1,490
+4347,29,Peter 29,farmer,John 46,Guided practice · 5 grain · 1 coin · Skill 9,490
+4347,44,Matilda 44,miller,Rose 15,Guided practice · 5 flour · 1 coin · Skill 12,490
+4371,41,Hugh 41,miller,Edith 27,Guided practice · 5 flour · 1 coin · Skill 7,490
+4379,20,John 20,farmer,Alan 10,Guided practice · 5 grain · 1 coin · Skill 4,490
+4508,29,Peter 29,farmer,John 46,Guided practice · 5 grain · 1 coin · Skill 12,496
+4519,41,Hugh 41,miller,Rose 18,Guided practice · 5 flour · 1 coin · Skill 10,499
+4558,20,John 20,farmer,John 38,Guided practice · 5 grain · 1 coin · Skill 7,495
+4734,41,Hugh 41,miller,Alan 9,Guided practice · 5 flour · 1 coin · Skill 13,500
+4786,20,John 20,farmer,,Solo practice · 5 grain · 1 coin · Skill 8,500
+5620,20,John 20,farmer,Agnes 39,Guided practice · 5 grain · 1 coin · Skill 11,492
+5791,20,John 20,farmer,Agnes 39,Guided practice · 5 grain · 1 coin · Skill 14,492
