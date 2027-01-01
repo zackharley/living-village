@@ -444,3 +444,56 @@ fn combined_save_replays_and_reserves_have_to_be_funded() {
         proposal.capital
     );
 }
+
+// Zach deliberately excluded shift scheduling. Work takes time, but an idle
+// workstation is not a vacancy. Rotating staff by hour or weekday requires
+// an explicit change to that decision and to this test.
+#[test]
+fn no_shift_scheduling_even_when_every_employee_is_absent() {
+    let mut w = World::playable(53, 6);
+    let mut a = w.town.take().unwrap();
+    let p = &a.properties[1];
+    let f = p.company.as_ref().unwrap();
+    let staff = f.staff.clone();
+    let capacity = a.catalog.sizes[p.size].positions;
+    assert_eq!(staff.len(), capacity);
+    assert!(f.jobs.is_empty());
+    let b = &a.catalog.businesses[f.kind];
+    let hours = (b.open * 60, b.close * 60, b.minutes);
+    for &i in &staff {
+        w.place(i, 0);
+        let c = a.minds[i].contract.unwrap();
+        assert_eq!((c.start, c.end, c.duration), hours);
+    }
+    let visitor = (1..w.people.len())
+        .find(|&i| w.people[i].job == 1 && a.minds[i].contract.is_none())
+        .unwrap();
+    w.place(visitor, 1);
+    let stale = Evidence {
+        source: Source::Notice,
+        ..a.minds[staff[0]].contract.unwrap()
+    };
+    for day in 0..7 {
+        for minute in [hours.0, hours.1 - hours.2] {
+            w.clock.now = day * DAY + minute;
+            a.post(w.clock.now);
+            assert!(!a.notices.iter().any(|n| n.site == 1));
+            assert!(!a.attend(&mut w, visitor, stale));
+            assert!(a.minds[visitor].contract.is_none());
+            assert_eq!(a.properties[1].company.as_ref().unwrap().staff, staff);
+        }
+    }
+    // A genuine departure frees one position, with the same hours as peers.
+    a.properties[1].company.as_mut().unwrap().staff.pop();
+    a.minds[*staff.last().unwrap()].contract = None;
+    a.post(w.clock.now);
+    let notice = *a.notices.iter().find(|n| n.site == 1).unwrap();
+    w.clock.now += DAY;
+    assert!(a.attend(&mut w, visitor, notice));
+    let c = a.minds[visitor].contract.unwrap();
+    assert_eq!((c.start, c.end, c.duration), hours);
+    assert_eq!(
+        a.properties[1].company.as_ref().unwrap().staff.len(),
+        capacity
+    );
+}

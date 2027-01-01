@@ -3,3 +3,5 @@ Read VISION.md, docs/design.md and docs/backlog.md before editing. Preserve the 
 For simulation changes, experiments and milestones follow observatory/guide.md. Regenerate and commit the Observatory and Village Chronicle with each edition. Preserve earlier milestone data.
 
 For milestones follow RELEASING.md. Keep main current and distribute the universal Mac app through tagged GitHub Releases with CHANGELOG.md notes. Do not create download branches.
+
+Protect deliberate design decisions with named behavioural regression tests. Include a short comment explaining who made the decision when known, why it matters, what must remain possible and which tempting change is excluded. Test the prohibited outcome and a valid alternative through real transitions. If a change conflicts with an explicit decision, surface the conflict and get an explicit design change before weakening its test. Update the rationale and test together. Keep experimental tuning values separate from these decisions.

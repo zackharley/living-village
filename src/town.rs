@@ -783,6 +783,9 @@ impl Town {
                     && e.wage == b.wage
                     && !f.jobs.contains_key(&i)
                 {
+                    // Zach's decision: a position belongs to a worker even between
+                    // batches or on an absent day. Shift scheduling requires an
+                    // explicit design change before sharing any position.
                     if !f.staff.contains(&i) && m.contract.is_none() && f.staff.len() < f.positions
                     {
                         if good(&b.product) != w.people[i].job {
