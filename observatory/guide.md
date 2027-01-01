@@ -63,3 +63,5 @@ Observer release tests use the same Godot 4.4.1 build as the Mac package. Run sc
 M71 compares 90 economic replays and tracks training in 20 of those conditions. See docs/collapse.md for the two commands. Verify all three snapshots and the day 50 comparison in village 2.
 
 M79 follows temporary work and learning. Reproduce recovery and learn as described in docs/skills.md. Compare the original and experimental rules in the same supply condition.
+
+For M86, regenerate orders.csv and agreements.csv under results/m86 with cargo run --release --locked --example orders and the agreements example respectively. The build compares both files and checks the original M79 controls.

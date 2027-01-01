@@ -175,6 +175,8 @@ impl Field {
                 | "wages"
                 | "skills"
                 | "skills-fuel"
+                | "orders"
+                | "orders-fuel"
                 | "fuel"
                 | "productive"
                 | "village"
@@ -204,17 +206,20 @@ impl Field {
         w.enable_justice();
         if matches!(
             case,
-            "productive" | "wages" | "skills" | "skills-fuel" | "fuel"
+            "productive" | "wages" | "skills" | "skills-fuel" | "orders" | "orders-fuel" | "fuel"
         ) {
             w.inhabit("village");
             w.productive();
             if case != "productive" {
                 w.boundary = Some(Box::default());
                 w.livelihoods();
-                if matches!(case, "skills" | "skills-fuel") {
+                if matches!(case, "skills" | "skills-fuel" | "orders" | "orders-fuel") {
                     w.enable_skills(Mode::Combined);
                 }
-                if matches!(case, "fuel" | "skills-fuel") {
+                if matches!(case, "orders" | "orders-fuel") {
+                    w.open_bakery();
+                }
+                if matches!(case, "fuel" | "skills-fuel" | "orders-fuel") {
                     w.production
                         .as_mut()
                         .unwrap()
@@ -309,6 +314,9 @@ impl Field {
         msg
     }
     fn act(&mut self, verb: &str, id: usize) -> String {
+        if verb == "board" && self.w.bakery().is_some() && self.w.people[0].site == 0 {
+            return self.w.board();
+        }
         if verb == "practice" {
             return if self.w.local_craft() == Some(id) && self.w.start_player_shift(id) {
                 format!(
@@ -316,7 +324,11 @@ impl Field {
                     self.w.skills().unwrap().students[0].note
                 )
             } else {
-                "No practice available here.".into()
+                if self.w.bakery().is_some() {
+                    "No agreement. Check your location, available inputs and pay.".into()
+                } else {
+                    "No practice available here.".into()
+                }
             };
         }
         if verb == "sponsor" {
@@ -466,6 +478,9 @@ impl Field {
             actions.push(json!(["hall", 0, "Ask the reeve about orders"]));
         }
         if w.society.is_some() && p.site == 0 {
+            if w.bakery().is_some() {
+                actions.push(json!(["board", 0, "Read local work notices"]));
+            }
             actions.push(json!(["haul", 0, "Deliver bakery supplies for pay"]));
             if p.inventory[0] > 0 {
                 actions.push(json!(["donate", 0, "Donate a loaf to the store"]));
@@ -577,6 +592,21 @@ impl Field {
             ));
         }
         if !motion {
+            if let Some(b) = w.bakery() {
+                frame["bakery"] = json!(format!(
+                    "Bakery accounts · {} coins left\nOpening {} + sales {} − supplies {} − pay {}\n{} shifts agreed · {} beginner shifts · {} counteroffers raised pay\n{} teaching coins across all trades · {} coins shared within families",
+                    b.till,
+                    b.capital,
+                    b.sales,
+                    b.inputs,
+                    b.payroll,
+                    b.signed,
+                    b.beginner,
+                    b.raises,
+                    b.fees,
+                    b.support
+                ));
+            }
             frame["news"] = json!(w.local_news());
             frame["journal"] = json!(self.journal.entries);
             frame["omitted"] = json!(self.journal.omitted);
@@ -666,6 +696,8 @@ pub fn run(seed: u64, case: &str, checkpoints: bool) {
                     "wages"
                         | "skills"
                         | "skills-fuel"
+                        | "orders"
+                        | "orders-fuel"
                         | "fuel"
                         | "productive"
                         | "village"

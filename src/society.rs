@@ -138,6 +138,7 @@ impl World {
             self.home_store(i);
         }
 
+        self.family_help(i);
         self.agreements(i);
 
         if self.people[i].site == 0 {
@@ -450,13 +451,24 @@ impl World {
             return;
         }
         s.last_cart = self.clock.now;
-        for (g, store) in [(4, &mut s.flour_waiting), (7, &mut s.wood_waiting)] {
-            let units = self.stock[g].min(10).min((32 - *store).max(0));
+        s.shipments += 1;
+        for g in [4, 7] {
+            let s = self.society.as_ref().unwrap();
+            let store = if g == 4 {
+                s.flour_waiting
+            } else {
+                s.wood_waiting
+            };
+            let units = self.purchase_input(g, self.stock[g].min(10).min((32 - store).max(0)));
             self.stock[g] -= units;
-            *store += units;
+            let s = self.society.as_mut().unwrap();
+            if g == 4 {
+                s.flour_waiting += units;
+            } else {
+                s.wood_waiting += units;
+            }
             s.delivered += units;
         }
-        s.shipments += 1;
     }
     pub(crate) fn inputs(&mut self, job: Id) -> bool {
         let Some(s) = &mut self.society else {
@@ -510,6 +522,10 @@ impl World {
         }) else {
             return false;
         };
+        if self.purchase_input(g, 1) == 0 {
+            return false;
+        }
+        let s = self.society.as_mut().unwrap();
         self.stock[g] -= 1;
         if g == 4 {
             s.flour_waiting += 1
@@ -730,6 +746,7 @@ impl World {
             s.reserve += 1;
             s.bought += 1;
             s.care.relief_due = t + 120;
+            self.bakery_sale(price);
             self.record(i, None, "market bought relief loaf", &[]);
         }
         let s = self.society.as_mut().unwrap();
@@ -769,6 +786,7 @@ impl World {
             s.reserve += 1;
             s.bought += 1;
             s.next_office = t + 60;
+            self.bakery_sale(price);
             self.record(i, None, "stocked relief", &[]);
         } else {
             let s = self.society.as_mut().unwrap();

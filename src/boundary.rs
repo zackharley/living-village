@@ -96,6 +96,7 @@ impl World {
     pub fn accounts(&self) -> (i64, [i64; 12]) {
         let mut goods = self.stock;
         let mut cash = self.treasury
+            + self.bakery().map_or(0, |b| b.till)
             + self
                 .living_book()
                 .map_or(0, |b| b.diaries.iter().map(|d| d.due).sum());

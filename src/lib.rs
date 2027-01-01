@@ -1044,6 +1044,7 @@ impl World {
         p.inventory[g] += 1;
         self.stock[g] -= 1;
         if g == 0 {
+            self.bakery_sale(price);
             self.seen_loaf(i);
         }
         true
@@ -1110,6 +1111,9 @@ impl World {
         } else {
             2
         };
+        if job == 0 && !self.room_for_baker(wage) {
+            return self.alternative(i);
+        }
         if !self.inputs(job) {
             if self.living_book().is_some_and(|b| b.careers) {
                 if job == 0 {
@@ -1166,6 +1170,10 @@ impl World {
         }
         self.export_income += paid;
         self.treasury += paid;
+        if job == 0 {
+            self.bakery_pay(wage);
+            self.bakery_sale(paid);
+        }
         let p = &mut self.people[i];
         let repayment = p.debt.min(1).min(wage - i64::from(employer.is_some()));
         p.debt -= repayment;

@@ -1,4 +1,6 @@
-# Village Observer • M79
+# Village Observer • M86
+
+Choose **7 · Bakery** or **7 · Bakery + scarcity** to play with a separate bakery till. Press E at market to read work notices. A vacancy can disappear on your way there. At a work point use E to try a shift. F3 shows bakery receipts, ingredient purchases and pay alongside village-wide temporary contracts, teaching and family transfers. [Experiment and limits](orders.md).
 
 Choose **7 · Practice** or **7 · Practice + scarcity** under Escape. Near the bakery, field, mill or woodland work point press E to try a shift. Stay there until the countdown finishes. Walking cancels without consuming inputs. Solo work can take 75 village minutes (6 minutes 15 seconds at 12×). F3 shows the most recent work note. [How workers learn](skills.md).
 

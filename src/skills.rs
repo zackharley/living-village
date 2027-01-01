@@ -1,5 +1,7 @@
 //! Experimental bread-chain work. An occupation is not a licence to attempt a task.
+mod orders;
 use super::*;
+pub use orders::*;
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Mode {
     Return,
@@ -53,6 +55,8 @@ impl Craft {
 }
 #[derive(Clone, Copy, Serialize, Deserialize)]
 struct Shift {
+    #[serde(default)]
+    terms: Terms,
     g: Id,
     end: u64,
     teacher: Option<(Id, u64)>,
@@ -69,6 +73,8 @@ pub struct Student {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Skills {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub bakery: Option<Bakery>,
     pub mode: Mode,
     pub students: Vec<Student>,
     pub attempts: [u64; 12],
@@ -99,6 +105,7 @@ impl World {
             }
         }
         c.skills = Some(Box::new(Skills {
+            bakery: None,
             mode,
             students,
             attempts: [0; 12],
@@ -202,10 +209,13 @@ impl World {
             return false;
         }
         let n = self.people.len() as i64;
+        let risk = s.bakery.as_ref().is_some_and(|b| b.households) && self.exposed(i);
+        let mut passed = false;
         let pick = CHAIN
             .into_iter()
             .filter(|&g| {
-                g != p.job
+                (!s.bakery.as_ref().is_some_and(|b| b.notices) || self.posted(g))
+                    && g != p.job
                     && self.eligible(i, g)
                     && t >= s.posted_until[g]
                     && t >= s.students[i].craft[g].retry_after
@@ -216,19 +226,29 @@ impl World {
                 if shortage <= 0 {
                     return None;
                 }
+                if risk && self.level(i, g) < 12 && p.hunger < 110 {
+                    passed = true;
+                    return None;
+                }
                 let score = shortage * 100 / threshold
                     + self.level(i, g).min(40) as i64
                     + if g == 0 { p.hunger as i64 / 4 } else { 0 };
                 Some((score, g))
             })
             .max();
+        if passed && pick.is_none() {
+            self.bakery_mut().cautious += 1;
+        }
         let Some((_, g)) = pick else {
             return false;
         };
         // Optional experiment with a single public claim per trade. It expires even if the
         // volunteer is interrupted. It neither reserves inputs nor creates pay.
-        let until = t + s.claim_minutes;
+        let until = t + self.skills().unwrap().claim_minutes;
         self.school().posted_until[g] = until;
+        if self.bakery().is_some() {
+            self.bakery_mut().dispatches += 1;
+        }
         self.school().students[i].trip = Some(g);
         let delay = self.travel(i, SITES[g]);
         self.clock.add(t + delay, i);
@@ -242,6 +262,24 @@ impl World {
             return false;
         }
         let teacher = self.mentor(i, g);
+        let mut terms = Terms::default();
+        if self.bakery().is_some() {
+            let Some(deal) = self.offer_terms(i, g, teacher.is_some()) else {
+                self.bakery_mut().refused += 1;
+                let retry = self.clock.now + 120;
+                let a = &mut self.school().students[i];
+                a.retry = retry;
+                a.note = format!("No agreement for {} work", JOBS[g]);
+                return false;
+            };
+            terms = deal;
+            let level = self.level(i, g);
+            let b = self.bakery_mut();
+            b.signed += 1;
+            b.beginner += u64::from(level < 12);
+            b.raises +=
+                u64::from(terms.wage > 1 + i64::from(level >= 12) + i64::from(level >= 100));
+        }
         let minutes = if teacher.is_some() {
             25
         } else if self.level(i, g) >= 12 {
@@ -251,8 +289,17 @@ impl World {
         };
         let end = self.clock.now + minutes;
         let a = &mut self.school().students[i];
-        a.shift = Some(Shift { g, end, teacher });
+        a.shift = Some(Shift {
+            g,
+            end,
+            teacher,
+            terms,
+        });
         a.note = format!("Trying {} work for {minutes} minutes", JOBS[g]);
+        if terms.wage > 0 {
+            a.note
+                .push_str(&format!(" · {} coins for full output", terms.wage));
+        }
         if i != 0 {
             self.schedule_task(i, "practising", minutes);
         }
@@ -329,7 +376,9 @@ impl World {
         let chance =
             (55 - difficulty(g) + level.min(16) * 5 + experience + if taught { 35 } else { 0 })
                 .min(98);
-        let rate = if g == 0 {
+        let rate = if x.terms.wage > 0 {
+            Some(x.terms.wage)
+        } else if g == 0 {
             self.bread_bid(i)
         } else {
             Some(if level < 12 {
@@ -353,7 +402,16 @@ impl World {
             .as_ref()
             .is_none_or(|r| c.ready(r, &self.stock, self.people[i].site));
         self.school().students[i].retry = t + 120;
-        if !ready || rate.is_none_or(|v| v > self.treasury) || !self.inputs(g) {
+        if !ready
+            || rate.is_none_or(|v| {
+                if g == 0 && self.bakery().is_some() {
+                    !self.room_for_baker(v + x.terms.fee)
+                } else {
+                    v + x.terms.fee > self.treasury
+                }
+            })
+            || !self.inputs(g)
+        {
             let s = self.school();
             s.blocked += 1;
             let f = &mut s.students[i].craft[g];
@@ -435,6 +493,16 @@ impl World {
             s.graduated += 1;
         }
         let note = a.note.clone();
+        if let Some((j, _)) = x.teacher.filter(|_| x.terms.fee > 0) {
+            self.treasury -= x.terms.fee;
+            self.people[j].coins += x.terms.fee;
+            self.bakery_mut().fees += x.terms.fee;
+            self.record(j, Some(i), "earned a teaching fee", &[]);
+        }
+        if g == 0 {
+            self.bakery_pay(wage + x.terms.fee);
+            self.bakery_sale(paid);
+        }
         self.record(i, x.teacher.filter(|_| taught).map(|v| v.0), &note, &[]);
     }
 }

@@ -2,6 +2,12 @@
 
 Each release includes a universal Mac build of Village Observer. GitHub also supplies the source at the tagged commit. [Browse releases](https://github.com/zackharley/living-village/releases).
 
+## M86 — The village bakery (M80–M86)
+
+- Choose 7 · Bakery or 7 · Bakery + scarcity. Read work notices with E at market and inspect accounts with F3.
+- Bakers reserve ingredients and pay. Workers negotiate temporary wages, earn teaching fees and help hungry relatives. Carpenters can lose access to scarce wood.
+- [Compare 320 replays and follow Hugh at the mill](https://zackharley.github.io/living-village/#orders). Earlier openings keep their original rules.
+
 ## M79 — Learning a second trade (M72–M79)
 
 - Press Escape and choose 7 · Practice or 7 · Practice + scarcity. Try a shift near a bread-chain work point with E. Walking cancels practice.

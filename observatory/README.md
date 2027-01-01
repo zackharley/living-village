@@ -1,6 +1,12 @@
-# Village Observatory · M79
+# Village Observatory · M86
 
 [Download the interactive Observatory](../Observatory.html) using **Download raw file**. Open the saved HTML in a browser. It includes the seed 7 Chronicle, the 30-day action logs for seeds 6 and 7 and the 100-seed comparisons. Everything runs offline.
+
+## Who gets the last load of firewood?
+
+[Explore the bakery](https://zackharley.github.io/living-village/#orders) · [Read the study](../docs/orders.md)
+
+Follow a week of paid lessons and compare the same ten villages as the bakery starts paying for inputs and hiring help.
 
 ## Can a smith learn to bake?
 
@@ -173,7 +179,8 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [Archived M23 controls](../docs/legacy-observer.md)
 - [M12 • The first minute in the workshop](../docs/m12.md)
 - [M18 • Two workers and one market](../docs/market.md)
-- [Village Observer • M79](../docs/observer.md)
+- [Village Observer • M86](../docs/observer.md)
+- [M80–M86 · Who gets the last load of firewood?](../docs/orders.md)
 - [M16 • One carpenter’s plane](../docs/plane.md)
 - [M17 • How much work can the village recover?](../docs/planning.md)
 - [Who ate the last loaf?](../docs/player-actions.md)
@@ -354,3 +361,5 @@ Each count covers distinct bystanders whose activity, destination or location di
 - [m71 · scene.csv](../results/m71/scene.csv)
 - [m79 · learn.csv](../results/m79/learn.csv)
 - [m79 · recovery.csv](../results/m79/recovery.csv)
+- [m86 · agreements.csv](../results/m86/agreements.csv)
+- [m86 · orders.csv](../results/m86/orders.csv)
