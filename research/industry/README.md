@@ -1,4 +1,6 @@
 # Why the industry change is held for review
+[Who earns money from local services? 110 trials](SERVICES.md)
+
 [Household budgets and the 88 new replays](HOUSEHOLDS.md)
 
 [Follow Edith and William through the income experiments](CIRCULATION.md) · [Review 341 replays](check.py)

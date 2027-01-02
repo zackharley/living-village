@@ -749,6 +749,7 @@ impl Field {
         let live = |w: &World| {
             !w.ledger.inactive()
                 && w.finances.is_some()
+                && w.services.is_some()
                 && w.people.len() == 50
                 && w.body.is_some()
                 && w.town.as_ref().is_some_and(|a| {

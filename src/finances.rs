@@ -47,6 +47,9 @@ impl World {
             .map_or(0, |h| self.finances.as_ref().unwrap().cash[h])
     }
     pub(crate) fn contribute(&mut self, i: Id, earned: i64) {
+        if let Some(s) = &mut self.services {
+            s.earn(i, self.clock.now, earned);
+        }
         let Some(h) = self.member_home(i) else { return };
         let size = (1..self.people.len())
             .filter(|&j| self.member_home(j) == Some(h))

@@ -1,39 +1,12 @@
 //! Stream receipts as they happen. Reconcile every cash balance against its
 //! opening value plus recorded transfers. The game only retains a short tail.
-use Entity::*;
-use std::collections::HashMap;
+#[path = "support/balances.rs"]
+mod accounts;
+use accounts::balances;
 use village::{
-    economy::{Asset, Entity},
+    economy::{Asset, Entity::*},
     *,
 };
-
-fn balances(w: &World) -> HashMap<Entity, i64> {
-    let mut result: HashMap<_, _> = w
-        .people
-        .iter()
-        .enumerate()
-        .map(|(i, p)| (Resident(i), p.coins))
-        .collect();
-    if let Some(f) = &w.finances {
-        for (h, &n) in f.balances().iter().enumerate() {
-            result.insert(Household(h), n);
-        }
-    }
-    result.insert(Village, w.treasury);
-    result.insert(Relief, w.society.as_ref().unwrap().fund);
-    for p in &w.town.as_ref().unwrap().properties {
-        if let Some(f) = &p.company {
-            result.insert(
-                Business {
-                    site: p.site,
-                    generation: p.generation,
-                },
-                f.cash,
-            );
-        }
-    }
-    result
-}
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     let arg = |i: usize, d: u64| args.get(i).map_or(d, |s| s.parse().unwrap());

@@ -105,7 +105,12 @@ mod tests {
 impl World {
     /// Authoritative day zero. Advancing this world is the only warm-up.
     pub fn playable(seed: u64, board_price: u32) -> Self {
-        Self::with_finances(seed, board_price, Funding::Target)
+        Self::with_services(seed, board_price, ServicePolicy::default())
+    }
+    pub fn with_services(seed: u64, board_price: u32, policy: ServicePolicy) -> Self {
+        let mut w = Self::with_finances(seed, board_price, Funding::Target);
+        w.services = Some(LocalServices::new(policy, w.people.len()));
+        w
     }
     pub fn with_finances(seed: u64, board_price: u32, policy: Funding) -> Self {
         let mut w = Self::new(seed, 50);

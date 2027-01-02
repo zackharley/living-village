@@ -57,3 +57,15 @@ if __name__ == "__main__":
         assert sum(int(r[k]) for k in ("alive", "starved", "killed")) == 49
         if r["policy"] == "Individual" and r["day"] == "180":
             assert r["alive"] == base[r["seed"], r["bid"]]["alive"]
+    check("services.csv", "services")
+    paired = {(r["seed"], r["bid"], r["day"]): r for r in rows
+              if r["policy"] == "Target"}
+    services = read("services.csv")
+    assert len(services) == 5 * 22 * 3
+    for r in services:
+        assert int(r["ordered"]) == sum(int(r[k]) for k in
+            ("refunded", "service_pay", "service_imports", "escrow"))
+        if r["arm"] == "off":
+            control = paired[r["seed"], r["bid"], r["day"]]
+            assert r["alive"] == control["alive"]
+            assert r["bread"] == control["purchases"]

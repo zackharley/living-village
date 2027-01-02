@@ -11,6 +11,7 @@ pub enum Entity {
     Business { site: Id, generation: u64 },
     Village,
     Relief,
+    Services,
     External,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -21,6 +22,10 @@ pub enum Asset {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Reason {
     Purchase,
+    ServiceOrder,
+    ServiceRefund,
+    ServicePay,
+    ServiceImports,
     Inputs,
     Import,
     Export,
@@ -63,6 +68,7 @@ pub struct Contract<T> {
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Terms {
     Work { wage: i64 },
+    Commission { wage: i64, customer: Id },
     Lease { daily: i64 },
     Borrow { asset: Asset },
 }
@@ -70,6 +76,7 @@ impl Contract<Terms> {
     fn assessment(self) -> (Asset, i64, Reason) {
         match self.terms {
             Terms::Work { wage } => (Asset::Coin, wage, Reason::Payroll),
+            Terms::Commission { wage, .. } => (Asset::Coin, wage, Reason::ServicePay),
             Terms::Lease { daily } => (Asset::Coin, daily, Reason::Rent),
             Terms::Borrow { asset } => (asset, 1, Reason::Repayment),
         }

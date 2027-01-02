@@ -1,3 +1,5 @@
+mod services;
+pub use services::*;
 mod finances;
 pub use finances::*;
 pub mod economy;
@@ -212,6 +214,8 @@ pub struct World {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub finances: Option<Finances>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub services: Option<LocalServices>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub town: Option<Box<town::Town>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub society: Option<Society>,
@@ -270,6 +274,7 @@ impl World {
         let mut w = Self {
             ledger: Default::default(),
             finances: None,
+            services: None,
             intents: Default::default(),
             scarcity: None,
             justice: None,
@@ -443,6 +448,9 @@ impl World {
         cost
     }
     pub fn check(&self) {
+        if let Some(s) = &self.services {
+            s.check(self);
+        }
         self.check_plane();
         if let Some(c) = &self.production {
             assert_eq!(c.workers.len(), self.people.len());
@@ -695,6 +703,7 @@ impl World {
                 return true;
             }
             self.update_needs(i);
+            self.service_tick(i);
         }
         let arrived = self.people[i].destination;
         if let Some(s) = arrived {
@@ -1323,6 +1332,7 @@ impl World {
         let site = p.site;
         p.destination = None;
         p.activity = "dead".into();
+        self.cancel_services(v);
         self.close_membership(v);
         self.clock.cancel(v);
         let cause = self.record(

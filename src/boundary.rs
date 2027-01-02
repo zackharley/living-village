@@ -195,6 +195,11 @@ impl World {
         if let Some(a) = &self.town {
             cash += a.balances(&mut goods)
         }
+        cash += self
+            .finances
+            .as_ref()
+            .map_or(0, |f| f.balances().iter().sum::<i64>());
+        cash += self.services.as_ref().map_or(0, |s| s.balance());
         (cash, goods)
     }
 }

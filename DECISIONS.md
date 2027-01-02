@@ -25,3 +25,9 @@ Zach wants a buyer to exchange money for bread without a lasting agreement. A pr
 Zach chose personal savings alongside shared necessities. Protect the right of living family members to buy bread even when the head dies. Prevent lodgers, former members and unrelated purchases from draining the account. A market purchase must leave bread with the shopper until someone actually delivers it. A remembered empty pantry can be wrong. Reserve amounts and observation lifetimes are experiments.
 
 [Membership and spending tests](src/finances.rs) · [Pantry observation test](src/society.rs) · [Evidence and policy comparisons](research/industry/HOUSEHOLDS.md)
+
+## Demand-funded local commissions
+
+Zach wants a temporary proxy for unmodelled spending that can shrink when explicit industries arrive. A resident can pay from personal surplus and a different resident can earn that money through a local task. Exclude unfunded jobs, double payment, remote discovery, spending the food budget and adding explicit demand twice. Preserve time costs and the possibility that demand disappears. These are independent orders outside permanent staffing. Rates, durations and categories are trial settings.
+
+[Service regressions](src/services.rs) · [Network and replay evidence](research/industry/SERVICES.md)

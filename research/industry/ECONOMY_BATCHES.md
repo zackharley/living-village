@@ -45,3 +45,13 @@ The example starts after world setup. It follows every receipt even when printin
 5. **Recovery.** End collection attempts after settlement. Let memories and relationships recover on their own timescales. Defer bankruptcy, comprehensive legal codes and feudal government.
 
 **Review gate.** Replay the same agreement with on-time payment, delay, partial payment, renegotiation and default. Show the claim, evidence available to each person and the next action side by side. Test an uninformed bystander, forgotten information, save and reload, bounded retries and unchanged decisions when only hidden balances differ.
+
+## Revised sequence after household budgets
+
+[B5–B7](SERVICES.md) implement network measurement, abstract spending and prepaid local jobs on the review branch. The remaining sequence supersedes the earlier ordering above.
+
+* B8 separates property ownership, firm ownership and management. Compare realized earnings with free cash after liabilities and operating reserves before paying owners.
+* B9 handles succession, ownership transfers and closure. Resolve issues 4 and 5 before treating payouts as stable.
+* B10 tests resilience under closures, reopening and changes in export demand. Follow issue 6 and compare the same households over time.
+* B11 introduces tax contracts and treasury spending as separate transfers.
+* B12 audits long-run stability across policies. Retain matched controls and household stories. Batch C remains the social consequences work.

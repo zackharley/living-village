@@ -1282,6 +1282,9 @@ impl Town {
                 }
             }
         }
+        if at == 0 {
+            w.order_service(i);
+        }
         let p = &w.people[i];
         let job = p.job;
         let personal = self.personal(w, i);
@@ -1336,6 +1339,10 @@ impl Town {
                 // A notice-board visit can also consume a casual job. Do not
                 // retry it early through the secondary search path.
                 m.retry = m.retry.max(t + 180).max(m.labour_retry);
+                if w.accept_service(i) {
+                    m.outcome = "Accepted a funded local commission".into();
+                    return;
+                }
                 if w.people[i].coins < 3 && w.job_open() {
                     let mut plan = w.planning.plans.remove(&i).unwrap_or_default();
                     w.pay_labour(i, &mut plan);
