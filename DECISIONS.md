@@ -31,3 +31,11 @@ Zach chose personal savings alongside shared necessities. Protect the right of l
 Zach wants a temporary proxy for unmodelled spending that can shrink when explicit industries arrive. A resident can pay from personal surplus and a different resident can earn that money through a local task. Exclude unfunded jobs, double payment, remote discovery, spending the food budget and adding explicit demand twice. Preserve time costs and the possibility that demand disappears. These are independent orders outside permanent staffing. Rates, durations and categories are trial settings.
 
 [Service regressions](src/services.rs) · [Network and replay evidence](research/industry/SERVICES.md)
+
+## Owners, workers and village investment
+
+Zach wants separate economic roles and a community capable of recovering without a guaranteed outcome. Transferring a building leaves its tenant and manager in place. Only a current owner can convey the current generation. A household representative acts for the family. The last member takes the title personally on departure. An owner's death routes private title and wage claims to the existing heir rule, with the village as the experimental fallback. Managers do not inherit merely because of their role.
+
+Business payouts require realized earnings and cash beyond reserves and outstanding claims. Distributions are separate from operating expenses. Workers take priority over residual owner payments on closure. Unfunded claims end as recorded losses. No replacement inherits them. The treasury may publish limited funded offers for missing trades. The applicant must see and accept one at the market and the village retains title. Reserve lengths, loss treatment, succession defaults and investment limits are review policies.
+
+[Regression cases](src/town/tests.rs) · [Policy and evidence](research/industry/OWNERSHIP.md) · [Finite payout model](spec/OwnerDraw.tla)

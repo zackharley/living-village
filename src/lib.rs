@@ -1334,6 +1334,7 @@ impl World {
         p.activity = "dead".into();
         self.cancel_services(v);
         self.close_membership(v);
+        self.succeed_owner(v, true);
         self.clock.cancel(v);
         let cause = self.record(
             a.unwrap_or(v),

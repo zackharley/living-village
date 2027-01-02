@@ -69,3 +69,16 @@ if __name__ == "__main__":
             control = paired[r["seed"], r["bid"], r["day"]]
             assert r["alive"] == control["alive"]
             assert r["bread"] == control["purchases"]
+    check("ownership.csv", "ownership")
+    titles = read("ownership.csv")
+    controls = {(r["seed"], r["bid"]): r for r in services
+                if r["arm"] == "standard" and r["day"] == "180"}
+    assert len({(r["seed"], r["bid"], r["arm"], r["day"]) for r in titles}) == 275 * 4
+    for r in titles:
+        assert sum(int(r[k]) for k in ("alive", "natural_deaths", "killed", "induced")) == 49
+        if r["arm"] == "b7" and r["day"] == "180":
+            control = controls[r["seed"], r["bid"]]
+            assert r["alive"] == control["alive"]
+            assert r["earned"] == control["earned"]
+        if r["arm"] in ("retained", "no_public", "shock_private"):
+            assert r["public_openings"] == "0"

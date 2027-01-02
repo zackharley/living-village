@@ -14,6 +14,11 @@ pub fn balances(w: &World) -> HashMap<Entity, i64> {
             result.insert(Household(h), n);
         }
     }
+    if let Some(o) = w.town.as_ref().and_then(|t| t.ownership.as_ref()) {
+        for (h, &v) in o.funds().iter().enumerate() {
+            result.insert(FamilyCapital(h), v);
+        }
+    }
     if let Some(s) = &w.services {
         result.insert(Services, s.balance());
     }

@@ -10,8 +10,10 @@ use economy::{
 };
 use std::collections::{BTreeMap, VecDeque};
 pub mod mind;
+mod ownership;
 use mind::*;
 use mind::{Plan, Source, Terms};
+pub use ownership::*;
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 pub struct Size {
     pub positions: usize,
@@ -182,6 +184,8 @@ impl Lot {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Company {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub distributions: Option<Draws>,
     pub kind: usize,
     pub manager: Id,
     pub owner: Owner,
@@ -214,6 +218,25 @@ impl Company {
         let Some(due) = w.ledger.claim(id) else {
             return 0;
         };
+        if due.source.creditor == Village
+            && due.source.debtor == firm
+            && matches!(due.source.terms, Agreement::Work { .. })
+        {
+            let n = self.cash.min(due.remaining);
+            if n > 0
+                && w.ledger.post(
+                    w.clock.now,
+                    Reason::Payroll,
+                    leg(firm, Village, Coin, n, &mut self.cash, &mut w.treasury),
+                    None,
+                    Some(id),
+                )
+            {
+                self.today.wages += n;
+                return n;
+            }
+            return 0;
+        }
         let Resident(i) = due.source.creditor else {
             return 0;
         };
@@ -249,6 +272,7 @@ impl Company {
 
     fn new(kind: usize, owner: Owner, manager: Id, cash: i64, rent: i64, ready: u64) -> Self {
         Self {
+            distributions: None,
             kind,
             owner,
             manager,
@@ -324,7 +348,10 @@ impl Company {
     fn check(&self, size: &Size) {
         let mut a = self.total;
         a.add(self.today);
-        assert_eq!(self.cash, self.opening + a.flow());
+        assert_eq!(
+            self.cash,
+            self.opening + a.flow() - self.distributions.map_or(0, |d| d.paid)
+        );
         assert_eq!(self.inventory_cost(), a.purchases - a.materials);
         assert!(
             self.cash >= 0
@@ -389,6 +416,8 @@ impl Policy {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Town {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub ownership: Option<OwnershipBook>,
     #[serde(default)]
     pub policy: Policy,
     #[serde(default)]
@@ -422,11 +451,16 @@ pub struct Town {
 }
 fn owner_account<'a>(
     o: Owner,
+    book: Option<&'a mut OwnershipBook>,
     people: &'a mut [Person],
     treasury: &'a mut i64,
 ) -> (Entity, &'a mut i64) {
     match o {
         Owner::Village => (Village, treasury),
+        Owner::Family(i) if book.is_some() => {
+            let h = people[i].home;
+            (Entity::FamilyCapital(h), book.unwrap().account(h))
+        }
         Owner::Individual(i) | Owner::Family(i) => (Resident(i), &mut people[i].coins),
     }
 }
@@ -473,7 +507,12 @@ impl Town {
                 }
             })
     }
-    pub fn transfer(&mut self, site: Id, from: Owner, to: Owner) -> bool {
+    // Archived property fixture. Live transfers validate both titles in World::convey.
+    #[cfg(test)]
+    fn transfer(&mut self, site: Id, from: Owner, to: Owner) -> bool {
+        if self.ownership.is_some() {
+            return false;
+        }
         if matches!(to,Owner::Individual(i)|Owner::Family(i) if i>=self.minds.len()) {
             return false;
         }
@@ -488,16 +527,20 @@ impl Town {
         true
     }
     pub(crate) fn balances(&self, goods: &mut [i64; 12]) -> i64 {
-        self.properties
-            .iter()
-            .filter_map(|p| p.company.as_ref())
-            .map(|f| {
-                for (g, l) in f.lots.iter().enumerate() {
-                    goods[g] += l.count
-                }
-                f.cash
-            })
-            .sum()
+        self.ownership
+            .as_ref()
+            .map_or(0, |o| o.funds().iter().sum::<i64>())
+            + self
+                .properties
+                .iter()
+                .filter_map(|p| p.company.as_ref())
+                .map(|f| {
+                    for (g, l) in f.lots.iter().enumerate() {
+                        goods[g] += l.count
+                    }
+                    f.cash
+                })
+                .sum::<i64>()
     }
     fn seller(&self, g: Id) -> Option<usize> {
         let count = self.properties.len();
@@ -669,19 +712,7 @@ impl Town {
                         site: p.site,
                         generation: p.generation,
                     };
-                    let arrears: Vec<_> = w
-                        .ledger
-                        .outstanding()
-                        .filter(|d| {
-                            d.source.debtor == firm
-                                && d.overdue(now)
-                                && matches!(d.source.terms, Agreement::Work { .. })
-                        })
-                        .map(|d| d.id)
-                        .collect();
-                    for id in arrears {
-                        f.pay_wage(w, firm, id, &mut self.minds);
-                    }
+                    f.settle_arrears(w, firm, &mut self.minds);
                     f.staff.retain(|&i| w.people[i].health > 0);
                     f.jobs.retain(|&i, (end, _)| {
                         *end >= now && f.staff.contains(&i) && w.people[i].activity == "work"
@@ -690,6 +721,10 @@ impl Town {
                     if w.people[f.manager].health <= 0 {
                         if let Some(next) = f.staff.first().copied() {
                             f.manager = next;
+                        } else if self.ownership.is_some() {
+                            if let Owner::Individual(i) | Owner::Family(i) = f.owner {
+                                f.manager = i;
+                            }
                         } else {
                             f.idle = 3;
                         }
@@ -716,10 +751,26 @@ impl Town {
                     }
                 }
                 let q = quote(w, b);
+                // Pay only from closed accounts, after old wages and any actual sales.
+                if let Some(o) = &mut self.ownership {
+                    let firm = Business {
+                        site: p.site,
+                        generation: p.generation,
+                    };
+                    if b.export {
+                        f.settle_arrears(w, firm, &mut self.minds);
+                    }
+                    if !first && self.day % 7 == 0 && w.people[f.manager].health > 0 {
+                        f.distribute(w, firm, o, tr, q);
+                    }
+                }
                 // Daily inspection refreshes the firm's register. The planning function
                 // gets only the authorized copy and the market's published terms.
                 f.inspect(now);
-                let mut book = f.records(f.manager).unwrap();
+                // During a management vacancy the firm's standing rules can
+                // keep existing offers open until a replacement or closure.
+                // No dead resident is asked to read the books or make a draw.
+                let mut book = f.book.unwrap();
                 // A firm export quota overrides demand inferred from older sales.
                 if self.catalog.imports.is_some() && b.export {
                     book.sold = 0;
@@ -737,7 +788,19 @@ impl Town {
                 if f.jobs.is_empty() && (f.idle >= 3 || f.cash < tr.overhead + f.rent) {
                     let site = p.site;
                     let name = b.name.clone();
-                    let (owner, account) = owner_account(f.owner, &mut w.people, &mut w.treasury);
+                    if let Some(o) = &mut self.ownership {
+                        let firm = Business {
+                            site: p.site,
+                            generation: p.generation,
+                        };
+                        o.wind_up(w, firm, &mut f, &mut self.minds);
+                    }
+                    let (owner, account) = owner_account(
+                        f.owner,
+                        self.ownership.as_mut(),
+                        &mut w.people,
+                        &mut w.treasury,
+                    );
                     let returned = f.cash;
                     w.ledger.cash(
                         now,
@@ -794,8 +857,12 @@ impl Town {
                         f.today.rent += f.rent;
                         self.external += tr.overhead;
                         if f.rent > 0 {
-                            let (creditor, account) =
-                                owner_account(p.owner, &mut w.people, &mut w.treasury);
+                            let (creditor, account) = owner_account(
+                                p.owner,
+                                self.ownership.as_mut(),
+                                &mut w.people,
+                                &mut w.treasury,
+                            );
                             let claim = w.ledger.assess(
                                 Contract {
                                     debtor: firm,
@@ -941,9 +1008,19 @@ impl Town {
             f.lots[g].value += count * ask;
             f.today.purchases += count * ask;
         }
+        if let Some(o) = &mut self.ownership {
+            o.share(w);
+        }
+        self.publish_funding(w);
         self.post(now);
     }
     fn sign(&mut self, w: &mut World, i: Id, offer: Proposal) -> bool {
+        self.open_offer(w, i, offer, false)
+    }
+    fn open_offer(&mut self, w: &mut World, i: Id, offer: Proposal, sponsored: bool) -> bool {
+        if sponsored && !self.can_sponsor(w, i, offer) {
+            return false;
+        }
         if !self.listings.contains(&offer)
             || w.clock.now < offer.at
             || w.clock.now - offer.at > DAY
@@ -967,37 +1044,39 @@ impl Town {
         if cost != offer.cost
             || p.rent != offer.rent
             || p.size < b.minimum
-            || w.people[i].coins < cost + offer.capital
+            || (!sponsored && w.people[i].coins < cost + offer.capital)
         {
             return false;
         }
+        let (payer, wallet) = if sponsored {
+            (Village, &mut w.treasury)
+        } else {
+            (Resident(i), &mut w.people[i].coins)
+        };
         let mut capital = 0;
         if cost > 0 {
             assert!(w.ledger.post(
                 w.clock.now,
                 Reason::Conversion,
-                leg(
-                    Resident(i),
-                    External,
-                    Coin,
-                    cost,
-                    &mut w.people[i].coins,
-                    Outside
-                ),
+                leg(payer, External, Coin, cost, &mut *wallet, Outside),
                 None,
                 None
             ));
         }
         w.ledger.cash(
             w.clock.now,
-            Reason::Capital,
-            Resident(i),
+            if sponsored {
+                Reason::PublicInvestment
+            } else {
+                Reason::Capital
+            },
+            payer,
             Business {
                 site: p.site,
                 generation: p.generation + 1,
             },
             offer.capital,
-            &mut w.people[i].coins,
+            &mut *wallet,
             &mut capital,
         );
         self.external += cost;
@@ -1008,14 +1087,29 @@ impl Town {
         let ready = w.clock.now + days * DAY;
         p.company = Some(Company::new(
             offer.kind,
-            Owner::Individual(i),
+            if sponsored {
+                Owner::Village
+            } else {
+                Owner::Individual(i)
+            },
             i,
             capital,
             p.rent,
             ready,
         ));
+        if let Some(o) = &mut self.ownership {
+            if sponsored {
+                o.register(w.clock.now);
+            }
+            self.listings.retain(|v| v.site != offer.site);
+        }
+        let action = if sponsored {
+            "accepted village funding to manage"
+        } else {
+            "leased"
+        };
         let msg = format!(
-            "{} leased site {} for a {}. Conversion cost {} coins and takes {} days.",
+            "{} {action} site {} for a {}. Conversion cost {} coins and takes {} days.",
             w.people[i].name, offer.site, b.name, cost, days
         );
         self.log(w.clock.now, msg);
@@ -1277,8 +1371,25 @@ impl Town {
                 .iter()
                 .any(|p| p.company.as_ref().is_some_and(|f| f.manager == i))
             {
+                if let Some(o) = &mut self.ownership {
+                    if self.listings.iter().any(|l| l.daily > 0) {
+                        o.offers_seen += 1;
+                        if self
+                            .listings
+                            .iter()
+                            .any(|l| l.daily > 0 && l.cost + l.capital + 3 <= p.coins)
+                        {
+                            o.affordable += 1;
+                        }
+                        if !o.posted.is_empty() {
+                            o.funding_views += 1;
+                        }
+                    }
+                }
                 if let Some(offer) = invest(t, p.coins, p.traits[0], &self.listings) {
                     self.sign(w, i, offer);
+                } else if let Some(offer) = self.public_offer(w, i) {
+                    self.open_offer(w, i, offer, true);
                 }
             }
         }
@@ -1410,6 +1521,7 @@ impl World {
     }
     fn install_town(&mut self, catalog: Catalog) {
         let mut town = Town {
+            ownership: None,
             policy: Policy::default(),
             next_seller: [0; 12],
             breaks: 0,

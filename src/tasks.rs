@@ -105,7 +105,17 @@ mod tests {
 impl World {
     /// Authoritative day zero. Advancing this world is the only warm-up.
     pub fn playable(seed: u64, board_price: u32) -> Self {
-        Self::with_services(seed, board_price, ServicePolicy::default())
+        Self::with_ownership(seed, board_price, town::Ownership::Communal, true)
+    }
+    pub fn with_ownership(
+        seed: u64,
+        board_price: u32,
+        ownership: town::Ownership,
+        sponsor: bool,
+    ) -> Self {
+        let mut w = Self::with_services(seed, board_price, ServicePolicy::default());
+        w.initialize_ownership(ownership, sponsor);
+        w
     }
     pub fn with_services(seed: u64, board_price: u32, policy: ServicePolicy) -> Self {
         let mut w = Self::with_finances(seed, board_price, Funding::Target);

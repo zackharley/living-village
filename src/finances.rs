@@ -83,6 +83,7 @@ impl World {
         }
         self.society.as_mut().unwrap().families[i] = House::Lodger;
         self.close_membership(i);
+        self.succeed_owner(i, false);
         true
     }
     pub(crate) fn close_membership(&mut self, i: Id) {

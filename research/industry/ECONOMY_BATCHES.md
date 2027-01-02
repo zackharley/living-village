@@ -21,13 +21,13 @@ The example starts after world setup. It follows every receipt even when printin
 
 * A transaction records an actual transfer. A bread purchase checks both stock and payment before moving either. Player and NPC purchases use the same checkout. Gifts, pantry transfers, help, inheritance, business funding, purchases of inputs, imports, exports, relief and dues can all move value without a continuing contract.
 * A contract identifies the two parties, when they agreed and the specific terms. Work, leases and borrowing define their own amounts and timing. A loan transfers value now and creates a separate obligation for repayment. Rent follows the existing business review and closure rules.
-* An obligation records what remains due. Work locks the wage when authorized. Interrupted work earns nothing. Completed work creates a claim. A cash shortage leaves the unpaid balance for a later daily review. A replacement business in the same building has a different identity. It owes none of the prior tenant's wages. Resolution of claims against dissolved firms remains open.
+* An obligation records what remains due. Work locks the wage when authorized. Interrupted work earns nothing. Completed work creates a claim. A cash shortage leaves the unpaid balance for a later daily review. A replacement business in the same building has a different identity. It owes none of the prior tenant's wages. The B9 closure rule records any unpaid balance as a worker loss after available cash runs out.
 * The ledger uses existing balances. Saves retain open claims separately from the latest 64 receipts and a count of older receipts. Earlier review saves without a ledger require a fresh world. Archived experiments keep their original initial conditions. Diagnostic transfers in experimental harnesses are outside the live audit.
 * The [finite model](../../spec/Settlement.tla) checks a small purchase and wage example. [Ledger tests](../../src/economy.rs), [business tests](../../src/town/tests.rs) and [loan tests](../../src/society.rs) exercise the implementation. No new decision rule gives an NPC access to the ledger.
 
 ## B · Who can spend the proceeds? Household milestones implemented
 
-[B1–B4 household results and remaining questions](HOUSEHOLDS.md) cover item 1. Items 2–4 remain future work. Start next with ownership and retained profits.
+[B1–B4 household results and remaining questions](HOUSEHOLDS.md) cover item 1. [B8–B10 ownership and recovery](OWNERSHIP.md) cover item 2 and limited public investment. Taxes and general treasury spending remain future work.
 
 1. **Households (implemented on review branch).** Define membership, contributions, withdrawals and departure or death. Use the existing household identity. Compare separate purses with the [home purse experiment](CIRCULATION.md). Show what Edith could draw, what William retained and whether any other family member lost access to bread.
 2. **Owners.** Identify the owner of each business. Calculate realized revenue less inputs, wages, rent and other costs. Reserve operating cash and unpaid obligations before distributing any profit. Record the payout separately from expenses. Test profitable firms short of cash, losses, closure and a new tenant. Retain fixed staffing without shifts.
@@ -50,8 +50,8 @@ The example starts after world setup. It follows every receipt even when printin
 
 [B5–B7](SERVICES.md) implement network measurement, abstract spending and prepaid local jobs on the review branch. The remaining sequence supersedes the earlier ordering above.
 
-* B8 separates property ownership, firm ownership and management. Compare realized earnings with free cash after liabilities and operating reserves before paying owners.
-* B9 handles succession, ownership transfers and closure. Resolve issues 4 and 5 before treating payouts as stable.
-* B10 tests resilience under closures, reopening and changes in export demand. Follow issue 6 and compare the same households over time.
+* [B8](OWNERSHIP.md) separates property ownership, firm ownership and management. Compare realized earnings with free cash after liabilities and operating reserves before paying owners.
+* B9 handles succession, ownership transfers and closure. See the closure and succession tests for issues 4 and 5.
+* B10 tests resilience under closures, reopening and changes in export demand. See the Village 1 replay for issue 6 and the unresolved investment cases in issues 7 and 8.
 * B11 introduces tax contracts and treasury spending as separate transfers.
 * B12 audits long-run stability across policies. Retain matched controls and household stories. Batch C remains the social consequences work.

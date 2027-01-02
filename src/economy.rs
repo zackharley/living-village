@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, VecDeque};
 pub enum Entity {
     Resident(Id),
     Household(Id), // existing pantry, indexed by home
+    FamilyCapital(Id),
     Business { site: Id, generation: u64 },
     Village,
     Relief,
@@ -31,6 +32,9 @@ pub enum Reason {
     Export,
     Overhead,
     Capital,
+    Distribution,
+    FamilyShare,
+    PublicInvestment,
     Conversion,
     Closure,
     Payroll,
@@ -220,6 +224,15 @@ impl Ledger {
         }
         d.source.creditor = Entity::Resident(heir);
         true
+    }
+    pub(crate) fn inherit_wages(&mut self, v: Id, heir: Option<Id>) {
+        for d in self.open.values_mut() {
+            if d.source.creditor == Entity::Resident(v)
+                && matches!(d.source.terms, Terms::Work { .. })
+            {
+                d.source.creditor = heir.map_or(Entity::Village, Entity::Resident);
+            }
+        }
     }
     pub(crate) fn extinguish(&mut self, id: u64) {
         self.open.remove(&id);

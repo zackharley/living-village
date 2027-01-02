@@ -607,3 +607,277 @@ fn wages_survive_a_cash_shortfall_without_charging_the_next_tenant() {
     assert_eq!(f.pay_wage(&mut w, firm, id, &mut a.minds), 0);
     assert_eq!(a.minds[2].wages, 10);
 }
+
+// Zach wants payouts to follow actual sales. Capital must survive, and a
+// repeated review or reload cannot distribute the same earnings again.
+#[test]
+fn weekly_draw_respects_both_profit_and_operating_cash() {
+    let mut w = World::playable(53, 6);
+    let mut t = w.town.take().unwrap();
+    let p = &mut t.properties[1];
+    let firm = Business {
+        site: p.site,
+        generation: p.generation,
+    };
+    let f = p.company.as_mut().unwrap();
+    let b = &t.catalog.businesses[f.kind];
+    let tr = b.terms(&t.catalog.sizes[p.size]);
+    let q = quote(&w, b);
+    let o = t.ownership.as_mut().unwrap();
+    w.clock.now = 7 * DAY;
+    f.cash = 1200;
+    f.opening = 1200;
+    f.distribute(&mut w, firm, o, tr, q);
+    assert_eq!(o.distributions, 0);
+    w.clock.now += 7 * DAY;
+    f.total.sales = 40;
+    f.cash += 40;
+    f.distribute(&mut w, firm, o, tr, q);
+    assert_eq!((o.distributions, f.cash), (40, 1200));
+    f.total.sales += 50;
+    f.cash += 50;
+    f.distribute(&mut w, firm, o, tr, q);
+    assert_eq!(o.distributions, 40);
+    let mut f: Company = serde_json::from_slice(&serde_json::to_vec(&f).unwrap()).unwrap();
+    f.distribute(&mut w, firm, o, tr, q);
+    assert_eq!(o.distributions, 40);
+    w.clock.now += 7 * DAY;
+    let reserve = f.distributions.unwrap().reserve;
+    f.cash = reserve + 8;
+    let _claim = w.ledger.assess(
+        Contract {
+            debtor: firm,
+            creditor: Resident(2),
+            established: w.clock.now,
+            terms: Agreement::Work { wage: 5 },
+        },
+        w.clock.now,
+    );
+    f.distribute(&mut w, firm, o, tr, q);
+    assert_eq!(f.cash, reserve + 5);
+    assert_eq!(o.distributions, 43);
+}
+
+// Wages earned before dissolution take priority over the owner. A loss
+// belongs to the closing firm and cannot reappear on a new tenant's books.
+#[test]
+fn closure_pays_workers_before_owners_and_records_insolvency() {
+    for cash in [6, 12] {
+        let mut w = World::playable(53, 6);
+        let mut t = w.town.take().unwrap();
+        let p = &mut t.properties[1];
+        let firm = Business {
+            site: p.site,
+            generation: p.generation,
+        };
+        p.company.as_mut().unwrap().cash = cash;
+        let id = w.ledger.assess(
+            Contract {
+                debtor: firm,
+                creditor: Resident(2),
+                established: 0,
+                terms: Agreement::Work { wage: 10 },
+            },
+            0,
+        );
+        w.clock.now = DAY;
+        t.review(&mut w, false);
+        assert!(t.properties[1].company.is_none());
+        assert_eq!(t.minds[2].wages, cash.min(10));
+        assert!(w.ledger.claim(id).is_none());
+        assert_eq!(
+            t.ownership.as_ref().unwrap().written_off,
+            (10 - cash).max(0)
+        );
+        let residual: i64 = w
+            .ledger
+            .recent()
+            .iter()
+            .filter(|tx| {
+                tx.first.from == firm && tx.reason == Reason::Closure && tx.first.asset == Coin
+            })
+            .map(|tx| tx.first.amount)
+            .sum();
+        assert_eq!(residual, (cash - 10).max(0));
+    }
+}
+
+// A deed, a tenant and its manager are independent. A former representative
+// cannot keep a family's receipts. Changing the tenant invalidates its old deed.
+#[test]
+fn separate_titles_and_successors_follow_live_members() {
+    let mut w = World::playable(53, 6);
+    let p = &w.town.as_ref().unwrap().properties[1];
+    let g = p.generation;
+    let manager = p.company.as_ref().unwrap().manager;
+    assert!(!w.convey(1, Some(g + 1), Owner::Village, Owner::Individual(2)));
+    assert!(w.convey(1, None, Owner::Village, Owner::Family(2)));
+    assert!(w.convey(1, Some(g), Owner::Village, Owner::Individual(32)));
+    assert!(w.leave_household(2));
+    let p = &w.town.as_ref().unwrap().properties[1];
+    assert!(matches!(p.owner,Owner::Family(j) if j!=2));
+    assert_eq!(p.company.as_ref().unwrap().manager, manager);
+    assert!(!w.convey(1, Some(g), Owner::Individual(32), Owner::Family(2)));
+    assert!(w.damage(None, 32, 1000));
+    let p = &w.town.as_ref().unwrap().properties[1];
+    assert_ne!(p.company.as_ref().unwrap().owner, Owner::Individual(32));
+    assert!(!w.convey(
+        1,
+        Some(g),
+        p.company.as_ref().unwrap().owner,
+        Owner::Individual(32)
+    ));
+}
+
+// Family income crosses its own account. A member receives a share in
+// personal cash and a lodger cannot draw it by merely living at the address.
+#[test]
+fn family_proceeds_split_once_without_lodgers() {
+    let mut w = World::playable(53, 6);
+    let h = w.member_home(2).unwrap();
+    assert!(w.leave_household(2));
+    let mut t = w.town.take().unwrap();
+    let o = t.ownership.as_mut().unwrap();
+    let before = w.people[2].coins;
+    let amount = 17;
+    w.ledger.cash(
+        0,
+        Reason::Rent,
+        Village,
+        Entity::FamilyCapital(h),
+        amount,
+        &mut w.treasury,
+        o.account(h),
+    );
+    o.share(&mut w);
+    o.share(&mut w);
+    assert_eq!(w.people[2].coins, before);
+    assert_eq!(o.funds()[h], 0);
+    assert_eq!(
+        w.ledger
+            .recent()
+            .iter()
+            .filter(|tx| tx.reason == Reason::FamilyShare)
+            .map(|tx| tx.first.amount)
+            .sum::<i64>(),
+        amount
+    );
+}
+
+// The village may fund a missing industry, never an unposted request,
+// an unlimited series of rescues or a private windfall for the applicant.
+#[test]
+fn local_applicant_needs_a_funded_vacancy() {
+    let mut w = World::playable(53, 6);
+    let mut t = w.town.take().unwrap();
+    t.properties[1].company = None;
+    let i = (1..50)
+        .find(|&i| {
+            t.minds[i].contract.is_none() && i != t.properties[0].company.as_ref().unwrap().manager
+        })
+        .unwrap();
+    w.people[i].coins = 0;
+    w.people[i].hunger = 0;
+    w.people[i].fatigue = 0;
+    w.clock.now = DAY;
+    t.review(&mut w, false);
+    w.place(i, 1);
+    assert!(t.public_offer(&w, i).is_none());
+    w.place(i, 0);
+    let x = t.public_offer(&w, i).unwrap();
+    assert!(!t.sign(&mut w, i, x));
+    let cash = w.treasury;
+    w.treasury = 0;
+    assert!(!t.open_offer(&mut w, i, x, true));
+    w.treasury = cash;
+    assert!(t.open_offer(&mut w, i, x, true));
+    assert!(!t.open_offer(&mut w, i, x, true));
+    let f = t.properties[1].company.as_ref().unwrap();
+    assert_eq!((f.owner, f.manager, f.cash), (Owner::Village, i, x.capital));
+    assert_eq!(cash - w.treasury, x.capital + x.cost);
+    assert_eq!(w.people[i].coins, 0);
+    t.properties[1].company = None;
+    w.clock.now += DAY;
+    t.review(&mut w, false);
+    assert!(t.public_offer(&w, i).is_none());
+}
+
+// Without living kin, an ownerless firm and its claims must still have a
+// beneficiary. A lodger's departure alone must never seize their private title.
+#[test]
+fn solitary_owner_succeeds_to_village_and_never_receives_later_draws() {
+    let mut w = World::playable(53, 6);
+    let i = (1..w.people.len())
+        .find(|&i| (1..w.people.len()).all(|j| i == j || w.people[j].home != w.people[i].home));
+    let i = i.unwrap_or(2);
+    let h = w.people[i].home;
+    for j in 1..w.people.len() {
+        if j != i && w.people[j].home == h {
+            assert!(w.damage(None, j, 1000));
+        }
+    }
+    let g = w.town.as_ref().unwrap().properties[1].generation;
+    assert!(w.convey(1, Some(g), Owner::Village, Owner::Individual(i)));
+    if w.member_home(i).is_some() {
+        assert!(w.leave_household(i));
+    }
+    assert_eq!(
+        w.town.as_ref().unwrap().properties[1]
+            .company
+            .as_ref()
+            .unwrap()
+            .owner,
+        Owner::Individual(i)
+    );
+    let claim = w.ledger.assess(
+        Contract {
+            debtor: Business {
+                site: 1,
+                generation: g,
+            },
+            creditor: Resident(i),
+            established: 0,
+            terms: Agreement::Work { wage: 2 },
+        },
+        0,
+    );
+    w.people[i].coins = 17;
+    let before = w.treasury;
+    assert!(w.damage(None, i, 1000));
+    assert_eq!((w.treasury, w.people[i].coins), (before + 17, 0));
+    assert_eq!(
+        w.town.as_ref().unwrap().properties[1]
+            .company
+            .as_ref()
+            .unwrap()
+            .owner,
+        Owner::Village
+    );
+    assert_eq!(w.ledger.claim(claim).unwrap().source.creditor, Village);
+}
+
+// Vacancy alone must not liquidate a solvent firm on the first inspection.
+// A surviving employee can take over. An unattended firm still closes.
+#[test]
+fn manager_loss_leaves_a_limited_window_for_staff_to_take_over() {
+    let mut w = World::playable(53, 6);
+    let mut t = w.town.take().unwrap();
+    let f = t.properties[1].company.as_mut().unwrap();
+    let manager = f.manager;
+    let next = *f.staff.iter().find(|&&i| i != manager).unwrap();
+    f.staff.clear();
+    assert!(w.damage(None, manager, 1000));
+    w.clock.now = DAY;
+    t.review(&mut w, false);
+    let mut unattended = t.clone();
+    let mut other = w.clone();
+    t.properties[1].company.as_mut().unwrap().staff.push(next);
+    for day in [2, 3] {
+        w.clock.now = day * DAY;
+        t.review(&mut w, false);
+        other.clock.now = day * DAY;
+        unattended.review(&mut other, false);
+    }
+    assert_eq!(t.properties[1].company.as_ref().unwrap().manager, next);
+    assert!(unattended.properties[1].company.is_none());
+}
