@@ -556,11 +556,30 @@ impl Town {
                         }
                     }
                 }
+                // A renewed buyer can take yesterday's unsold goods. Only sell
+                // the tenant's own lots, never the rest of communal inventory.
+                if self.catalog.imports.is_some() && b.export && f.offered > 0 {
+                    let g = good(&b.product);
+                    let available = f.offered.min(w.stock[g]);
+                    if available > 0 {
+                        let (sold, paid) = w.boundary.as_mut().unwrap().sell(g, now, available);
+                        w.stock[g] -= sold;
+                        f.offered -= sold;
+                        w.export_income += paid;
+                        f.cash += paid;
+                        f.today.sales += paid;
+                        f.today.sold += sold;
+                    }
+                }
                 let q = quote(w, b);
                 // Daily inspection refreshes the firm's register. The planning function
                 // gets only the authorized copy and the market's published terms.
                 f.inspect(now);
-                let book = f.records(f.manager).unwrap();
+                let mut book = f.records(f.manager).unwrap();
+                // A firm export quota overrides demand inferred from older sales.
+                if self.catalog.imports.is_some() && b.export {
+                    book.sold = 0;
+                }
                 let plan = budget(now, book, q, tr);
                 f.margin = plan.margin;
                 f.idle = if w.people[f.manager].health <= 0

@@ -541,3 +541,35 @@ fn no_unregistered_production_and_imports_are_paid() {
     assert!(live.output[2..].iter().all(|&n| n == 0));
     assert!(live.output[0] > 0);
 }
+
+// Finite demand must not strand unsold output forever. A new buying
+// window can clear old lots once, without selling other people's stock.
+#[test]
+fn renewed_order_buys_carried_boards_before_authorizing_production() {
+    let mut w = World::playable(53, 6);
+    w.boundary.as_mut().unwrap().buyers[1] = Some(Offer::new(Some(10), 6, DAY, 0, None));
+    w.advance(DAY - 1);
+    let mut a = w.town.take().unwrap();
+    let f = a.properties[1].company.as_ref().unwrap();
+    assert!(f.offered > 10);
+    let old = f.offered;
+    let stock = w.stock[1];
+    let cash = w.export_income;
+    w.clock.now = DAY;
+    a.review(&mut w, false);
+    let f = a.properties[1].company.as_ref().unwrap();
+    assert_eq!(
+        (f.offered, f.today.sold, f.today.sales, f.target),
+        (old - 10, 10, 60, 0)
+    );
+    assert_eq!((w.stock[1], w.export_income), (stock - 10, cash + 60));
+    assert_eq!(w.boundary.as_mut().unwrap().sell(1, DAY, 1), (0, 0));
+    w.clock.now = DAY * 2;
+    a.review(&mut w, false);
+    w.clock.now = DAY * 3;
+    a.review(&mut w, false);
+    let f = a.properties[1].company.as_ref().unwrap();
+    assert_eq!(w.stock[1], stock - old);
+    assert_eq!(f.offered, 0);
+    assert_eq!(f.target, 4);
+}

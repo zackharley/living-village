@@ -1,0 +1,50 @@
+"""Regenerate the income experiments without changing the reviewed evidence."""
+import csv
+import subprocess
+from pathlib import Path
+
+here = Path(__file__).resolve().parent
+
+
+def read(name):
+    with (here / name).open() as f:
+        return list(csv.DictReader(f))
+
+
+def check(name, example, *args):
+    fresh = subprocess.check_output(
+        ["cargo", "run", "--release", "--locked", "--example", example, "--", *args],
+        cwd=here.parents[1],
+    )
+    if fresh != (here / name).read_bytes():
+        raise SystemExit(f"Review changed evidence in {name}")
+
+
+def compare():
+    trials = read("circulation.csv") + read("prices.csv")
+    homes = read("purses.csv")
+    index = {(r["seed"], r["bid"], r["day"], r["arm"]): r for r in trials}
+    assert len(index) == len(trials)
+    assert len({(s, b, a) for s, b, _, a in index}) == 297
+    assert len(homes) == 176
+    for row in read("replay.csv"):
+        base = index[row["seed"], row["board_price"], row["elapsed_days"], "Base"]
+        for key, old in [("alive", "alive"), ("bread", "market_bread"), ("treasury", "treasury")]:
+            assert base[key] == row[old]
+    for row in homes:
+        if row["shared"] == "false":
+            assert row["alive"] == index[row["seed"], row["bid"], row["day"], "Base"]["alive"]
+        assert int(row["balance"]) == int(row["deposits"]) - int(row["draws"])
+    for row in trials:
+        if row["arm"] in ("Ten", "Twenty", "Thirty", "Dividend"):
+            assert row["extra_rent"] == row["transfers"]
+        if row["day"] == "360" and row["arm"] in ("Ten", "TenWithoutPayout"):
+            assert int(row["board_revenue"]) <= 361 * 10 * int(row["bid"])
+    print("Matched controls and transfer checks passed")
+
+
+if __name__ == "__main__":
+    compare()
+    check("circulation.csv", "circulation")
+    check("prices.csv", "circulation", "prices")
+    check("purses.csv", "house_purse")

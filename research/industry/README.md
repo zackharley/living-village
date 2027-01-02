@@ -1,4 +1,5 @@
 # Why the industry change is held for review
+[Follow Edith and William through the income experiments](CIRCULATION.md) · [Review 341 replays](check.py)
 
 The proposed economy has a bakery and joinery. It imports flour and wood at one coin per unit. Each daily review orders up to a target of 150 units per good subject to treasury funds. These are trial settings. People retain their original skills but a job title no longer produces wages or goods. Market day labour, relief and household transfers remain available. M112 saves remain separate.
 
