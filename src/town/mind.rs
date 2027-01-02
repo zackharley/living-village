@@ -53,6 +53,7 @@ pub struct Personal {
     pub fatigue: i32,
     pub food: u32,
     pub cash: i64,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub family: bool,
     pub duty: Option<Evidence>,
     pub notice: Option<Evidence>,
