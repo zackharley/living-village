@@ -747,7 +747,8 @@ impl Field {
     fn decode(bytes: &[u8]) -> Result<Self, String> {
         let state: Self = serde_json::from_slice(bytes).map_err(|_| "Unreadable save")?;
         let live = |w: &World| {
-            w.people.len() == 50
+            !w.ledger.inactive()
+                && w.people.len() == 50
                 && w.body.is_some()
                 && w.town.as_ref().is_some_and(|a| {
                     w.boundary

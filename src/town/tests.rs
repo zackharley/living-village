@@ -573,3 +573,37 @@ fn renewed_order_buys_carried_boards_before_authorizing_production() {
     assert_eq!(f.offered, 0);
     assert_eq!(f.target, 4);
 }
+
+// Unpaid work remains owed by the original firm, never by its replacement.
+#[test]
+fn wages_survive_a_cash_shortfall_without_charging_the_next_tenant() {
+    let mut w = World::playable(53, 6);
+    let mut a = w.town.take().unwrap();
+    let p = &mut a.properties[1];
+    let f = p.company.as_mut().unwrap();
+    let firm = Business {
+        site: p.site,
+        generation: p.generation,
+    };
+    let next = Business {
+        site: p.site,
+        generation: p.generation + 1,
+    };
+    let id = w.ledger.assess(
+        Contract {
+            debtor: firm,
+            creditor: Resident(2),
+            established: 0,
+            terms: Agreement::Work { wage: 10 },
+        },
+        0,
+    );
+    f.cash = 6;
+    assert_eq!(f.pay_wage(&mut w, firm, id, &mut a.minds), 6);
+    f.cash = 10;
+    assert_eq!(f.pay_wage(&mut w, next, id, &mut a.minds), 0);
+    assert_eq!(w.ledger.claim(id).unwrap().remaining, 4);
+    assert_eq!(f.pay_wage(&mut w, firm, id, &mut a.minds), 4);
+    assert_eq!(f.pay_wage(&mut w, firm, id, &mut a.minds), 0);
+    assert_eq!(a.minds[2].wages, 10);
+}

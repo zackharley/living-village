@@ -1,5 +1,13 @@
 //! Optional M105 settlement. Properties persist across tenant changes.
 use super::*;
+use economy::{
+    Asset::{Coin, Good},
+    Contract,
+    Entity::{self, Business, External, Resident, Village},
+    Reason,
+    Store::Outside,
+    Terms as Agreement, leg,
+};
 use std::collections::{BTreeMap, VecDeque};
 pub mod mind;
 use mind::*;
@@ -194,7 +202,7 @@ pub struct Company {
     pub margin: i64,
     lots: [Lot; 12],
     book: Option<Records>,
-    jobs: BTreeMap<Id, u64>,
+    jobs: BTreeMap<Id, (u64, Contract<Agreement>)>,
     // Learner -> (teacher, end of the teacher's paid ticket, completed).
     #[serde(default)]
     lessons: BTreeMap<Id, (Id, u64, bool)>,
@@ -202,6 +210,42 @@ pub struct Company {
     pub max_attendance: usize,
 }
 impl Company {
+    fn pay_wage(&mut self, w: &mut World, firm: Entity, id: u64, minds: &mut [Mind]) -> i64 {
+        let Some(due) = w.ledger.claim(id) else {
+            return 0;
+        };
+        let Resident(i) = due.source.creditor else {
+            return 0;
+        };
+        let n = self.cash.min(due.remaining);
+        if due.source.debtor != firm
+            || !matches!(due.source.terms, Agreement::Work { .. })
+            || n <= 0
+            || w.people[i].health <= 0
+        {
+            return 0;
+        }
+        if !w.ledger.post(
+            w.clock.now,
+            Reason::Payroll,
+            leg(
+                firm,
+                Resident(i),
+                Coin,
+                n,
+                &mut self.cash,
+                &mut w.people[i].coins,
+            ),
+            None,
+            Some(id),
+        ) {
+            return 0;
+        }
+        self.today.wages += n;
+        minds[i].wages += n;
+        n
+    }
+
     fn new(kind: usize, owner: Owner, manager: Id, cash: i64, rent: i64, ready: u64) -> Self {
         Self {
             kind,
@@ -375,10 +419,14 @@ pub struct Town {
     pub accounts: Account,
     day: u64,
 }
-fn deposit(w: &mut World, o: Owner, n: i64) {
+fn owner_account<'a>(
+    o: Owner,
+    people: &'a mut [Person],
+    treasury: &'a mut i64,
+) -> (Entity, &'a mut i64) {
     match o {
-        Owner::Village => w.treasury += n,
-        Owner::Individual(i) | Owner::Family(i) => w.people[i].coins += n,
+        Owner::Village => (Village, treasury),
+        Owner::Individual(i) | Owner::Family(i) => (Resident(i), &mut people[i].coins),
     }
 }
 fn price(w: &World, g: Id) -> i64 {
@@ -450,7 +498,7 @@ impl Town {
             })
             .sum()
     }
-    pub(crate) fn sale(&mut self, g: Id, n: i64) -> bool {
+    fn seller(&self, g: Id) -> Option<usize> {
         let count = self.properties.len();
         let start = self.next_seller[g];
         let seller = self
@@ -470,19 +518,66 @@ impl Town {
                 Some((rank, j))
             })
             .max();
-        if let Some((_, j)) = seller {
-            if self.policy.rotate_sales {
-                self.next_seller[g] = (j + 1) % count;
-            }
-            let f = self.properties[j].company.as_mut().unwrap();
-            f.offered -= 1;
-            f.cash += n;
-            f.today.sales += n;
-            f.today.sold += 1;
+        seller.map(|(_, j)| j)
+    }
+    pub(crate) fn sale(&mut self, g: Id, n: i64) -> bool {
+        if let Some(j) = self.seller(g) {
+            self.properties[j].company.as_mut().unwrap().cash += n;
+            self.receipt(g, j, n);
             true
         } else {
             false
         }
+    }
+    fn receipt(&mut self, g: Id, j: usize, n: i64) {
+        let count = self.properties.len();
+        if self.policy.rotate_sales {
+            self.next_seller[g] = (j + 1) % count;
+        }
+        let f = self.properties[j].company.as_mut().unwrap();
+        f.offered -= 1;
+        f.today.sales += n;
+        f.today.sold += 1;
+    }
+    pub(crate) fn checkout(
+        mut town: Option<&mut Town>,
+        ledger: &mut economy::Ledger,
+        now: u64,
+        treasury: &mut i64,
+        stock: &mut i64,
+        buyer: Entity,
+        coins: &mut i64,
+        bag: &mut u32,
+        g: Id,
+        price: i64,
+    ) -> bool {
+        let seller = town.as_ref().and_then(|a| a.seller(g));
+        let (owner, till) = if let Some(j) = seller {
+            let p = &mut town.as_mut().unwrap().properties[j];
+            (
+                Business {
+                    site: p.site,
+                    generation: p.generation,
+                },
+                &mut p.company.as_mut().unwrap().cash,
+            )
+        } else {
+            (Village, treasury)
+        };
+
+        if !ledger.post(
+            now,
+            Reason::Purchase,
+            leg(buyer, owner, Coin, price, coins, till),
+            Some(leg(owner, buyer, Good(g), 1, stock, bag)),
+            None,
+        ) {
+            return false;
+        }
+        if let Some(j) = seller {
+            town.unwrap().receipt(g, j, price);
+        }
+        true
     }
 }
 impl Town {
@@ -543,8 +638,27 @@ impl Town {
                 if !first {
                     self.accounts.add(f.today);
                     f.close_day();
+                    // Retry only this incarnation's unpaid work before issuing
+                    // new orders. A replacement tenant never inherits payroll.
+                    let firm = Business {
+                        site: p.site,
+                        generation: p.generation,
+                    };
+                    let arrears: Vec<_> = w
+                        .ledger
+                        .outstanding()
+                        .filter(|d| {
+                            d.source.debtor == firm
+                                && d.overdue(now)
+                                && matches!(d.source.terms, Agreement::Work { .. })
+                        })
+                        .map(|d| d.id)
+                        .collect();
+                    for id in arrears {
+                        f.pay_wage(w, firm, id, &mut self.minds);
+                    }
                     f.staff.retain(|&i| w.people[i].health > 0);
-                    f.jobs.retain(|&i, end| {
+                    f.jobs.retain(|&i, (end, _)| {
                         *end >= now && f.staff.contains(&i) && w.people[i].activity == "work"
                     });
                     f.lessons.retain(|i, _| f.jobs.contains_key(i));
@@ -562,11 +676,16 @@ impl Town {
                     let g = good(&b.product);
                     let available = f.offered.min(w.stock[g]);
                     if available > 0 {
-                        let (sold, paid) = w.boundary.as_mut().unwrap().sell(g, now, available);
-                        w.stock[g] -= sold;
+                        let (sold, paid) = w.export(
+                            Business {
+                                site: p.site,
+                                generation: p.generation,
+                            },
+                            g,
+                            available,
+                            &mut f.cash,
+                        );
                         f.offered -= sold;
-                        w.export_income += paid;
-                        f.cash += paid;
                         f.today.sales += paid;
                         f.today.sold += sold;
                     }
@@ -593,20 +712,82 @@ impl Town {
                 if f.jobs.is_empty() && (f.idle >= 3 || f.cash < tr.overhead + f.rent) {
                     let site = p.site;
                     let name = b.name.clone();
-                    deposit(w, f.owner, f.cash);
-                    for (g, l) in f.lots.iter().enumerate() {
-                        w.stock[g] += l.count
+                    let (owner, account) = owner_account(f.owner, &mut w.people, &mut w.treasury);
+                    let returned = f.cash;
+                    w.ledger.cash(
+                        now,
+                        Reason::Closure,
+                        Business {
+                            site: p.site,
+                            generation: p.generation,
+                        },
+                        owner,
+                        returned,
+                        &mut f.cash,
+                        account,
+                    );
+                    for (g, l) in f.lots.iter_mut().enumerate() {
+                        if l.count > 0 {
+                            assert!(w.ledger.post(
+                                now,
+                                Reason::Closure,
+                                leg(
+                                    Business {
+                                        site: p.site,
+                                        generation: p.generation
+                                    },
+                                    Village,
+                                    Good(g),
+                                    l.count,
+                                    &mut l.count,
+                                    &mut w.stock[g]
+                                ),
+                                None,
+                                None
+                            ));
+                        }
                     }
                     p.generation += 1;
                     self.ended += 1;
-                    self.log(now,format!("{name} closed at site {site}. Cash returned to owner: {}. Last projected batch margin: {}.",f.cash,f.margin));
+                    self.log(now,format!("{name} closed at site {site}. Cash returned to owner: {}. Last projected batch margin: {}.",returned,f.margin));
                 } else {
                     if f.cash >= tr.overhead + f.rent {
-                        f.cash -= tr.overhead + f.rent;
+                        let firm = Business {
+                            site: p.site,
+                            generation: p.generation,
+                        };
+                        if tr.overhead > 0 {
+                            assert!(w.ledger.post(
+                                now,
+                                Reason::Overhead,
+                                leg(firm, External, Coin, tr.overhead, &mut f.cash, Outside),
+                                None,
+                                None
+                            ));
+                        }
                         f.today.overhead += tr.overhead;
                         f.today.rent += f.rent;
                         self.external += tr.overhead;
-                        deposit(w, p.owner, f.rent);
+                        if f.rent > 0 {
+                            let (creditor, account) =
+                                owner_account(p.owner, &mut w.people, &mut w.treasury);
+                            let claim = w.ledger.assess(
+                                Contract {
+                                    debtor: firm,
+                                    creditor,
+                                    established: f.ready,
+                                    terms: Agreement::Lease { daily: f.rent },
+                                },
+                                now,
+                            );
+                            assert!(w.ledger.post(
+                                now,
+                                Reason::Rent,
+                                leg(firm, creditor, Coin, f.rent, &mut f.cash, account),
+                                None,
+                                Some(claim)
+                            ));
+                        }
                     }
                     f.target = plan.batches;
                     f.left = plan.batches;
@@ -704,11 +885,35 @@ impl Town {
                 .min(room)
                 .min(w.stock[g])
                 .min((f.cash - f.target * b.wage).max(0) / ask);
-            w.stock[g] -= count;
-            w.treasury += count * ask;
-            f.lots[g].count += count;
+            if count == 0 {
+                continue;
+            }
+            let firm = Business {
+                site: p.site,
+                generation: p.generation,
+            };
+            assert!(w.ledger.post(
+                now,
+                Reason::Inputs,
+                leg(
+                    firm,
+                    Village,
+                    Coin,
+                    count * ask,
+                    &mut f.cash,
+                    &mut w.treasury
+                ),
+                Some(leg(
+                    Village,
+                    firm,
+                    Good(g),
+                    count,
+                    &mut w.stock[g],
+                    &mut f.lots[g].count
+                )),
+                None
+            ));
             f.lots[g].value += count * ask;
-            f.cash -= count * ask;
             f.today.purchases += count * ask;
         }
         self.post(now);
@@ -741,7 +946,35 @@ impl Town {
         {
             return false;
         }
-        w.people[i].coins -= cost + offer.capital;
+        let mut capital = 0;
+        if cost > 0 {
+            assert!(w.ledger.post(
+                w.clock.now,
+                Reason::Conversion,
+                leg(
+                    Resident(i),
+                    External,
+                    Coin,
+                    cost,
+                    &mut w.people[i].coins,
+                    Outside
+                ),
+                None,
+                None
+            ));
+        }
+        w.ledger.cash(
+            w.clock.now,
+            Reason::Capital,
+            Resident(i),
+            Business {
+                site: p.site,
+                generation: p.generation + 1,
+            },
+            offer.capital,
+            &mut w.people[i].coins,
+            &mut capital,
+        );
         self.external += cost;
         self.conversions += cost;
         p.generation += 1;
@@ -752,7 +985,7 @@ impl Town {
             offer.kind,
             Owner::Individual(i),
             i,
-            offer.capital,
+            capital,
             p.rent,
             ready,
         ));
@@ -766,7 +999,7 @@ impl Town {
     fn finish(&mut self, w: &mut World, i: Id) {
         for p in &mut self.properties {
             let Some(f) = &mut p.company else { continue };
-            let Some(until) = f.jobs.remove(&i) else {
+            let Some((until, contract)) = f.jobs.remove(&i) else {
                 continue;
             };
             let lesson = f.lessons.remove(&i).filter(|(_, _, completed)| *completed);
@@ -786,9 +1019,12 @@ impl Town {
                 f.today.materials += f.lots[k].take(n);
                 w.boundary.as_mut().unwrap().ingredients[k] += n;
             }
-            f.cash -= b.wage;
-            f.today.wages += b.wage;
-            w.people[i].coins += b.wage;
+            let firm = Business {
+                site: p.site,
+                generation: p.generation,
+            };
+            let claim = w.ledger.assess(contract, until);
+            let wage_paid = f.pay_wage(w, firm, claim, &mut self.minds);
             let skill = &mut w.production.as_mut().unwrap().workers[i].practice[g];
             let qty = (b.yield_units - i64::from(*skill < 12)).max(1);
             if self.policy.apprentices {
@@ -815,23 +1051,22 @@ impl Town {
                 *skill = skill.saturating_add(1);
             }
             w.output[g] += qty as u64;
+            w.stock[g] += qty;
             let (sold, paid) = if b.export {
-                w.boundary.as_mut().unwrap().sell(g, w.clock.now, qty)
+                w.export(firm, g, qty, &mut f.cash)
             } else {
                 (0, 0)
             };
-            w.export_income += paid;
-            f.cash += paid;
             f.today.sales += paid;
             f.today.made += qty;
             f.today.sold += sold;
             f.today.shifts += 1;
-            w.stock[g] += qty - sold;
+
             f.offered += qty - sold;
             let m = &mut self.minds[i];
             m.shifts += 1;
-            m.wages += b.wage;
-            m.outcome = format!("Made {qty} {} for {} coins", b.product, b.wage);
+
+            m.outcome = format!("Made {qty} {} for {} coins", b.product, wage_paid);
         }
     }
     fn attend(&mut self, w: &mut World, i: Id, e: Evidence) -> bool {
@@ -894,8 +1129,8 @@ impl Town {
                                 let g = good(&b.product);
                                 let workers = &w.production.as_ref().unwrap().workers;
                                 if workers[i].practice[g] < 12 {
-                                    if let Some((&teacher, &end)) =
-                                        f.jobs.iter().find(|&(&j, &end)| {
+                                    if let Some((&teacher, &(end, _))) =
+                                        f.jobs.iter().find(|&(&j, &(end, _))| {
                                             end >= t + 25
                                                 && end <= t + b.minutes
                                                 && workers[j].practice[g] >= 30
@@ -911,7 +1146,18 @@ impl Town {
                                     }
                                 }
                             }
-                            f.jobs.insert(i, t + b.minutes);
+                            // Lock the agreed wage before work begins. Only successful
+                            // completion turns this ticket into a collectible debt.
+                            let contract = Contract {
+                                debtor: Business {
+                                    site: p.site,
+                                    generation: p.generation,
+                                },
+                                creditor: Resident(i),
+                                established: t,
+                                terms: Agreement::Work { wage: b.wage },
+                            };
+                            f.jobs.insert(i, (t + b.minutes, contract));
                             f.left -= 1;
                             if !f.attendance.contains(&i) {
                                 f.attendance.push(i)
@@ -1037,12 +1283,10 @@ impl Town {
             }
             Plan::Shop => {
                 let price = w.price(0);
-                if w.buy(i, 0) {
-                    if self.sale(0, price) {
-                        w.treasury -= price
-                    }
+                if w.buy_at(i, 0, Some(self)) {
                     w.schedule_task(i, "market", 5)
                 } else {
+                    let m = &mut self.minds[i];
                     m.outcome = format!("Could not buy bread at {price} coins");
                     m.market_retry = t + 180;
                     w.schedule_task(i, "no food", 25)
@@ -1072,15 +1316,11 @@ impl Town {
                     m.outcome = "Earned one coin at the market".into();
                     w.planning.plans.insert(i, plan);
                     // Keep the whole hour owed, plus a normal meal break.
-                    let price = w.price(0);
                     if self.policy.meal_break
                         && w.people[i].hunger >= 120
                         && w.people[i].inventory[0] == 0
-                        && w.buy(i, 0)
+                        && w.buy_at(i, 0, Some(self))
                     {
-                        if self.sale(0, price) {
-                            w.treasury -= price;
-                        }
                         w.people[i].inventory[0] -= 1;
                         w.people[i].hunger = 0;
                         w.boundary.as_mut().unwrap().meals += 1;
@@ -1162,8 +1402,19 @@ impl World {
         };
         for &(kind, site, size) in &town.catalog.openings {
             assert!(size >= town.catalog.businesses[kind].minimum && size < 3);
-            let capital = self.treasury.min(300);
-            self.treasury -= capital;
+            let mut capital = 0;
+            self.ledger.cash(
+                self.clock.now,
+                Reason::Capital,
+                Village,
+                Business {
+                    site,
+                    generation: 1,
+                },
+                self.treasury.min(300),
+                &mut self.treasury,
+                &mut capital,
+            );
             let manager = (1..self.people.len())
                 .find(|&i| self.people[i].job == good(&town.catalog.businesses[kind].product))
                 .unwrap_or(1);

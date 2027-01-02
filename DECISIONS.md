@@ -13,3 +13,9 @@ Run `cargo test --release --lib no_shift_scheduling`. The test probes opening an
 Zach chose explicit businesses or external sourcing for every active industry. A prior occupation alone should never authorize production or wages. A trade can cease operating during play. The decision concerns whether the engine defines a route to production or supply, without guaranteeing stock or survival. M112 still has public fallback work. Enforcing this rule requires an economic migration and a review of income lost in that migration.
 
 The proposed migration enforces this decision at catalog validation, ordinary job selection and production. See [the audit and release concern](research/industry/README.md). Run the tests `industry_sources_must_be_defined_before_opening` and `no_unregistered_production_and_imports_are_paid` in src/town/tests.rs.
+
+## Purchases, promises and payment
+
+Zach wants a buyer to exchange money for bread without a lasting agreement. A promise to pay later must remain collectible even after the original receipt leaves the history. Keep terms specific to the agreement until multiple uses justify sharing them. Settlement must never overpay, charge a new tenant or turn a private debt into public knowledge.
+
+[Transaction and settlement tests](src/economy.rs) · [Tenant isolation](src/town/tests.rs) · [Late repayment](src/society.rs) · [Economy batches A through C](research/industry/ECONOMY_BATCHES.md)

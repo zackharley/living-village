@@ -27,6 +27,7 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 research/industry/check.py
+      - run: cargo run --release --locked --example ledger -- 53 6 180 2 > "$RUNNER_TEMP/ledger.jsonl"
   edition:
     runs-on: ubuntu-latest
     timeout-minutes: 40

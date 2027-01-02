@@ -37,8 +37,18 @@ impl World {
             self.record(from, Some(to), "withheld bread", &[c]);
             return false;
         }
-        self.people[from].inventory[0] -= 1;
-        self.people[to].inventory[0] += 1;
+        if !self.ledger.between(
+            self.clock.now,
+            economy::Reason::Gift,
+            &mut self.people,
+            from,
+            to,
+            economy::Asset::Good(0),
+            1,
+            None,
+        ) {
+            return false;
+        }
         let tie = self.people[to].tie(from);
         tie.trust = (tie.trust + 5).min(100);
         tie.obligation = (tie.obligation + 10).min(100);

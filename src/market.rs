@@ -119,8 +119,15 @@ impl World {
         );
         let t = self.clock.now;
         self.planning.market.last_job = Some((t, i));
-        self.treasury -= 1;
-        self.people[i].coins += 1;
+        self.ledger.cash(
+            t,
+            economy::Reason::Casual,
+            economy::Entity::Village,
+            economy::Entity::Resident(i),
+            1,
+            &mut self.treasury,
+            &mut self.people[i].coins,
+        );
         plan.labour += 1;
         plan.note(t, "Accepted market work for one coin.");
         self.settle_advance(i, plan);

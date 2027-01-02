@@ -111,6 +111,7 @@ impl World {
         w.body = Some([-7.55, -1.05]);
         w.begin_survival("ordinary");
         w.enable_justice();
+        w.ledger.enable();
         w.open_live_town(board_price);
         w
     }

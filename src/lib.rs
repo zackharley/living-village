@@ -1,3 +1,4 @@
+pub mod economy;
 mod enterprise;
 pub mod town;
 pub use enterprise::*;
@@ -204,6 +205,8 @@ pub struct Body {
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct World {
+    #[serde(default, skip_serializing_if = "economy::Ledger::inactive")]
+    pub ledger: economy::Ledger,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub town: Option<Box<town::Town>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -261,6 +264,7 @@ impl World {
         .collect();
         places.extend((0..houses).map(|x| format!("Cottage {}", x + 1)));
         let mut w = Self {
+            ledger: Default::default(),
             intents: Default::default(),
             scarcity: None,
             justice: None,
@@ -1045,6 +1049,15 @@ impl World {
             }
     }
     pub fn buy(&mut self, i: Id, g: Id) -> bool {
+        let mut town = self.town.take();
+        let result = self.buy_at(i, g, town.as_deref_mut());
+        self.town = town;
+        result
+    }
+    fn buy_at(&mut self, i: Id, g: Id, town: Option<&mut town::Town>) -> bool {
+        if i >= self.people.len() || g >= GOODS.len() {
+            return false;
+        }
         let price = self.price(g);
         let p = &self.people[i];
         if g == 0 && p.health > 0 && p.site == 0 && p.destination.is_none() {
@@ -1059,11 +1072,24 @@ impl World {
         {
             return false;
         }
-        p.coins -= price;
-        self.treasury += price;
-        p.inventory[g] += 1;
-        self.stock[g] -= 1;
-        self.firm_sale(g, price);
+        let legacy = town.is_none();
+        if !town::Town::checkout(
+            town,
+            &mut self.ledger,
+            self.clock.now,
+            &mut self.treasury,
+            &mut self.stock[g],
+            economy::Entity::Resident(i),
+            &mut p.coins,
+            &mut p.inventory[g],
+            g,
+            price,
+        ) {
+            return false;
+        }
+        if legacy {
+            self.firm_sale(g, price);
+        }
         if g == 0 {
             self.seen_loaf(i);
         }
@@ -1231,8 +1257,22 @@ impl World {
         if self.people[a].coins == 0 {
             return false;
         }
-        self.people[a].coins -= 1;
-        self.people[b].coins += 1;
+        if !self.ledger.between(
+            self.clock.now,
+            if theft {
+                economy::Reason::Theft
+            } else {
+                economy::Reason::Gift
+            },
+            &mut self.people,
+            a,
+            b,
+            economy::Asset::Coin,
+            1,
+            None,
+        ) {
+            return false;
+        }
         if !theft {
             let t = self.people[j].tie(i);
             t.trust = (t.trust + 10).min(100)
@@ -1344,8 +1384,19 @@ impl World {
                     *o = h
                 }
             }
-            let coins = std::mem::take(&mut self.people[v].coins);
-            self.people[h].coins += coins;
+            let coins = self.people[v].coins;
+            if coins > 0 {
+                assert!(self.ledger.between(
+                    self.clock.now,
+                    economy::Reason::Inheritance,
+                    &mut self.people,
+                    v,
+                    h,
+                    economy::Asset::Coin,
+                    coins,
+                    None
+                ));
+            }
             let settlement = self.record(v, Some(h), &format!("estate {coins} coins"), &[cause]);
             self.inherit_plane(v, h, settlement);
             if let Some(c) = &mut self.production {
@@ -1363,15 +1414,32 @@ impl World {
             }
             if let Some(s) = &mut self.society {
                 for g in 0..12 {
-                    let units = std::mem::take(&mut self.people[v].inventory[g]);
-                    self.people[h].inventory[g] += units;
-                }
-                for d in s.debts.iter_mut().flatten() {
-                    if d.lender == v {
-                        d.lender = h;
+                    let units = self.people[v].inventory[g];
+                    if units > 0 {
+                        assert!(self.ledger.between(
+                            self.clock.now,
+                            economy::Reason::Inheritance,
+                            &mut self.people,
+                            v,
+                            h,
+                            economy::Asset::Good(g),
+                            i64::from(units),
+                            None
+                        ));
                     }
                 }
-                s.debts[v] = None;
+                if let Some(id) = s.debts[v].take().and_then(|d| d.claim) {
+                    self.ledger.extinguish(id);
+                }
+                for slot in &mut s.debts {
+                    if let Some(d) = slot.as_mut().filter(|d| d.lender == v) {
+                        if d.claim.is_some_and(|id| !self.ledger.inherit(id, h)) {
+                            *slot = None;
+                        } else {
+                            d.lender = h;
+                        }
+                    }
+                }
             }
         }
     }

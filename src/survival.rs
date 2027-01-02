@@ -301,8 +301,18 @@ impl World {
         {
             return false;
         }
-        self.people[j].inventory[0] -= 1;
-        self.people[i].inventory[0] += 1;
+        if !self.ledger.between(
+            self.clock.now,
+            economy::Reason::Theft,
+            &mut self.people,
+            j,
+            i,
+            economy::Asset::Good(0),
+            1,
+            None,
+        ) {
+            return false;
+        }
         self.record(i, Some(j), kind, &[]);
         true
     }

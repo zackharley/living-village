@@ -1,5 +1,11 @@
 //! Offline trade experiments. Limits roll over lazily at the next offer.
 use super::*;
+use economy::{
+    Asset::{Coin, Good},
+    Entity, Reason,
+    Store::Outside,
+    leg,
+};
 
 #[derive(Clone, Copy, Serialize, Deserialize, Debug)]
 pub struct Offer {
@@ -69,6 +75,44 @@ impl Boundary {
     }
 }
 impl World {
+    pub(crate) fn export(
+        &mut self,
+        firm: Entity,
+        g: usize,
+        requested: i64,
+        till: &mut i64,
+    ) -> (i64, i64) {
+        let b = self.boundary.as_mut().unwrap();
+        let mut offer = b.buyers[g];
+        let (n, price) = offer.as_mut().map_or((requested, 1), |o| {
+            (o.accept(self.clock.now, requested), i64::from(o.price))
+        });
+        let paid = n * price;
+        if n > 0
+            && !self.ledger.post(
+                self.clock.now,
+                Reason::Export,
+                leg(
+                    firm,
+                    Entity::External,
+                    Good(g),
+                    n,
+                    &mut self.stock[g],
+                    Outside,
+                ),
+                (paid > 0).then(|| leg(Entity::External, firm, Coin, paid, Outside, till)),
+                None,
+            )
+        {
+            return (0, 0);
+        }
+        b.buyers[g] = offer;
+        b.exports[g] += n;
+        b.receipts[g] += paid;
+        b.rejected[g] += requested - n;
+        self.export_income += paid;
+        (n, paid)
+    }
     /// Import only against an explicit order. Never spend a resident's purse.
     pub fn restock(&mut self, g: usize, target: u32) -> i64 {
         let Some(b) = self.boundary.as_mut() else {
@@ -79,13 +123,40 @@ impl World {
         };
         let price = i64::from(o.price);
         let room = i64::from(target).min(self.people.len() as i64 * 10) - self.stock[g];
-        let n = o.accept(
+        let mut quote = *o;
+        let n = quote.accept(
             self.clock.now,
             room.min(self.treasury.checked_div(price).unwrap_or(room)),
         );
         let cost = n * price;
-        self.treasury -= cost;
-        self.stock[g] += n;
+        if n == 0
+            || !self.ledger.post(
+                self.clock.now,
+                Reason::Import,
+                leg(
+                    Entity::External,
+                    Entity::Village,
+                    Good(g),
+                    n,
+                    Outside,
+                    &mut self.stock[g],
+                ),
+                (cost > 0).then(|| {
+                    leg(
+                        Entity::Village,
+                        Entity::External,
+                        Coin,
+                        cost,
+                        &mut self.treasury,
+                        Outside,
+                    )
+                }),
+                None,
+            )
+        {
+            return 0;
+        }
+        *o = quote;
         b.imports[g] += n;
         b.costs[g] += cost;
         n

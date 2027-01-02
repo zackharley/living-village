@@ -1,5 +1,13 @@
 //! Additional rules enabled only for the living village and matched trials.
 use super::*;
+use economy::{
+    Asset::{Coin, Good},
+    Contract,
+    Entity::{External, Household, Relief, Resident, Village},
+    Reason,
+    Store::Outside,
+    Terms, leg,
+};
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Society {
     #[serde(default)]
@@ -219,12 +227,38 @@ impl World {
             return;
         }
         if s.provisions[i] && s.pantries[h] < 3 {
-            s.provisions[i] = false;
-            s.pantries[h] += 1;
+            let mut packed = u32::from(s.provisions[i]);
+            assert!(self.ledger.post(
+                t,
+                Reason::Pantry,
+                leg(
+                    Resident(i),
+                    Household(h),
+                    Good(0),
+                    1,
+                    &mut packed,
+                    &mut s.pantries[h]
+                ),
+                None,
+                None
+            ));
+            s.provisions[i] = packed > 0;
         }
         if p.inventory[0] == 0 && p.hunger >= 55 && s.pantries[h] > 0 {
-            s.pantries[h] -= 1;
-            p.inventory[0] += 1;
+            assert!(self.ledger.post(
+                t,
+                Reason::Pantry,
+                leg(
+                    Household(h),
+                    Resident(i),
+                    Good(0),
+                    1,
+                    &mut s.pantries[h],
+                    &mut p.inventory[0]
+                ),
+                None,
+                None
+            ));
             s.shared += 1;
             s.notes[i] = "Took a household loaf".into();
             self.record(i, None, "pantry draw", &[]);
@@ -234,8 +268,20 @@ impl World {
             && s.pantries[h] < 2
             && !matches!(s.families[i], House::Dependent(_))
         {
-            p.inventory[0] -= 1;
-            s.pantries[h] += 1;
+            assert!(self.ledger.post(
+                t,
+                Reason::Pantry,
+                leg(
+                    Resident(i),
+                    Household(h),
+                    Good(0),
+                    1,
+                    &mut p.inventory[0],
+                    &mut s.pantries[h]
+                ),
+                None,
+                None
+            ));
             s.notes[i] = "Left bread at home".into();
             self.record(i, None, "pantry deposit", &[]);
         }
@@ -291,6 +337,8 @@ impl World {
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
 pub struct Promise {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub claim: Option<u64>,
     pub lender: Id,
     pub tool: bool,
     pub due: u64,
@@ -323,17 +371,38 @@ impl World {
             if self.people[l].inventory[9] == 0 || !matches!(self.people[b].job, 1 | 2 | 3 | 4) {
                 return false;
             }
-            self.people[l].inventory[9] -= 1;
-            self.people[b].inventory[9] += 1;
         } else {
             if self.people[l].coins <= 0 || self.people[b].coins > 3 {
                 return false;
             }
-            self.people[l].coins -= 1;
-            self.people[b].coins += 1;
         }
+        let asset = if tool { Good(9) } else { Coin };
+        if !self.ledger.between(
+            self.clock.now,
+            Reason::Loan,
+            &mut self.people,
+            l,
+            b,
+            asset,
+            1,
+            None,
+        ) {
+            return false;
+        }
+        let claim = (!self.ledger.inactive()).then(|| {
+            self.ledger.assess(
+                Contract {
+                    debtor: Resident(b),
+                    creditor: Resident(l),
+                    established: self.clock.now,
+                    terms: Terms::Borrow { asset },
+                },
+                self.clock.now + DAY,
+            )
+        });
         s.issued += 1;
         s.debts[b] = Some(Promise {
+            claim,
             lender: l,
             tool,
             due: self.clock.now + DAY,
@@ -359,12 +428,19 @@ impl World {
                     self.people[i].coins > 0
                 }
             {
-                if d.tool {
-                    self.people[i].inventory[9] -= 1;
-                    self.people[l].inventory[9] += 1;
-                } else {
-                    self.people[i].coins -= 1;
-                    self.people[l].coins += 1;
+                if i != l
+                    && !self.ledger.between(
+                        t,
+                        Reason::Repayment,
+                        &mut self.people,
+                        i,
+                        l,
+                        if d.tool { Good(9) } else { Coin },
+                        1,
+                        d.claim,
+                    )
+                {
+                    return;
                 }
                 let s = self.society.as_mut().unwrap();
                 s.debts[i] = None;
@@ -537,8 +613,15 @@ impl World {
         }
         s.last_haul = self.clock.now;
         s.delivered += 1;
-        self.treasury -= 1;
-        self.people[0].coins += 1;
+        self.ledger.cash(
+            self.clock.now,
+            Reason::Casual,
+            Village,
+            Resident(0),
+            1,
+            &mut self.treasury,
+            &mut self.people[0].coins,
+        );
         self.record(0, None, "paid delivery", &[]);
         true
     }
@@ -635,9 +718,16 @@ impl World {
         if self.people[i].coins >= 12 && t >= s.dues[i] && t >= s.next_office {
             s.dues[i] = t + DAY * 7;
             s.next_office = t + 15;
-            s.fund += 1;
+            self.ledger.cash(
+                t,
+                Reason::Dues,
+                Resident(i),
+                Relief,
+                1,
+                &mut self.people[i].coins,
+                &mut s.fund,
+            );
             s.taxes += 1;
-            self.people[i].coins -= 1;
             self.record(r, Some(i), "dues collected", &[]);
         }
     }
@@ -661,8 +751,16 @@ impl World {
         {
             let s = self.society.as_mut().unwrap();
             let (_, v, c) = s.orders.remove(n).unwrap();
-            self.people[i].coins -= 1;
-            self.people[v].coins += 1;
+            assert!(self.ledger.between(
+                t,
+                Reason::Restitution,
+                &mut self.people,
+                i,
+                v,
+                Coin,
+                1,
+                None
+            ));
             s.repaid += 1;
             s.next_office = t + 30;
             s.notes[i] = format!("I paid restitution to {}", self.people[v].name);
@@ -722,8 +820,22 @@ impl World {
         if p.site != 0 || p.destination.is_some() || p.health == 0 || p.inventory[0] == 0 {
             return false;
         }
-        p.inventory[0] -= 1;
-        s.reserve += 1;
+        if !self.ledger.post(
+            self.clock.now,
+            Reason::Gift,
+            leg(
+                Resident(i),
+                Relief,
+                Good(0),
+                1,
+                &mut p.inventory[0],
+                &mut s.reserve,
+            ),
+            None,
+            None,
+        ) {
+            return false;
+        }
         s.donated += 1;
         self.record(i, None, "donated bread", &[]);
         true
@@ -742,14 +854,25 @@ impl World {
             && t >= s.care.relief_due
             && self.stock[0] > 20
         {
-            s.fund -= price;
+            let town = self.town.as_deref_mut();
+            assert!(town::Town::checkout(
+                town,
+                &mut self.ledger,
+                t,
+                &mut self.treasury,
+                &mut self.stock[0],
+                Relief,
+                &mut s.fund,
+                &mut s.reserve,
+                0,
+                price
+            ));
             s.paid += price;
-            self.treasury += price;
-            self.stock[0] -= 1;
-            s.reserve += 1;
             s.bought += 1;
             s.care.relief_due = t + 120;
-            self.bakery_sale(price);
+            if self.town.is_none() {
+                self.bakery_sale(price);
+            }
             self.record(i, None, "market bought relief loaf", &[]);
         }
         let s = self.society.as_mut().unwrap();
@@ -758,8 +881,20 @@ impl World {
         }
         let p = &mut self.people[i];
         if s.reserve > 0 && p.inventory[0] == 0 && p.hunger >= 110 && t >= s.next_help {
-            s.reserve -= 1;
-            p.inventory[0] += 1;
+            assert!(self.ledger.post(
+                t,
+                Reason::Relief,
+                leg(
+                    Relief,
+                    Resident(i),
+                    Good(0),
+                    1,
+                    &mut s.reserve,
+                    &mut p.inventory[0]
+                ),
+                None,
+                None
+            ));
             s.aid += 1;
             s.next_help = t + 10;
             s.notes[i] = "I received a loaf from the village store".into();
@@ -782,14 +917,25 @@ impl World {
         if self.stock[0] > 20 && s.fund >= self.price(0) {
             let price = self.price(0);
             let s = self.society.as_mut().unwrap();
-            s.fund -= price;
+            let town = self.town.as_deref_mut();
+            assert!(town::Town::checkout(
+                town,
+                &mut self.ledger,
+                t,
+                &mut self.treasury,
+                &mut self.stock[0],
+                Relief,
+                &mut s.fund,
+                &mut s.reserve,
+                0,
+                price
+            ));
             s.paid += price;
-            self.treasury += price;
-            self.stock[0] -= 1;
-            s.reserve += 1;
             s.bought += 1;
             s.next_office = t + 60;
-            self.bakery_sale(price);
+            if self.town.is_none() {
+                self.bakery_sale(price);
+            }
             self.record(i, None, "stocked relief", &[]);
         } else {
             let s = self.society.as_mut().unwrap();
@@ -802,10 +948,15 @@ impl World {
                 && self.stock[0] < 5
                 && s.shock != "famine"
             {
-                s.fund -= 3;
+                assert!(self.ledger.post(
+                    t,
+                    Reason::Import,
+                    leg(Relief, External, Coin, 3, &mut s.fund, Outside),
+                    Some(leg(External, Relief, Good(0), 2, Outside, &mut s.reserve)),
+                    None
+                ));
                 s.paid += 3;
                 s.imports += 2;
-                s.reserve += 2;
                 s.next_office = t + 360;
                 self.record(i, None, "imported bread", &[]);
             }
@@ -1006,5 +1157,32 @@ mod tests {
         w.relief(3);
         assert_eq!(w.society.as_ref().unwrap().imports, 2);
         assert_eq!(w.society.unwrap().fund, 0);
+    }
+    #[test]
+    fn late_loan_survives_reload_and_is_paid_once() {
+        // Zach wants a promise to survive the original exchange. Meeting again
+        // lets the borrower settle it once, even after saving while overdue.
+        let mut w = World::playable(53, 6);
+        w.place(1, 1);
+        w.place(2, 1);
+        w.people[1].coins = 5;
+        w.people[2].coins = 0;
+        w.people[2].activity = "visit".into();
+        w.people[1].tie(2).resentment = 0;
+        assert!(w.offer_loan(1, 2, false));
+        let id = w.society.as_ref().unwrap().debts[2].unwrap().claim.unwrap();
+        w.place(2, 0);
+        w.clock.now += DAY + 1;
+        w.agreements(2);
+        let mut w: World = serde_json::from_slice(&serde_json::to_vec(&w).unwrap()).unwrap();
+        assert!(w.ledger.claim(id).unwrap().overdue(w.clock.now));
+        assert_eq!(w.society.as_ref().unwrap().late, 1);
+        w.place(2, 1);
+        w.people[2].hunger = 0;
+        w.agreements(2);
+        w.agreements(2);
+        assert_eq!((w.people[1].coins, w.people[2].coins), (5, 0));
+        assert!(w.ledger.claim(id).is_none());
+        assert_eq!(w.society.as_ref().unwrap().returned, 1);
     }
 }

@@ -201,8 +201,16 @@ impl World {
                 && self.people[j].activity != "sleep"
                 && self.people[j].coins >= gap + 2 * self.price(0)
         }) {
-            self.people[j].coins -= gap;
-            self.people[i].coins += gap;
+            assert!(self.ledger.between(
+                self.clock.now,
+                economy::Reason::FamilyHelp,
+                &mut self.people,
+                j,
+                i,
+                economy::Asset::Coin,
+                gap,
+                None
+            ));
             if let Some(a) = &mut self.town {
                 a.support += gap;
                 self.society.as_mut().unwrap().notes[i] =
