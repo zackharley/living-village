@@ -1,3 +1,5 @@
+mod finances;
+pub use finances::*;
 pub mod economy;
 mod enterprise;
 pub mod town;
@@ -208,6 +210,8 @@ pub struct World {
     #[serde(default, skip_serializing_if = "economy::Ledger::inactive")]
     pub ledger: economy::Ledger,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub finances: Option<Finances>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub town: Option<Box<town::Town>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub society: Option<Society>,
@@ -265,6 +269,7 @@ impl World {
         places.extend((0..houses).map(|x| format!("Cottage {}", x + 1)));
         let mut w = Self {
             ledger: Default::default(),
+            finances: None,
             intents: Default::default(),
             scarcity: None,
             justice: None,
@@ -1059,15 +1064,24 @@ impl World {
             return false;
         }
         let price = self.price(g);
+        let home = if g == 0 { self.member_home(i) } else { None };
+        let available = self.people[i].coins.saturating_add(if home.is_some() {
+            self.food_funds(i)
+        } else {
+            0
+        });
         let p = &self.people[i];
         if g == 0 && p.health > 0 && p.site == 0 && p.destination.is_none() {
-            self.market_visit(price, p.coins, self.stock[0]);
+            if let Some(f) = &mut self.finances {
+                f.price[i] = price;
+            }
+            self.market_visit(price, available, self.stock[0]);
         }
         let p = &mut self.people[i];
         if p.health == 0
             || p.site != 0
             || p.destination.is_some()
-            || p.coins < price
+            || available < price
             || self.stock[g] == 0
         {
             return false;
@@ -1080,6 +1094,7 @@ impl World {
             &mut self.treasury,
             &mut self.stock[g],
             economy::Entity::Resident(i),
+            home.map(|h| (h, self.finances.as_mut().unwrap().account(h))),
             &mut p.coins,
             &mut p.inventory[g],
             g,
@@ -1308,6 +1323,7 @@ impl World {
         let site = p.site;
         p.destination = None;
         p.activity = "dead".into();
+        self.close_membership(v);
         self.clock.cancel(v);
         let cause = self.record(
             a.unwrap_or(v),

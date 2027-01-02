@@ -105,6 +105,9 @@ mod tests {
 impl World {
     /// Authoritative day zero. Advancing this world is the only warm-up.
     pub fn playable(seed: u64, board_price: u32) -> Self {
+        Self::with_finances(seed, board_price, Funding::Target)
+    }
+    pub fn with_finances(seed: u64, board_price: u32, policy: Funding) -> Self {
         let mut w = Self::new(seed, 50);
         w.enable_field();
         w.place(0, 1);
@@ -113,6 +116,7 @@ impl World {
         w.enable_justice();
         w.ledger.enable();
         w.open_live_town(board_price);
+        w.start_finances(policy);
         w
     }
 

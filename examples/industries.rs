@@ -6,7 +6,7 @@ fn main() {
     );
     for seed in [53, 48, 7, 3, 44, 0, 1, 2, 4, 5, 9] {
         for bid in [1, 6] {
-            let mut w = World::playable(seed, bid);
+            let mut w = World::with_finances(seed, bid, Funding::Individual);
             let mut losses = [0; 4];
             for day in 0..=180 {
                 let end = day * DAY + 600;

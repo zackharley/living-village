@@ -19,3 +19,9 @@ The proposed migration enforces this decision at catalog validation, ordinary jo
 Zach wants a buyer to exchange money for bread without a lasting agreement. A promise to pay later must remain collectible even after the original receipt leaves the history. Keep terms specific to the agreement until multiple uses justify sharing them. Settlement must never overpay, charge a new tenant or turn a private debt into public knowledge.
 
 [Transaction and settlement tests](src/economy.rs) · [Tenant isolation](src/town/tests.rs) · [Late repayment](src/society.rs) · [Economy batches A through C](research/industry/ECONOMY_BATCHES.md)
+
+## Household budgets and private knowledge
+
+Zach chose personal savings alongside shared necessities. Protect the right of living family members to buy bread even when the head dies. Prevent lodgers, former members and unrelated purchases from draining the account. A market purchase must leave bread with the shopper until someone actually delivers it. A remembered empty pantry can be wrong. Reserve amounts and observation lifetimes are experiments.
+
+[Membership and spending tests](src/finances.rs) · [Pantry observation test](src/society.rs) · [Evidence and policy comparisons](research/industry/HOUSEHOLDS.md)

@@ -48,3 +48,12 @@ if __name__ == "__main__":
     check("circulation.csv", "circulation")
     check("prices.csv", "circulation", "prices")
     check("purses.csv", "house_purse")
+    check("households.csv", "households")
+    rows = read("households.csv")
+    assert len(rows) == 4 * 22 * 4
+    base = {(r["seed"], r["board_price"]): r for r in read("replay.csv")
+            if r["elapsed_days"] == "180"}
+    for r in rows:
+        assert sum(int(r[k]) for k in ("alive", "starved", "killed")) == 49
+        if r["policy"] == "Individual" and r["day"] == "180":
+            assert r["alive"] == base[r["seed"], r["bid"]]["alive"]

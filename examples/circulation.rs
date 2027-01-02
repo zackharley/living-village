@@ -106,7 +106,7 @@ fn intervene(w: &mut World, arm: Arm, day: u64) -> (i64, i64) {
     (rent, paid)
 }
 fn run(seed: u64, bid: u32, arm: Arm) {
-    let mut w = World::playable(seed, bid);
+    let mut w = World::with_finances(seed, bid, Funding::Individual);
     if arm == Capacity {
         for s in &mut w.town.as_mut().unwrap().catalog.sizes {
             s.positions *= 2;

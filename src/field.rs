@@ -748,6 +748,7 @@ impl Field {
         let state: Self = serde_json::from_slice(bytes).map_err(|_| "Unreadable save")?;
         let live = |w: &World| {
             !w.ledger.inactive()
+                && w.finances.is_some()
                 && w.people.len() == 50
                 && w.body.is_some()
                 && w.town.as_ref().is_some_and(|a| {

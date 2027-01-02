@@ -241,6 +241,7 @@ impl Company {
         ) {
             return 0;
         }
+        w.contribute(i, n);
         self.today.wages += n;
         minds[i].wages += n;
         n
@@ -546,6 +547,7 @@ impl Town {
         treasury: &mut i64,
         stock: &mut i64,
         buyer: Entity,
+        family: Option<(Id, &mut i64)>,
         coins: &mut i64,
         bag: &mut u32,
         g: Id,
@@ -565,6 +567,29 @@ impl Town {
             (Village, treasury)
         };
 
+        // Preflight both legs before a restricted withdrawal. No callbacks or
+        // scheduler steps intervene between the draw and purchase.
+        if let Some((h, cash)) = family {
+            let draw = price.min(*cash);
+            if g != 0
+                || price <= 0
+                || *stock <= 0
+                || *bag == u32::MAX
+                || till.checked_add(price).is_none()
+                || coins.checked_add(draw).is_none_or(|n| n < price)
+            {
+                return false;
+            }
+            ledger.cash(
+                now,
+                Reason::FoodDraw,
+                Entity::Household(h),
+                buyer,
+                draw,
+                cash,
+                coins,
+            );
+        }
         if !ledger.post(
             now,
             Reason::Purchase,
@@ -1201,6 +1226,7 @@ impl Town {
             fatigue: p.fatigue,
             food: p.inventory[0],
             cash: p.coins,
+            family: w.member_home(i).is_some(),
             duty: m.contract,
             notice: m.notice,
             public_job: self.catalog.imports.is_none()

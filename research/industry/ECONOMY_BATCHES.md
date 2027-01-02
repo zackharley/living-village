@@ -25,11 +25,11 @@ The example starts after world setup. It follows every receipt even when printin
 * The ledger uses existing balances. Saves retain open claims separately from the latest 64 receipts and a count of older receipts. Earlier review saves without a ledger require a fresh world. Archived experiments keep their original initial conditions. Diagnostic transfers in experimental harnesses are outside the live audit.
 * The [finite model](../../spec/Settlement.tla) checks a small purchase and wage example. [Ledger tests](../../src/economy.rs), [business tests](../../src/town/tests.rs) and [loan tests](../../src/society.rs) exercise the implementation. No new decision rule gives an NPC access to the ledger.
 
-## B · Who can spend the proceeds? Next
+## B · Who can spend the proceeds? Household milestones implemented
 
-Start with William and Edith. Change one rule at a time so we can identify whose purchasing power changed.
+[B1–B4 household results and remaining questions](HOUSEHOLDS.md) cover item 1. Items 2–4 remain future work. Start next with ownership and retained profits.
 
-1. **Households.** Define membership, contributions, withdrawals and departure or death. Use the existing household identity. Compare separate purses with the [home purse experiment](CIRCULATION.md). Show what Edith could draw, what William retained and whether any other family member lost access to bread.
+1. **Households (implemented on review branch).** Define membership, contributions, withdrawals and departure or death. Use the existing household identity. Compare separate purses with the [home purse experiment](CIRCULATION.md). Show what Edith could draw, what William retained and whether any other family member lost access to bread.
 2. **Owners.** Identify the owner of each business. Calculate realized revenue less inputs, wages, rent and other costs. Reserve operating cash and unpaid obligations before distributing any profit. Record the payout separately from expenses. Test profitable firms short of cash, losses, closure and a new tenant. Retain fixed staffing without shifts.
 3. **Taxes.** Add specialized terms for the taxable base, rate, rounding, frequency and effective dates. Distinguish the authority imposing the rule from the account receiving payment. Start with the village treasury. A future estate or player lord should be selectable without rewriting settlement. Assess once per period, credit existing payments and avoid charging twice for existing dues.
 4. **Spending.** Give the treasury a funded use for receipts such as buying bread for relief. Compare holding cash, purchases and a temporary surplus distribution with a reserve and an explicit end date. Keep the distribution experimental. Record who pays and who benefits.

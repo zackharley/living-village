@@ -202,10 +202,13 @@ pub enum House {
 }
 impl World {
     fn home_store(&mut self, i: Id) {
+        self.provision(i);
+        let member = self.member_home(i).is_some();
         let s = self.society.as_ref().unwrap();
         let t = self.clock.now;
         let p = &self.people[i];
         if p.site == 0
+            && !member
             && s.families[i] == House::Head
             && t >= s.purchased_at[i] + DAY
             && !s.provisions[i]
@@ -263,10 +266,9 @@ impl World {
             s.notes[i] = "Took a household loaf".into();
             self.record(i, None, "pantry draw", &[]);
         } else if p.inventory[0] > 0
-            && p.hunger < 45
-            && p.traits[5] > 40
+            && ((member && p.hunger < 55) || (p.hunger < 45 && p.traits[5] > 40))
             && s.pantries[h] < 2
-            && !matches!(s.families[i], House::Dependent(_))
+            && (member || !matches!(s.families[i], House::Dependent(_)))
         {
             assert!(self.ledger.post(
                 t,
@@ -862,6 +864,7 @@ impl World {
                 &mut self.treasury,
                 &mut self.stock[0],
                 Relief,
+                None,
                 &mut s.fund,
                 &mut s.reserve,
                 0,
@@ -925,6 +928,7 @@ impl World {
                 &mut self.treasury,
                 &mut self.stock[0],
                 Relief,
+                None,
                 &mut s.fund,
                 &mut s.reserve,
                 0,
@@ -1184,5 +1188,32 @@ mod tests {
         assert_eq!((w.people[1].coins, w.people[2].coins), (5, 0));
         assert!(w.ledger.claim(id).is_none());
         assert_eq!(w.society.as_ref().unwrap().returned, 1);
+    }
+
+    // Zach separates memory from truth. Another person's delivery is
+    // invisible at the market and a purchased loaf must travel home.
+    #[test]
+    fn provisioning_uses_last_visit_and_requires_delivery() {
+        let mut w = World::playable(53, 6);
+        let h = w.member_home(2).unwrap();
+        w.people[2].coins = 12;
+        w.people[2].hunger = 0;
+        w.people[2].inventory[0] = 0;
+        w.clock.now = DAY;
+        w.stock[0] = 100;
+        w.place(2, 0);
+        w.home_store(2);
+        assert_eq!(w.people[2].inventory[0], 0);
+        w.place(2, h);
+        w.home_store(2);
+        w.place(2, 0);
+        w.society.as_mut().unwrap().pantries[h] = 1;
+        w.home_store(2);
+        assert_eq!(w.people[2].inventory[0], 1);
+        assert_eq!(w.society.as_ref().unwrap().pantries[h], 1);
+        w.place(2, h);
+        w.home_store(2);
+        assert_eq!(w.people[2].inventory[0], 0);
+        assert_eq!(w.society.unwrap().pantries[h], 2);
     }
 }

@@ -128,6 +128,7 @@ impl World {
             &mut self.treasury,
             &mut self.people[i].coins,
         );
+        self.contribute(i, 1);
         plan.labour += 1;
         plan.note(t, "Accepted market work for one coin.");
         self.settle_advance(i, plan);

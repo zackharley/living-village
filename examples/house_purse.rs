@@ -1,7 +1,7 @@
 //! Diagnostic only. Can earnings reach a relative without simultaneous visits?
 use village::*;
 fn run(seed: u64, bid: u32, shared: bool) {
-    let mut w = World::playable(seed, bid);
+    let mut w = World::with_finances(seed, bid, Funding::Individual);
     let households: Vec<_> = w
         .society
         .as_ref()

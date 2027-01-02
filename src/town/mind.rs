@@ -53,6 +53,7 @@ pub struct Personal {
     pub fatigue: i32,
     pub food: u32,
     pub cash: i64,
+    pub family: bool,
     pub duty: Option<Evidence>,
     pub notice: Option<Evidence>,
     pub public_job: bool,
@@ -76,7 +77,7 @@ pub fn options(p: Personal) -> impl Iterator<Item = (Plan, &'static str)> {
         p.cash < 3 && p.now >= p.labour_retry.unwrap_or(p.market_retry.max(p.retry)) && h < 1020;
     [
         (p.hungry >= 69 && p.food > 0).then_some((Plan::Eat, "Hungry and carrying food")),
-        (p.hungry >= 69 && p.food == 0 && p.cash > 0 && p.now >= p.market_retry)
+        (p.hungry >= 69 && p.food == 0 && (p.cash > 0 || p.family) && p.now >= p.market_retry)
             .then_some((Plan::Shop, "Hungry with money to try the market")),
         (p.fatigue >= 120).then_some((Plan::Rest, "Exhausted")),
         (!(300..1260).contains(&h) && p.fatigue < 120).then_some((Plan::Rest, "Night rest")),
